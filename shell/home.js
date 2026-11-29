@@ -694,6 +694,9 @@ function renderDailyEventBody(){
   } else {
     html += '<p class="mini-note">אין מאורע רשום לתאריך זה ברשימה (חלקית - ר׳ הרשימה המלאה למטה).</p>';
   }
+  // 6.10.2: חיפוש התאריך בספרייה — גם כשאין מאורע ברשימה, בספרייה יש הרבה איזכורים (למשל "י"ט כסלו")
+  { const q = `${t.dayLetters.length > 1 ? t.dayLetters.slice(0, -1) + '"' + t.dayLetters.slice(-1) : t.dayLetters + "'"} ${t.monthName.replace(/^מר/, '')}`;
+    html += `<p><button type="button" class="nf-btn secondary" id="dateSearchLibBtn" data-q="${esc(q)}" style="padding:4px 10px;font-size:13px;">🔎 חיפוש "${esc(q)}" בספרייה</button></p>`; }
   html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;">
     <div class="field-label" style="margin:0;">כל מאורעות התנ״ך והתלמוד לפי חודש</div>
     <div style="display:flex;gap:6px;">
@@ -730,6 +733,8 @@ function renderDailyEventBody(){
   const back = document.getElementById('dailyBackToToday');
   if (back) back.addEventListener('click', (e) => { e.preventDefault(); dailySelectedDate = null; renderDailyEventBody(); });
   wireDateEventLinks(dailyEventBody);
+  const dsb = dailyEventBody.querySelector('#dateSearchLibBtn');
+  if (dsb) dsb.addEventListener('click', () => { try { Otzaria.call('reader.openSearchTab', { query: dsb.dataset.q, autoSearch: true }).catch(() => {}); } catch (e) {} });
   const addBtn = dailyEventBody.querySelector('#dateEventAddBtn');
   if (addBtn) addBtn.addEventListener('click', () => openDateEventForm(null));
   const printAllBtn = dailyEventBody.querySelector('#dateEventPrintAllBtn');
