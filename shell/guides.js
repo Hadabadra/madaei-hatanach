@@ -166,7 +166,9 @@ function entryTagsOf(e){
   if (e.refuge) t.push('עיר מקלט');
   if (e.levite) t.push('עיר לוים');
   if (e.border) t.push('נקודת גבול');
-  return t;
+  // 6.10.1 (#508): במדריך האישים — מלכי ישראל ומלכי יהודה כמאפיין לסינון (לפי שדה roles)
+  (e.roles || []).forEach(r => { if (/^מלך ישראל/.test(r)) t.push('מלכי ישראל'); else if (/^מלך יהודה/.test(r)) t.push('מלכי יהודה'); });
+  return [...new Set(t)];
 }
 function dafOrder(d){
   const m = String(d || '').match(/^([א-ת]+)([.:])?/);

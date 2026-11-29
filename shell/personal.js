@@ -56,7 +56,7 @@ const REPORT_FIELD_ENV     = 'entry.932826683';    // סביבה
 const REPORT_MAILTO_TARGET = 'ANSWER-HERE@example.com';
 const REPORT_OUTBOX_KEY = 'madaei_report_outbox_v1';
 const REPORT_DEBUG_KEY = 'madaei_report_debug_v1';   // 5 הניסיונות האחרונים, לאבחון
-const REPORT_DEBUG_MAX = 5;
+const REPORT_DEBUG_MAX = 500;   // 6.10.1 (#503): כל ההיסטוריה, לא רק 5
 const REPORT_OUTBOX_MAX = 20;             // מעבר לזה — הישן ביותר נמחק
 const REPORT_SEND_TIMEOUT_MS = 8000;      // שלא תישאר בקשה תלויה
 const REPORT_STEP_TIMEOUT_MS = 4000;      // תקרה לכל קריאת גשר/קובץ מקומי
@@ -1387,6 +1387,12 @@ function appendReportDiagnostics(){
 
   reportDebugRead().then(log => {
     if (!log.length){ body.textContent = 'עדיין לא נרשם ניסיון שליחה במכשיר הזה.'; return; }
+    // 6.10.1 (#503): כל ההיסטוריה (עד 500), עם ייצוא לקובץ
+    const exp = document.createElement('button'); exp.type = 'button'; exp.className = 'panel-btn secondary'; exp.textContent = '💾 ייצוא כל ההיסטוריה (' + log.length + ')';
+    exp.addEventListener('click', () => { const text = log.map(r => (r.ok ? 'נשלח' : 'נכשל') + ' · ' + fmtDate(r.at) + ' · ' + (r.title || '') + (r.ok ? ' · ' + (r.via || '') : ' · ' + (r.err || ''))).join('\n');
+      const name = 'היסטוריית-דיווחים-עינים-למקרא-' + new Date().toISOString().slice(0, 10);
+      if (typeof saveTextViaDialog === 'function') saveTextViaDialog(text, name, 'txt', true).then(res => { if (res === null) downloadReportFile(text, name + '.txt'); }); else downloadReportFile(text, name + '.txt'); });
+    wrap.appendChild(exp);
     body.innerHTML = log.slice().reverse().map(r =>
       '<div style="margin-bottom:4px;">' + (r.ok ? '✅' : '❌') + ' ' + esc(fmtDate(r.at)) + ' — '
       + esc(r.title || '') + (r.ok ? ' · מסלול: ' + esc(r.via || '—') : ' · ' + esc(r.err || '')) + '</div>'
@@ -1685,7 +1691,9 @@ function renderPersonalWhatsNew(){
   refreshStatus();
   loadChangelogBlocks().then(blocks => renderChangelogInto(changelogWrap, blocks, null, 5));
   loadRoadmapBlocks().then(blocks => {
-    renderChangelogInto(roadmapWrap, blocks, 'מה מתוכנן (ROADMAP.md)');
+    // 6.10.1 (#504): אחרי הסיום — רק רשימת המשימות הפתוחות, בלי הסבבים הישנים שנשארו במסמך למפתחים
+    const open = (blocks || []).filter(b => /רשימת המשימות/.test(b.header));
+    renderChangelogInto(roadmapWrap, open.length ? open : blocks, 'מה מתוכנן (ROADMAP.md)');
     wireRoadmapIdeas(roadmapWrap);
   });
 }
@@ -1788,3 +1796,6 @@ setTimeout(() => {
   const busy = document.querySelector('.panel-overlay.open, #guideView.open, #resultsOverlay.open');
   if (!busy) maybeShowWhatsNewPopup();   // אחרת — בפתיחה הבאה (הגרסה עוד לא נשמרה)
 }, 1500);
+
+// 6.10.1 (#506): כפתור קטן בסרגל העליון — פנייה למפתח בלי להיכנס לאזור האישי
+{ const tb = document.getElementById('topReportBtn'); if (tb) tb.addEventListener('click', () => openReportPanel()); }
