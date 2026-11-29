@@ -434,6 +434,18 @@ function renderEntryDetailHTML(entry, catIdOverride){
       const linked = personLinkedValue(v, entry, sameAsData ? k : null);
       if (linked){ html += `<div class="field-label">${esc(label)}</div><p>${linked}</p>`; return; }
     }
+    // 6.10.1 (#507): "נחלת השבט — מקור" — כל מראה מקום לחיץ לספרייה, ועם ציטוט הפסוק כשהוא בערך
+    if (k === 'tribeRefs' && typeof v === 'string'){
+      const parts = v.split(/\s*[;|]\s*/).filter(Boolean).map(p => {
+        const m = p.match(/^([^:]+):\s*(.+)$/), tribe = m ? m[1].trim() : '', raw = (m ? m[2] : p).trim();
+        const ref = raw.replace(/^(.+?) ([א-ת]{1,3}) ([א-ת]{1,3})$/, '$1 $2, $3');
+        const parsed = (typeof parseAnyRef === 'function') ? parseAnyRef(ref) : null;
+        const vv = (entry.verses || []).find(x => x && x.ref === ref);
+        return `<div class="verse-card${parsed ? ' clickable tribe-ref' : ''}"${parsed ? ` data-tbook="${esc(parsed.bookId)}" data-tref="${esc(parsed.ref)}"` : ''}><div class="verse-ref">${tribe ? esc(tribe) + ' — ' : ''}${esc(ref)}${parsed ? ' <span class="open-hint">↗ פתח בספרייה</span>' : ''}</div>${vv && vv.text ? `<div class="verse-text">${guardHolyNames(vv.text)}</div>` : ''}</div>`;
+      });
+      html += `<div class="field-label">${esc(label)}</div>` + parts.join('');
+      return;
+    }
     if (personEntry && PLACE_LINK_FIELDS.has(k)){
       html += `<div class="field-label">${esc(label)}</div><p>${placeLinkedText(v)}</p>`;
       return;
@@ -602,6 +614,7 @@ function wireEntryDetail(container, entry, onEdit){
     const parsed = v && parseAnyRef(v.ref);
     if (parsed) el.addEventListener('click', () => openInReader(parsed.bookId, parsed.ref));
   });
+  container.querySelectorAll('.tribe-ref[data-tref]').forEach(el => el.addEventListener('click', () => openInReader(el.dataset.tbook, el.dataset.tref)));
   // מקורות חז"ל לחיצים — נפתחים בספרייה (הקישור החיצוני שבפנים מטופל בנפרד)
   container.querySelectorAll('.src-item.clickable').forEach(el => {
     const i = parseInt(el.dataset.mref);
