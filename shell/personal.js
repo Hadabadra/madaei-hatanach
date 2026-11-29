@@ -1769,14 +1769,16 @@ function maybeShowWhatsNewPopup(){
       + hl.map(h => '<div class="wn-highlight"><strong>' + esc(h.title) + '</strong><p>' + esc(h.text) + '</p>'
         + '<button type="button" class="panel-btn" data-wn-guide="' + esc(h.cat) + '">לפתיחת המדריך ›</button></div>').join('')
       + '<div class="wn-list"></div>'
-      + '<div class="p-bulk"><button type="button" class="panel-btn secondary" data-wn-close>סגירה</button></div></div>';
+      + '<div class="p-bulk"><button type="button" class="panel-btn" data-wn-settings>מעבר על ההגדרות ›</button><button type="button" class="panel-btn secondary" data-wn-close>סגירה</button></div></div>';
     renderChangelogInto(ov.querySelector('.wn-list'), fresh, null, 3);
     const first = ov.querySelector('.wn-list details'); if (first) first.open = true;
-    const close = () => ov.remove();
+    // 6.10.0 (#465): אחרי עדכון — גם ההגדרות נפתחות, כדי לעבור עליהן אחת־אחת (וכן "כפתורים באוצריא")
+    const close = (noSet) => { ov.remove(); if (!noSet && typeof openSettings === 'function') setTimeout(openSettings, 150); };
     ov.addEventListener('click', ev => {
+      if (ev.target.closest('[data-wn-settings]')) return close();
       if (ev.target === ov || ev.target.closest('[data-wn-close]')) return close();
       const g = ev.target.closest('[data-wn-guide]');
-      if (g){ close(); if (typeof openGuide === 'function') openGuide(g.dataset.wnGuide, null); }
+      if (g){ close(true); if (typeof openGuide === 'function') openGuide(g.dataset.wnGuide, null); }
     });
     document.body.appendChild(ov);
   });

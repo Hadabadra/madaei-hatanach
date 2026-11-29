@@ -11,7 +11,7 @@
 const PREFS_KEY = 'madaei_hatanach_ui_prefs_v1';
 // pubEvents/pubChurban/pubAhead/pubBack — פרסום ליומן של אוצריא. ברירות המחדל
 // 4.16.1: כבויות כברירת מחדל (בקשת בעלת הפרויקט — יש למי שזה מפריע); מפעילים בהגדרות.
-const DEFAULT_PREFS = { theme: 'otzaria', font: 'otzaria', scale: 100, density: 'normal', cardImg: true, entrySide: true, filtersSide: false, filtersClosed: false, resultsPopup: false, divineName: 'he',
+const DEFAULT_PREFS = { theme: 'otzaria', font: 'otzaria', scale: 100, density: 'normal', cardImg: true, entrySide: true, filtersSide: false, filtersClosed: false, resultsPopup: true, divineName: 'he',
   pubEvents: false, pubChurban: false, pubAhead: 365, pubBack: 7, shemMode: 'hyphen', shemScope: 'all', shemAggr: true };
 let uiPrefs = Object.assign({}, DEFAULT_PREFS);
 let otzariaTheme = null; // ה-theme האחרון שהתקבל מאוצריא (boot / theme.changed)
@@ -100,6 +100,8 @@ function loadPrefs(){
   try {
     const raw = localStorage.getItem(PREFS_KEY);
     if (raw) uiPrefs = Object.assign({}, DEFAULT_PREFS, JSON.parse(raw));
+    // 6.10.0 (#465): תוצאות הזיהוי בחלונית כברירת מחדל — גם למי שלא שינה את ההגדרה (פעם אחת)
+    if (!uiPrefs.rp610){ uiPrefs.resultsPopup = true; uiPrefs.rp610 = true; try { localStorage.setItem(PREFS_KEY, JSON.stringify(uiPrefs)); } catch(_){} }
   } catch(e){}
   if (!(uiPrefs.scale >= 85 && uiPrefs.scale <= 125)) uiPrefs.scale = 100;
 }

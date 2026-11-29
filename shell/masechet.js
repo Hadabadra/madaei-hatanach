@@ -76,6 +76,7 @@ async function openMasechetPage(name){
       if (currentGuideCat && currentGuideCat.id === cat.id && guideView.classList.contains('open') && guideViewMode === 'grid') renderGuideGrid(guideSearchBox.value);
     }).catch(() => null);
   });
+  const fromTalmud = typeof talmudView !== 'undefined' ? talmudView.classList.contains('open') : !!document.querySelector('#talmudView.open, .talmud-view.open');
   if (typeof closeTalmudView === 'function') closeTalmudView();
-  return openGuide(cat, null);
+  const r = openGuide(cat, null); window.__guideReturn = fromTalmud ? 'talmud' : null; return r;
 }

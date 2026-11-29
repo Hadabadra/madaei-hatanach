@@ -125,8 +125,7 @@ function openGenericEditForm(entry, catIdOverride){
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
-      <button class="nf-btn" id="genEditSave">💾 שמירה במכשיר</button>
-      <button class="nf-btn" id="genEditSend">📨 שליחה למפתח</button>
+      <button class="nf-btn" id="genEditSend" title="נשמר במכשיר ונשלח למפתח בלחיצה אחת">💾📨 שמירה ושליחה</button>
       <button class="nf-btn secondary" id="genEditCancel">ביטול</button>
       ${editExists ? '<button class="nf-btn secondary danger-link" id="genEditRestore">↺ שחזור לגרסת המקור</button>' : ''}
     </div>`;
@@ -252,7 +251,8 @@ function openGenericEditForm(entry, catIdOverride){
   document.getElementById('genEditCancel').addEventListener('click', () => {
     if (isRegistered()) openEntryDetail(entry); else entryOverlay.classList.remove('open');
   });
-  document.getElementById('genEditSave').addEventListener('click', () => {
+  // 6.10.0 (#490): כפתור אחד — שומר במכשיר וגם שולח. הכפתור "שמירה במכשיר" הוסר
+  const saveBtn = document.getElementById('genEditSave'); if (saveBtn) saveBtn.addEventListener('click', () => {
     const wasNew = !isRegistered();
     apply(collect());
     if (!entry.name){ window.alert('יש למלא שם לערך.'); return; }
@@ -281,6 +281,8 @@ function openGenericEditForm(entry, catIdOverride){
     }
     apply(c);
     registerIfNew();
+    { const ok = saveEntryEdit(catId, origName, entry); invalidateLookup(catId);   // 6.10.0: נשמר במכשיר לפני השליחה
+      if (!ok) window.alert('השינוי הוחל, אך שמירתו הקבועה נכשלה (ייתכן שאחסון הדפדפן מלא) — הוא לא ישרוד רענון. ההצעה נשלחת בכל זאת.'); }
     renderGuideGrid(guideSearchBox.value);
     // 2.13.2 — דרך ממסר הדיווחים (personal.js), לא במייל. שמירה בתור + שליחה שקטה.
     const label = wasNew ? 'הצעת ערך חדש' : 'הצעת עריכה';

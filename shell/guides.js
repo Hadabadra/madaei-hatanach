@@ -623,6 +623,9 @@ async function openGuide(catId, term){
 function closeGuideView(){
   guideView.classList.remove('open');
   landing.style.display = '';
+  // 6.10.0 (#461 #462): דף מסכת שנפתח מ"ציורים וכלי עזר" — החזרה מחזירה לשם, לא לדף הראשי
+  const back = window.__guideReturn; window.__guideReturn = null;
+  if (back === 'talmud' && currentGuideCat && currentGuideCat.virtual && typeof openTalmudView === 'function') openTalmudView();
 }
 guideBackBtn.addEventListener('click', closeGuideView);
 guideSearchBox.addEventListener('input', () => renderGuideGrid(guideSearchBox.value));
