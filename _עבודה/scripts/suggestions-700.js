@@ -48,6 +48,7 @@ function parse(body) {
   const m = t.match(/(הצעת עריכה|הצעת ערך חדש): (.+?) • מדריך: (.+?) מה השתנה(.*)$/); if (!m) return null;
   const r = { kind: m[1], name: m[2].trim(), guide: m[3].replace(/^[^א-ת]+/, '').trim(), fields: {}, tanakh: [], chazal: [], extra: '' };
   let rest = m[4]; const cut = (lab) => { const i = rest.indexOf(lab); if (i < 0) return ''; const s = rest.slice(i + lab.length); rest = rest.slice(0, i); return s.trim(); };
+  r.note = cut('הסבר מהמציע').replace(/^[#\s:]+/, ''); // #511 (6.10.3): הסבר חופשי מהמציע, בסוף ההודעה
   r.extra = cut('מקורות נוספים:'); r.chazalTxt = cut('מקורות חז״ל:'); r.tanakhTxt = cut('מקורות בתנ״ך:');
   for (const fm of rest.split(' • ').map(x => x.replace(/^•\s*/, '').trim()).filter(Boolean)) { const k = fm.match(/^([^:]+):\s*(.*?)\s*←\s*(.*)$/); if (k) r.fields[k[1].trim()] = k[3].replace(/~~/g, '').trim(); else if (fm.trim()) r.note = (r.note ? r.note + ' ' : '') + fm.trim(); }
   r.tanakh = splitSources(r.tanakhTxt).map(x => ({ ref: normRef(x.ref), text: x.text }));

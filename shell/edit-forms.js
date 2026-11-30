@@ -124,6 +124,9 @@ function openGenericEditForm(entry, catIdOverride){
       <button class="nf-btn secondary" id="addFieldBtn" type="button">＋ הוספת קטגוריה</button>
     </div>
 
+    <div class="field-label">הסבר למפתח <span class="mini-hint">(לא חובה · מה שיניתם ולמה, מקור או הערה — נשלח עם ההצעה ולא נשמר בכרטיס)</span></div>
+    <textarea id="genEditNote" class="f-textarea" style="min-height:56px" placeholder="למשל: הוספתי את הכינוי לפי רש״י על…"></textarea>
+
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
       <button class="nf-btn" id="genEditSend" title="נשמר במכשיר ונשלח למפתח בלחיצה אחת">💾📨 שמירה ושליחה</button>
       <button class="nf-btn secondary" id="genEditCancel">ביטול</button>
@@ -271,7 +274,10 @@ function openGenericEditForm(entry, catIdOverride){
     const diff = buildDiff(c);
     // 3.3.4 — לא לשלוח פעמיים את אותה הצעה. החתימה היא על ה-diff עצמו, ולכן
     // לחיצה חוזרת בלי שינוי נחסמת, אבל עריכה נוספת על אותו כרטיס נשלחת שוב.
-    const diffHash = editDiffHash(diff);
+    // #511 (6.10.3): הסבר חופשי מהמציע — מה שונה ולמה. נכנס להודעה ולחתימה (הסבר חדש = שליחה חדשה)
+    const noteEl = document.getElementById('genEditNote');
+    const note = noteEl ? noteEl.value.trim() : '';
+    const diffHash = editDiffHash(diff + (note ? '\n' + note : ''));
     const alreadySent = getEntryEditSent(catId, origName);
     if (alreadySent && alreadySent.hash === diffHash){
       window.alert('ההצעה הזו כבר נשלחה' + (alreadySent.at ? ' (' + new Date(alreadySent.at).toLocaleDateString('he-IL') + ')' : '')
@@ -299,7 +305,8 @@ function openGenericEditForm(entry, catIdOverride){
        '',
        '### מה השתנה',
        '',
-       diff].filter(x => x !== '').join('\n'),
+       diff,
+       note ? '\n### הסבר מהמציע\n\n' + note : ''].filter(x => x !== '').join('\n'),
       label
     );
     // רק שליחה שבאמת יצאה מסומנת. "נכנס לתור" מחזיר false, ולכן הצעה שנשמרה
@@ -329,12 +336,19 @@ function openGenericProposeForm(prefillName){
     <select id="genNfCat" class="f-input">${catOptions}</select>
     <div class="field-label">שם הערך</div>
     <input type="text" id="genNfName" value="${safeText}" class="f-input">
+    <label id="genNfDisambigRow" style="display:${defaultCatId === 'people' ? 'flex' : 'none'};gap:6px;align-items:center;margin-top:10px;">
+      <input type="checkbox" id="genNfDisambig"> כרטיס הבחנה: שם משותף לכמה אישים, בלי פרטים ופסוקים, רק קישורים לכרטיס של כל אחד
+    </label>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
       <button class="nf-btn" id="genNfContinue">המשך למילוי הכרטיס ←</button>
       <button class="nf-btn secondary" id="genNfCancel">ביטול</button>
     </div>`;
   entryOverlay.classList.add('open');
   document.getElementById('genNfCancel').addEventListener('click', () => entryOverlay.classList.remove('open'));
+  // #513 (6.10.3): כרטיס הבחנה — רק באישים
+  document.getElementById('genNfCat').addEventListener('change', (ev) => {
+    document.getElementById('genNfDisambigRow').style.display = ev.target.value === 'people' ? 'flex' : 'none';
+  });
   document.getElementById('genNfContinue').addEventListener('click', async () => {
     const catId = document.getElementById('genNfCat').value;
     const name = document.getElementById('genNfName').value.trim();
@@ -350,6 +364,12 @@ function openGenericProposeForm(prefillName){
     }
     const firstCat = (catsCache[catId] || [])[0];
     const entry = { name: name, aliases: [], cat: firstCat ? firstCat.id : undefined, __origName: name };
+    const dis = document.getElementById('genNfDisambig');
+    if (catId === 'people' && dis && dis.checked){
+      // אותו מבנה כמו ערכי ההבחנה הקיימים: התפקיד "שם משותף" והרשימה אחרי "האישים עצמם:" (ר' disambigVariants)
+      entry.roles = ['שם משותף'];
+      entry.note = 'שם משותף לכמה אישים שונים בתנ״ך. האישים עצמם: ' + name + ' בן … · ' + name + ' בן …';
+    }
     openGenericEditForm(entry, catId);
   });
 }

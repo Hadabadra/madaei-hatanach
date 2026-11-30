@@ -420,8 +420,9 @@ function renderEntryDetailHTML(entry, catIdOverride){
     && entry.methods.some(m => m && m[k] != null && m[k] !== '');
 
   base.forEach(k => {
-    // אצל ערך הבחנה השניים האלה מוצגים למעלה בצורה טובה יותר
-    if (disambig && (k === 'note' || k === 'roles')) return;
+    // #513 (6.10.3): ערך הבחנה הוא רק רשימת קישורים. פרטים (אב, ילדים, שבט...) שייכים לאחד האישים
+    // ובלבלו את הקורא — הם מוצגים רק בכרטיס של כל אחד מהם
+    if (disambig) return;
     const label = fieldLabel(catId, k);
     const v = readField(entry, k);
     if (isEmptyVal(v)){ if (!disambig) missing.push(label); return; }
@@ -504,7 +505,7 @@ function renderEntryDetailHTML(entry, catIdOverride){
   // ״פרטים שאינם במדריך״ והחיפוש בספרייה. נאספות ל-src ונוספות בסוף (ר׳ keepSourcesLast).
   let src = '';
   const verseList = entry.verses || entry.makorot || [];
-  if (verseList.length){
+  if (verseList.length && !disambig){   // #513: הפסוקים — בכרטיס של כל אחד מהאישים
     src += `<div class="field-label">מקורות בתנ״ך</div>`;
     verseList.forEach((v,i) => {
       const parsed = parseAnyRef(v.ref);
@@ -517,7 +518,7 @@ function renderEntryDetailHTML(entry, catIdOverride){
 
   // ״מוזכר יחד עם״ — כל דצח״מ שחולק פסוק עם הערך הזה (co-mentions.js). מוצג מיד
   // אחרי מקורות התנ״ך, כי הוא נגזר מהם. null = המדריכים עדיין נטענים ברקע.
-  const co = coMentionsFor(entry, catId);
+  const co = disambig ? null : coMentionsFor(entry, catId);
   if (co && co.length){
     const CO_MAX = 30;
     const shown = co.slice(0, CO_MAX);
@@ -532,7 +533,7 @@ function renderEntryDetailHTML(entry, catIdOverride){
       `</p>`;
   }
 
-  if (entry.midrash && entry.midrash.length){
+  if (entry.midrash && entry.midrash.length && !disambig){
     src += `<div class="field-label">מקורות חז״ל</div>`;
     entry.midrash.forEach((m,i) => {
       const msrc = midrashSource(m), note = midrashNote(m);
@@ -541,7 +542,7 @@ function renderEntryDetailHTML(entry, catIdOverride){
       src += `<div class="src-item${parsed?' clickable':''}" data-mref="${i}">${msrc?`<div class="src-source">${esc(msrc)}${parsed?' <span class="open-hint">↗ פתח בספרייה</span>':''}</div>`:''}${note?`<div class="src-note">${esc(note)}</div>`:''}${m.link?`<a href="${esc(m.link)}" data-external-link="${esc(m.link)}" data-requires-net>קישור ↗</a>`:''}</div>`;
     });
   }
-  if (entry.academic && entry.academic.length){
+  if (entry.academic && entry.academic.length && !disambig){
     src += `<div class="field-label">מקורות נוספים</div>`;
     entry.academic.forEach(a => {
       const txt = (typeof a === 'string') ? a : (a.citation || a.note || a.text || a.ref || '');
@@ -565,7 +566,7 @@ function renderEntryDetailHTML(entry, catIdOverride){
   }
 
   // 2.6 (#59): עץ משפחה — רק לאדם עם relIds (ת.1ב)
-  if (typeof familyTreeHTML === 'function' && isPersonEntry(entry)) html += familyTreeHTML(entry);
+  if (typeof familyTreeHTML === 'function' && isPersonEntry(entry) && !disambig) html += familyTreeHTML(entry);
 
   // מה חסר בכרטיס - כדי שיידעו איזה מידע עוד אפשר להשלים (ולהציע אותו דרך ✏️).
   // בערך הבחנה אין מה להשלים: אין לו אב, שבט או גיל מעצם טבעו.
