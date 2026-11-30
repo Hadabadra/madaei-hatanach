@@ -160,9 +160,9 @@
   <div class="eyebrow">מסע בין הדגן, הפרי והעץ שבין דפי המקרא</div>
   <h1>מדריך הצומח</h1>
   <p class="sub" id="heroSub">צמחי המקרא, זיהוים המדעי ומקורות מקראיים — לחצו על כל כרטיס להרחבה.</p>
-  <span class="badge-note" id="badgeNote">✓ כרטיסים תמציתיים מהמקורות — פסוקים, מדרשים ומקורות מחקר מורחבים יתווספו בהמשך.</span>
+  <span class="badge-note" id="badgeNote">✓ כרטיסים מבוססי מקורות — פסוקים, מקורות חז״ל וזיהוי.</span>
   <span id="lookupStatus" class="lookup-status" style="display:none;"></span>
-  <span class="disclosure-line">נוצר באמצעות Claude ע״י חד בדרא · גרסה ראשונית — מקורות חז״ל ומחקר יתווספו בהמשך.</span>
+  <span class="disclosure-line">נוצר באמצעות Claude ע״י חד בדרא · ערכים שזיהוים לא נבדק מסומנים "לא אומת".</span>
 </header>
 
 <div class="controls">
@@ -254,7 +254,7 @@ function cardHTML(item, idx){
 
 function render(){
   document.getElementById('heroSub').textContent = DATA.length + ' צמחי מקרא, זיהוים המדעי ומקורות מקראיים — לחצו על כל כרטיס להרחבה.';
-  document.getElementById('badgeNote').textContent = '✓ ' + DATA.length + ' צמחי מקרא וחז"ל — כרטיסים תמציתיים; פסוקים ומקורות מורחבים יתווספו בהמשך.';
+  document.getElementById('badgeNote').textContent = '✓ ' + DATA.length + ' צמחי מקרא וחז"ל — עם פסוקים ומקורות חז״ל; ערכים שזיהוים לא נבדק מסומנים "לא אומת".';
   const main = document.getElementById('main');
   main.innerHTML = CATS.map(cat=>{
     const items = DATA.map((d,i)=>({...d, idx:i})).filter(d=>d.cat===cat.id);

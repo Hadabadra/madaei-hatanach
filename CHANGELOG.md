@@ -2,6 +2,17 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.10.4 — כ׳ בכסלו תשפ״ז (30/11/2026)
+
+**ניקוי התכנון 30.11**
+
+* "מה מתוכנן בהמשך": נמחקו 48 פריטים שכבר בוצעו (כולם מופיעים ביומן בגרסה שבה יצאו), ולכל פריט שנשאר נוספה הסיבה שעוד לא בוצע
+* צומח וחכמים: הכותרות שהבטיחו ש"מקורות יתווספו בהמשך" עודכנו. כמעט לכל הצמחים יש כבר מקורות חז״ל, ובחכמים יש מראי מקום מכל הש״ס ולא רק מבכורות
+
+* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
+
+_נארז על ידי Claude._
+
 ## 6.10.3 — כ׳ בכסלו תשפ״ז (30/11/2026)
 
 **דיווחים 30.11**
@@ -13,8 +24,6 @@
 * אישים: כרטיס חדש לאליפז התימני, רעו של איוב (איוב ב, יא), וקישור אליו מכרטיס ההבחנה "אליפז" ([#524](https://github.com/Hadabadra/madaei-hatanach/issues/524))
 * צומח: "ספיחים" אינו מין צמח אלא מה שצומח מאליו (ספיחי שביעית); הכרטיס הוסבר מחדש עם ויקרא כה, ה ([#527](https://github.com/Hadabadra/madaei-hatanach/issues/527)). דודאים: הוסרו שני מקורות שבהם "דודא" הוא סיר ולא הצמח, וגם הכינוי שמשך אותם ([#528](https://github.com/Hadabadra/madaei-hatanach/issues/528))
 * מקומות: בית אל — פסוקים נוספים והערת הגר״א על שלושה מקומות בשם בית אל, לא אומת ([#512](https://github.com/Hadabadra/madaei-hatanach/issues/512)); טבריה — כינויים, נחלת נפתלי, מיקום, פסוק ומקורות חז״ל ([#515](https://github.com/Hadabadra/madaei-hatanach/issues/515))
-
-* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
 
 _נארז על ידי Claude._
 

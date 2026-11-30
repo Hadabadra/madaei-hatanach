@@ -239,7 +239,7 @@ let searchQ = '';
 function render(){
   const srcCount = DATA.reduce((s,d)=>s+(d.midrash||[]).length, 0);
   document.getElementById('badgeNote').textContent =
-    '✓ ' + DATA.length + ' חכמים · ' + srcCount + ' מראי מקום ממסכת בכורות (משנה ובבלי) — עבודה מתמשכת, מסכתות נוספות יתווספו.';
+    '✓ ' + DATA.length + ' חכמים · ' + srcCount + ' מראי מקום מהמשנה, מהבבלי, מהירושלמי ומהמדרש.';
   const main = document.getElementById('main');
   main.innerHTML = CATS.map(cat=>{
     const items = DATA.map((d,i)=>({...d, idx:i})).filter(d=>d.cat===cat.id);
