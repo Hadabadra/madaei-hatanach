@@ -72,7 +72,6 @@
 * [#532](https://github.com/Hadabadra/madaei-hatanach/issues/532) — קישורים לתוסף "מראות תורה" לכל מסכת, משנה ומצגת. דורש את מבנה הכתובות של "מראות תורה" לכל מסכת.
 * [#533](https://github.com/Hadabadra/madaei-hatanach/issues/533) — קישור מ"קיני" לתוסף "גבולות הארץ". חסר מזהה התוסף בחנות (כמו [#498](https://github.com/Hadabadra/madaei-hatanach/issues/498)).
 * [#534](https://github.com/Hadabadra/madaei-hatanach/issues/534) — סינון "מקומות בבל/מהתלמוד" במדריך המקומות. דורש שדה חדש בנתונים לכל מקום.
-* [#535](https://github.com/Hadabadra/madaei-hatanach/issues/535) — "הר שעיר": הכרטיס מערבב את הר שעיר שבאדום (בראשית לו, ח) עם הר שעיר שבגבול יהודה (יהושע טו, י). דורש פיצול לשני כרטיסים.
 * [#530](https://github.com/Hadabadra/madaei-hatanach/issues/530) — כפתור הדיווח גם בסרגלים שבתוך המדריכים, ולא רק בסרגל הראשי.
 * [#541](https://github.com/Hadabadra/madaei-hatanach/issues/541) — מקור בספרייה לכל שדה (למשל מקום פטירה), ותיקון "המשך בפרשה…" שנשבר בסריקה. שדה ההסבר בעריכה כבר נוסף ב-6.10.3 ([#511](https://github.com/Hadabadra/madaei-hatanach/issues/511)).
 
