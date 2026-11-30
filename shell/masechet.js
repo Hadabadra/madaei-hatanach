@@ -22,11 +22,14 @@ const MASECHET_CTX = [
 function masechetDafLabel(u){ return String(u || '').trim(); }
 
 async function openMasechetPage(name){
-  const hasBavli = typeof BAVLI_DAPIM !== 'undefined' && BAVLI_DAPIM.some(m => m.name === name);
+  let hasBavli = typeof BAVLI_DAPIM !== 'undefined' && BAVLI_DAPIM.some(m => m.name === name);
   if (typeof ensureAllGuidesLoaded === 'function') await ensureAllGuidesLoaded();
   if (typeof loadMentions === 'function') { try { await loadMentions(); } catch(_){} }
-  const matches = hasBavli ? entriesForBavliDaf(name, -1) : entriesForMishnaPerek(name, -1);
   const md = (typeof mentionsData === 'function') ? mentionsData() : null;
+  // 6.10.5 (#531): מסכת בלי גמרא בבלי (שקלים — בש״ס וילנא מודפס בה ירושלמי) הופיעה ריקה. אם אין לה
+  // ממצאים בבבלי ואין ספר "בבלי <מסכת>" באינדקס — בונים את הדף מהמשנה
+  if (hasBavli && !(md && md.books && md.books['בבלי ' + name]) && !entriesForBavliDaf(name, -1).length) hasBavli = false;
+  const matches = hasBavli ? entriesForBavliDaf(name, -1) : entriesForMishnaPerek(name, -1);
   const book = md && md.books && md.books[(hasBavli ? 'בבלי ' : 'משנה ') + name];
   const unitsOf = {};   // catId|name → יחידות (דף/פרק:משנה)
   if (book) Object.entries(book.e).forEach(([id, us]) => {

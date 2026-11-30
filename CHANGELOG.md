@@ -2,14 +2,24 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.10.5 — כ׳ בכסלו תשפ״ז (30/11/2026)
+
+**דיווחים 30.11 ערב**
+
+* בע״ח וצומח: 26 ערכים שנוספו מאוצר לעזי רש״י, וזיהוים הוא ערך שכבר קיים, אוחדו איתו. השם הנוסף הוא עכשיו כינוי, והמקורות עברו לערך הקיים. למשל כרוכיא ← עגור, קופר וילא ← קיפוד, ורחלים ← כבש ([#537](https://github.com/Hadabadra/madaei-hatanach/issues/537), [#538](https://github.com/Hadabadra/madaei-hatanach/issues/538), [#539](https://github.com/Hadabadra/madaei-hatanach/issues/539), [#540](https://github.com/Hadabadra/madaei-hatanach/issues/540))
+* אישים: אביחיל פוצל לכרטיס הבחנה ולשלושה כרטיסים: אבי צוריאל, בן חורי ואבי אסתר ([#543](https://github.com/Hadabadra/madaei-hatanach/issues/543)). מלכה בת הרן אינה בת אביחיל ([#544](https://github.com/Hadabadra/madaei-hatanach/issues/544)). בלדד השוחי, רעו של איוב ([#542](https://github.com/Hadabadra/madaei-hatanach/issues/542))
+* ציורים וכלי עזר: דף מסכת שקלים כבר לא ריק, כי מסכת בלי גמרא בבלי נבנית מהמשנה. נוסף גם עדכון לכיתוב "מהדורה חלקית": לכל מסכת יש דף מסכת ([#531](https://github.com/Hadabadra/madaei-hatanach/issues/531))
+
+* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
+
+_נארז על ידי Claude._
+
 ## 6.10.4 — כ׳ בכסלו תשפ״ז (30/11/2026)
 
 **ניקוי התכנון 30.11**
 
 * "מה מתוכנן בהמשך": נמחקו 48 פריטים שכבר בוצעו (כולם מופיעים ביומן בגרסה שבה יצאו), ולכל פריט שנשאר נוספה הסיבה שעוד לא בוצע
 * צומח וחכמים: הכותרות שהבטיחו ש"מקורות יתווספו בהמשך" עודכנו. כמעט לכל הצמחים יש כבר מקורות חז״ל, ובחכמים יש מראי מקום מכל הש״ס ולא רק מבכורות
-
-* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
 
 _נארז על ידי Claude._
 
