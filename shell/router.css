@@ -2278,3 +2278,15 @@ body.entry-in-guide .side-nav .entry-tool-btn { padding: .15em .35em; line-heigh
 .marot-card-btn:hover { opacity: 1; }
 /* 6.11.0 (#530) — כפתור הפנייה למפתח בסרגלי המדריכים: בקצה הסרגל */
 #frameBar .bar-report-btn, #talmudViewBar .bar-report-btn, #personalBar .bar-report-btn { margin-inline-start: auto; }
+
+/* 6.11.0 (#549) — עמוד עץ משפחה מורחב */
+#ftPage { display: none; position: fixed; inset: 0; z-index: 900; background: var(--color-surface); flex-direction: column; }
+#ftPage.open { display: flex; }
+#ftPage .ftp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; padding: 0.6em 1em; background: var(--color-surface-container-high); }
+#ftPage .ftp-title { font-weight: 700; color: var(--color-primary); margin-inline-end: auto; }
+#ftPage .ftp-canvas { flex: 1; overflow: auto; padding: 1em; text-align: center; }
+#ftPage .ftp-canvas svg { max-width: none; }
+#ftPage .ftp-foot { padding: 0.4em 1em 0.8em; }
+.ft-wide { margin-inline-start: 0.6em; background: transparent; border: none; color: var(--color-primary); cursor: pointer; font: inherit; }
+.print-credit { margin-top: 1.5em; padding-top: 0.6em; border-top: 1px solid var(--color-outline-faint); font-size: 0.8em; color: var(--color-on-surface-variant); text-align: center; }
+.print-tree svg { display: block; margin: 0 auto; }

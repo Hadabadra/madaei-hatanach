@@ -96,6 +96,7 @@ function buildPrintSheet(sourceLabel, items, exclude){
   items.forEach((it, i) => {
     printRoot.appendChild(printableEntryEl(it.entry, it.catId, items.length > 1 ? i + 1 : 0, exclude));
   });
+  printRoot.appendChild(exportCreditEl());   // 6.11.0 (#549)
 }
 
 // ההדפסה עצמה. הניקוי אחריה נעשה ב-afterprint, ועם גיבוי בטיימר — ב-WebView
@@ -301,6 +302,7 @@ function buildDateEventsSheet(sourceLabel, events){
     + (ev.source ? '<div class="src-note">' + esc(ev.source) + '</div>' : '')
     + '</div>').join('');
   printRoot.appendChild(box);
+  printRoot.appendChild(exportCreditEl());   // 6.11.0 (#549)
 }
 function printDateEvents(sourceLabel, events){
   if (!events.length){ window.alert('אין מאורעות להדפסה.'); return; }

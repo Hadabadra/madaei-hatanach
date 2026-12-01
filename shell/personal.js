@@ -645,6 +645,7 @@ function saveReportsToFile(items, baseName){
 
 function downloadReportFile(text, name){
   try {
+    if (typeof EXPORT_CREDIT !== 'undefined' && text.indexOf(EXPORT_CREDIT.github) === -1) text += EXPORT_CREDIT.text;   // 6.11.0 (#549)
     const blob = new Blob(['﻿' + text], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

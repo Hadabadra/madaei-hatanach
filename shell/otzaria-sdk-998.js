@@ -265,6 +265,8 @@ async function saveTextViaDialog(text, baseName, ext, withBom){
   if (!otzOk()) return null;
   let token = null;
   try {
+    // 6.11.0 (#549) — קובץ טקסט שמיוצא נושא ציון זכויות וקישורים (לא גיבוי JSON)
+    if (ext === 'txt' && typeof EXPORT_CREDIT !== 'undefined' && text.indexOf(EXPORT_CREDIT.github) === -1) text += EXPORT_CREDIT.text;
     const blob = new Blob([(withBom ? '﻿' : '') + text], { type: ext === 'json' ? 'application/json' : 'text/plain;charset=utf-8' });
     const b = otzData(await Otzaria.call('fs.beginBinaryWrite', { purpose: 'user-file', expectedSize: blob.size }));
     if (!b || !b.uploadUrl) return null;

@@ -52,6 +52,8 @@ function familyTreeInner(entry){
     + ftRow('ילדים', kids)
     + ftRow('נכדים', gkids)
     + `<div class="ft-foot">${entry.id ? `<button type="button" class="ft-open" data-pid="${esc(entry.id)}">לכרטיס של ${esc(entry.name)} ←</button>` : ''}`
+    // 6.11.0 (#549) — עמוד עץ מורחב (כמה דורות) עם ייצוא לתמונה ול-PDF
+    + (entry.id ? `<button type="button" class="ft-wide" data-wide="${esc(entry.id)}">🌳 עץ מורחב</button>` : '')
     + `<span class="mini-note">לחיצה על שם מרכזת עליו את העץ. שם אפור = אין קישור ודאי (כמה אנשים בשם זה).</span></div>`;
 }
 
@@ -69,6 +71,8 @@ function wireFamilyTree(container, rootEntry){
   if (!tree) return;
   const body = tree.querySelector('.ft-body');
   tree.addEventListener('click', (ev) => {
+    const wide = ev.target.closest('[data-wide]');
+    if (wide){ ev.stopPropagation(); const p = ftPerson(wide.dataset.wide); if (p && typeof openFamilyTreePage === 'function') openFamilyTreePage(p); return; }
     const btn = ev.target.closest('[data-pid]');
     if (!btn) return;
     ev.stopPropagation();
