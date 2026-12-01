@@ -124,7 +124,15 @@ function linkCtxHTML(src){
   const ctx = (cats.find(c => c.id === src.cat) || {}).label || '';
   const tcat = CATEGORIES.find(c => c.id === src.link.cat);
   const dafs = Array.isArray(src.dafs) && src.dafs.length > 1 ? src.dafs : null;   // 6.2.0 — חכם שבכמה דפים
-  return '<div class="linked-ctx">📜 ' + esc(src.masechet || '') + (dafs ? ' דפים ' + dafs.map(esc).join(', ') : (src.daf ? ' דף ' + esc(src.daf) : ''))
+  // 6.11.0 (#556) — כל דף/פרק לחיץ ופותח את המקום בספרייה; במסכת בלי בבלי — ״פרק״ ולא ״דף״
+  const unit = src.unitKind || 'דף', plural = unit === 'פרק' ? 'פרקים' : 'דפים';
+  const unitHtml = u => {
+    const r = (typeof parseAnyRef === 'function') ? parseAnyRef(unit === 'פרק' ? 'משנה, ' + src.masechet + ' ' + u + ', א' : 'בבלי, ' + src.masechet + ' ' + u) : null;
+    return r ? '<button type="button" class="ctx-unit tribe-ref" data-tbook="' + esc(r.bookId) + '" data-tref="' + esc(r.ref) + '" title="פתיחה בספרייה">' + esc(u) + '</button>' : esc(u);
+  };
+  const list = dafs || (src.daf ? [src.daf] : []);
+  return '<div class="linked-ctx">📜 ' + esc(src.masechet || '') + (list.length ? ' ' + (list.length > 1 ? plural : unit) + ' ' + list.map(unitHtml).join(', ') : '')
+    + (Array.isArray(src.inBooks) && src.inBooks.length ? ' · נזכר ב' + src.inBooks.map(esc).join(', ב') : '')
     + (ctx ? ' · ' + esc(ctx) : '') + (src.name !== src.link.entry ? ' · ' + esc(src.name) : '')
     + (src.note ? '<div class="mini-note">' + esc(src.note) + '</div>' : '')
     + ' <button type="button" class="panel-btn secondary linked-goto" data-goto-cat="' + esc(src.link.cat) + '" data-goto-entry="' + esc(src.link.entry) + '">'

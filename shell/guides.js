@@ -178,8 +178,10 @@ function dafOrder(d){
   return m ? gematriaValue(m[1]) * 2 + (m[2] === ':' ? 1 : 0) : 9999;
 }
 const GUIDE_ATTR_ROWS = [   // 6.2.0: dafs — ערך שנזכר בכמה דפים (חכמי המסכת)
-  { key: 'daf', label: 'דף', of: e => Array.isArray(e.dafs) && e.dafs.length ? e.dafs : (e.daf ? [e.daf] : []), sort: (a, b) => dafOrder(a) - dafOrder(b) },
+  { key: 'daf', label: () => (currentGuideCat && currentGuideCat.unitKind) || 'דף', of: e => Array.isArray(e.dafs) && e.dafs.length ? e.dafs : (e.daf ? [e.daf] : []), sort: (a, b) => dafOrder(a) - dafOrder(b) },
   { key: 'tag', label: 'מאפיין', of: entryTagsOf, sort: (a, b) => a.localeCompare(b, 'he') },
+  // 6.11.0 (#556) — בעמוד מסכת: נזכר במשנה / בבבלי / בירושלמי
+  { key: 'book', label: 'נזכר ב', of: e => Array.isArray(e.inBooks) ? e.inBooks : [], sort: (a, b) => ['משנה', 'בבלי', 'ירושלמי'].indexOf(a) - ['משנה', 'בבלי', 'ירושלמי'].indexOf(b) },
 ];
 let activeGuideAttr = {};
 const attrOk = (e) => GUIDE_ATTR_ROWS.every(r => !activeGuideAttr[r.key] || r.of(e).some(v => multiHas(activeGuideAttr[r.key], v)));
@@ -191,10 +193,11 @@ function renderGuideAttrRows(){
       row = document.createElement('div');
       row.className = 'filter-row hidden';
       row.id = 'guideAttrRow-' + r.key;
-      row.innerHTML = '<span class="filter-label">' + esc(r.label) + ':</span><div class="attr-chips"></div>';
+      row.innerHTML = '<span class="filter-label"></span><div class="attr-chips"></div>';
       anchor.after(row);
     }
     if (!row) return;
+    row.firstElementChild.textContent = (typeof r.label === 'function' ? r.label() : r.label) + ':';
     anchor = row;
     const have = new Set();
     (currentGuideData || []).forEach(e => r.of(e).forEach(v => have.add(v)));

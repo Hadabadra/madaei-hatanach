@@ -16,6 +16,8 @@
 * עריכת כרטיס: לכל שדה אפשר לציין מקור בספרייה, והוא לחיץ בכרטיס. הערות "המשך תולדותיו בפרשת…" שנשארו מהסריקה לפי פרשות תוקנו ([#541](https://github.com/Hadabadra/madaei-hatanach/issues/541))
 * ארכיאולוגיה: ערך "הקארדו" עם המקורות מעירובין קא ע״א וממעשר שני ה, ב ([#529](https://github.com/Hadabadra/madaei-hatanach/issues/529))
 
+* עמודי המסכתות: סינון "נזכר ב" — משנה, בבלי או ירושלמי. במסכת בלי גמרא (כמו פרה) כתוב "פרק" ולא "דף". כל דף או פרק בשורת ההקשר של הכרטיס לחיץ ופותח את המקום בספרייה, וייצוא הכרטיס כולל את רשימת המקומות במסכת ([#556](https://github.com/Hadabadra/madaei-hatanach/issues/556))
+* מקומות: "סבסטי" (פרדסות סבסטי, ערכין יד ע״א) עם רש״י ועם כפתור ופרח, ו"המחוז" (חולות המחוז) לפי רש״י ([#553](https://github.com/Hadabadra/madaei-hatanach/issues/553), [#554](https://github.com/Hadabadra/madaei-hatanach/issues/554), [#555](https://github.com/Hadabadra/madaei-hatanach/issues/555), [#557](https://github.com/Hadabadra/madaei-hatanach/issues/557)). בשני ערכי "שומרון" כתוב מה ההבדל: העיר שבנה עמרי, והאזור — הרי שומרון ([#558](https://github.com/Hadabadra/madaei-hatanach/issues/558))
 * **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
 
 _נארז על ידי Claude._

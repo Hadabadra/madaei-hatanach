@@ -2290,3 +2290,5 @@ body.entry-in-guide .side-nav .entry-tool-btn { padding: .15em .35em; line-heigh
 .ft-wide { margin-inline-start: 0.6em; background: transparent; border: none; color: var(--color-primary); cursor: pointer; font: inherit; }
 .print-credit { margin-top: 1.5em; padding-top: 0.6em; border-top: 1px solid var(--color-outline-faint); font-size: 0.8em; color: var(--color-on-surface-variant); text-align: center; }
 .print-tree svg { display: block; margin: 0 auto; }
+/* 6.11.0 (#556) — דף/פרק לחיץ בשורת ההקשר של עמוד מסכת */
+.linked-ctx .ctx-unit { background: transparent; border: none; padding: 0 0.15em; color: var(--color-primary); cursor: pointer; font: inherit; text-decoration: underline dotted; }
