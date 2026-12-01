@@ -10,5 +10,9 @@ class DataFile{constructor(f){this.f=f;this.s=fs.readFileSync(f,'utf8');this.n=0
   edit(name,fn){const x=findObj(this.s,name);if(!x)throw new Error('לא נמצא: '+name+' ב-'+this.f);fn(x.o);this.s=this.s.slice(0,x.k)+JSON.stringify(x.o)+this.s.slice(x.e);this.n++;return x.o}
   // הוספת ערך חדש אחרי ערך קיים
   addAfter(name,obj){const x=findObj(this.s,name);if(!x)throw new Error('לא נמצא: '+name);if(this.get(obj.name))return false;this.s=this.s.slice(0,x.e)+','+JSON.stringify(obj)+this.s.slice(x.e);this.n++;return true}
+  // מחיקת ערך (עם הפסיק שאחריו או לפניו)
+  remove(name){const x=findObj(this.s,name);if(!x)return false;let a=x.k,b=x.e;const after=this.s.slice(b).match(/^\s*,/);
+    if(after)b+=after[0].length;else{const before=this.s.slice(0,a).match(/,\s*$/);if(before)a-=before[0].length}
+    this.s=this.s.slice(0,a)+this.s.slice(b);this.n++;return true}
   save(){fs.writeFileSync(this.f,this.s);return this.n}}
 module.exports={DataFile,findObj};
