@@ -73,12 +73,15 @@ function openGenericEditForm(entry, catIdOverride){
     const txt = Array.isArray(v) ? v.join(', ') : (v == null ? '' : String(v));
     const hint = ARRAY_FIELDS.has(k) ? ' <span class="mini-hint">(מופרד בפסיקים)</span>' : '';
     const empty = isEmptyVal(v) ? ' <span class="missing-chip">חסר</span>' : '';
+    // 6.11.0 (#541) — לכל שדה אפשר לציין מקור בספרייה (נפתח בספרייה מהכרטיס)
+    const srcV = (entry.fieldSources && entry.fieldSources[k]) || '';
+    const srcIn = `<input type="text" data-fsrc="${esc(k)}" value="${esc(srcV)}" class="f-input f-src" placeholder="מקור בספרייה לשדה הזה (לא חובה) — למשל: בבלי, בבא בתרא קכא.">`;
     if (LONG_FIELDS.has(k)){
       return `<div class="field-label">${esc(label)}${hint}${empty}</div>
-        <textarea data-fld="${esc(k)}" class="f-textarea" style="min-height:80px">${esc(txt)}</textarea>`;
+        <textarea data-fld="${esc(k)}" class="f-textarea" style="min-height:80px">${esc(txt)}</textarea>` + srcIn;
     }
     return `<div class="field-label">${esc(label)}${hint}${empty}</div>
-      <input type="text" data-fld="${esc(k)}" value="${esc(txt)}" class="f-input">`;
+      <input type="text" data-fld="${esc(k)}" value="${esc(txt)}" class="f-input">` + srcIn;
   }
 
   const versesText = (entry.verses || entry.makorot || []).map(v => (v.ref||'') + ' | ' + (v.text||'')).join('\n');
@@ -124,7 +127,7 @@ function openGenericEditForm(entry, catIdOverride){
       <button class="nf-btn secondary" id="addFieldBtn" type="button">＋ הוספת קטגוריה</button>
     </div>
 
-    <div class="field-label">הסבר למפתח <span class="mini-hint">(לא חובה · מה שיניתם ולמה, מקור או הערה — נשלח עם ההצעה ולא נשמר בכרטיס)</span></div>
+    <div class="field-label">הסבר למפתח <span class="mini-hint">(לא חובה · מה שיניתם, מה מחקתם ולמה, מקור או הערה — נשלח עם ההצעה ולא נשמר בכרטיס)</span></div>
     <textarea id="genEditNote" class="f-textarea" style="min-height:56px" placeholder="למשל: הוספתי את הכינוי לפי רש״י על…"></textarea>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
@@ -190,7 +193,8 @@ function openGenericEditForm(entry, catIdOverride){
   }
 
   function collect(){
-    const out = { fields: {}, custom: {}, multi: {} };
+    const out = { fields: {}, custom: {}, multi: {}, fsrc: {} };
+    entryModalInner.querySelectorAll('[data-fsrc]').forEach(el => { const v = el.value.trim(); if (v) out.fsrc[el.dataset.fsrc] = v; });
     entryModalInner.querySelectorAll('[data-fld]').forEach(el => {
       const k = el.dataset.fld;
       const raw = el.value.trim();
@@ -212,6 +216,7 @@ function openGenericEditForm(entry, catIdOverride){
       else writeField(entry, k, c.fields[k]);
     });
     entry.customFields = c.custom;
+    if (Object.keys(c.fsrc).length || entry.fieldSources) entry.fieldSources = c.fsrc;   // 6.11.0 (#541)
     if (c.multi.verses.length || (entry.verses && entry.verses.length)){
       if (entry.makorot) entry.makorot = c.multi.verses; else entry.verses = c.multi.verses;
     }
@@ -231,6 +236,7 @@ function openGenericEditForm(entry, catIdOverride){
       if (String(b) !== String(a)) lines.push(markChangedWords(FIELD_LABELS[k]||k, b, a));
     });
     Object.keys(c.custom).forEach(k => lines.push('[קטגוריה חדשה] ' + k + ': ' + c.custom[k]));
+    Object.keys(c.fsrc).forEach(k => { if (!entry.fieldSources || entry.fieldSources[k] !== c.fsrc[k]) lines.push('מקור לשדה "' + (FIELD_LABELS[k] || k) + '": ' + c.fsrc[k]); });
     if (c.fields.customImage) lines.push('תמונה: ' + (c.fields.customImage.startsWith('data:') ? '(קובץ מצורף מהמחשב)' : c.fields.customImage));
     if (c.multi.verses.length) lines.push('\nמקורות בתנ״ך:\n' + c.multi.verses.map(v => '  ' + v.ref + ' | ' + v.text).join('\n'));
     if (c.multi.midrash.length) lines.push('\nמקורות חז״ל:\n' + c.multi.midrash.map(m => '  ' + m.source + ' | ' + m.note).join('\n'));

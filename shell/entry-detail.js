@@ -419,7 +419,15 @@ function renderEntryDetailHTML(entry, catIdOverride){
   const renderedInMethodsBlock = (k) => methodsShown && METHOD_BLOCK_FIELDS.has(k)
     && entry.methods.some(m => m && m[k] != null && m[k] !== '');
 
-  base.forEach(k => {
+  // 6.11.0 (#541) — מקור בספרייה לשדה (entry.fieldSources[k]), לחיץ לפתיחה בספרייה, מתחת לערך השדה
+  const fieldSrcHtml = (k) => {
+    const r = entry.fieldSources && entry.fieldSources[k];
+    if (!r) return '';
+    const parsed = (typeof parseAnyRef === 'function') ? parseAnyRef(r) : null;
+    return `<div class="verse-card field-src${parsed ? ' clickable tribe-ref' : ''}"${parsed ? ` data-tbook="${esc(parsed.bookId)}" data-tref="${esc(parsed.ref)}"` : ''}><div class="verse-ref">מקור: ${esc(r)}${parsed ? ' <span class="open-hint">↗ פתח בספרייה</span>' : ''}</div></div>`;
+  };
+  base.forEach(k => { const len0 = html.length; renderBaseField(k); if (html.length > len0) html += fieldSrcHtml(k); });
+  function renderBaseField(k){
     // #513 (6.10.3): ערך הבחנה הוא רק רשימת קישורים. פרטים (אב, ילדים, שבט...) שייכים לאחד האישים
     // ובלבלו את הקורא — הם מוצגים רק בכרטיס של כל אחד מהם
     if (disambig) return;
@@ -452,7 +460,7 @@ function renderEntryDetailHTML(entry, catIdOverride){
       return;
     }
     html += fieldBlock(label, v);
-  });
+  }
 
   // מפת מסע (2.8): לידה→מגורים→פטירה→קבורה, רק אם יש בפועל לפחות מקום אחד עם geo
   if (personEntry && !disambig){
