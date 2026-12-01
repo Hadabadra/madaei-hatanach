@@ -166,6 +166,9 @@ function entryTagsOf(e){
   if (e.refuge) t.push('עיר מקלט');
   if (e.levite) t.push('עיר לוים');
   if (e.border) t.push('נקודת גבול');
+  // 6.11.0 (#534) — מקומות בבל, ומקומות שנזכרים רק בתלמוד ובמשנה (בלי פסוק בתנ״ך)
+  if (e.zone === 'בבל') t.push('מקומות בבל');
+  if (e.fromTalmud) t.push('מהתלמוד');
   // 6.10.1 (#508): במדריך האישים — מלכי ישראל ומלכי יהודה כמאפיין לסינון (לפי שדה roles)
   (e.roles || []).forEach(r => { if (/^מלך ישראל/.test(r)) t.push('מלכי ישראל'); else if (/^מלך יהודה/.test(r)) t.push('מלכי יהודה'); });
   return [...new Set(t)];

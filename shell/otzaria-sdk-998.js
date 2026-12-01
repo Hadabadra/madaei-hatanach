@@ -144,6 +144,20 @@ async function openMarotTorah(cat){
     .catch(() => Otzaria.call('ui.showError', { message: 'לא ניתן לפתוח את "' + p.name + '" כרגע.' }).catch(() => {}));
 }
 
+// 6.11.0 (#498, #533) — ״גבולות הארץ״: ארץ ישראל, ארץ כנען ועשרת העממים (בראשית טו, יט–כא)
+const GEVULOT_RE = /גבולות\s*(?:ה)?ארץ/;
+const GEVULOT_ENTRY_RE = /^(?:ארץ ישראל|ארץ כנען|ארץ הצבי|הקיני|קיני|הקנזי|קנזי|הקדמוני|קדמוני|החתי|חתי|הפרזי|פרזי|הרפאים|רפאים|האמרי|אמרי|הכנעני|כנעני|הגרגשי|גרגשי|היבוסי|יבוסי|נהר מצרים|נחל מצרים|נהר פרת|פרת|לבוא חמת|חצר עינן|הר ההר)$/;
+async function openGevulotHaaretz(query){
+  const p = otzOk() ? (await installedPlugins()).find(x => x && x.enabled !== false && OWN_PLUGIN_IDS.indexOf(x.pluginId) === -1
+    && GEVULOT_RE.test(String(x.name || '') + ' ' + String(x.pluginId || ''))) : null;
+  if (!p){
+    Otzaria.call('ui.showMessage', { message: 'התוסף ״גבולות הארץ״ אינו מותקן. אפשר להתקין אותו מחנות התוספים של אוצריא.' }).catch(() => {});
+    return;
+  }
+  Otzaria.call('plugin.openOther', { pluginId: p.pluginId, param: { query: query, source: PLUGIN_DISPLAY_NAME } })
+    .catch(() => Otzaria.call('ui.showError', { message: 'לא ניתן לפתוח את "' + p.name + '" כרגע.' }).catch(() => {}));
+}
+
 // 6.1.0 — תוסף ״בית המקדש״ (מאוחד: בית ראשון + בית שני; yoniny/beit-rishon). התוסף מקבל ב-plugin.page_opened
 // מיקום קריאה {bookId, currentRef} — כמו כפתור הספר שלו — ובוחר את הבית לפי הספר (מלכים א 10 ודברי הימים ב 39
 // → בית ראשון; משנה מידות 89 → בית שני) ואת המקום לפי הפרק והפסוק/המשנה. בלי param — מסך הבחירה של התוסף.
@@ -216,6 +230,16 @@ async function wireEntryOtzariaActions(container, entry, catId){
     b.addEventListener('click', () => openTemplePlugin(sp.param));
     bar.appendChild(b);
   });
+  // 6.11.0 (#498, #533) — תוסף ״גבולות הארץ״ (כל השיטות על גבולות הארץ ועשרת העממים שהובטחו לאברהם).
+  // מזהה התוסף בחנות אינו ידוע, ולכן הוא נמצא לפי השם ברשימת התוספים המותקנים, כמו ״מראות תורה״.
+  if (catId === 'places' && GEVULOT_ENTRY_RE.test(String(entry.name || '').replace(/\s*\(.*\)$/, ''))){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'panel-btn secondary';
+    b.textContent = '🗺 בתוסף ״גבולות הארץ״ ↗';
+    b.title = 'השיטות על גבולות הארץ, ועשרת העממים שהובטחו לאברהם';
+    b.addEventListener('click', () => openGevulotHaaretz(entry.name));
+    bar.appendChild(b);
+  }
   container.appendChild(bar);
   const pat = COMPANION_PATTERNS[catId];
   if (!pat) { if (!bar.children.length) bar.remove(); return; }
