@@ -150,16 +150,18 @@ function rebuildBaseSwitch(){
 // 📌 כשתצא חבילת המפות ל"עינים למקרא פלוס" כתוסף נפרד בחנות — להחליף כאן
 //    את הקישור בקישור לדף שלו בחנות, ולעדכן את נוסח ההודעה בהתאם.
 const FULL_MAPS_URL = 'https://github.com/Hadabadra/madaei-hatanach/releases';
+// 6.12.0 (#536) — קובצי מפה איכותיים להורדה, נבנים ב-CI במאגר המפה המשותפת (Hadabadra/Mikvaot)
+const MAP_FILES_URL = 'https://github.com/Hadabadra/Mikvaot/releases/tag/map-files';
 
 function openOfflineMapHelp(){
   if (!(window.Otzaria && Otzaria.call)) return;
   Otzaria.call('ui.showConfirm', {
     title: 'מפה מפורטת',
-    content: 'ניתן לראות מפה מפורטת (OpenStreetMap אופליין). לשם כך יש להוריד את הגרסה המלאה של התוסף, הכוללת את אריחי המפה.\n\nלפתוח את דף ההורדות?'
+    content: 'ניתן לראות מפה מפורטת של ישראל (OpenStreetMap, שמות בעברית) גם בלי אינטרנט: מורידים פעם אחת את קובץ המפה (israel-osm.pmtiles), ואז בכפתור "מפה מאוחדת" ← שכבות ← "טעינת קובץ מפות…" בוחרים אותו.\n\nלפתוח את דף ההורדה של קובץ המפה?'
   }).then(res => {
     const ok = (res && (res.data !== undefined ? res.data : res));
-    if (ok === false) return;
-    return Otzaria.call('app.openUrl', { url: FULL_MAPS_URL });
+    if (ok === false || (ok && ok.confirmed === false)) return;
+    return Otzaria.call('app.openUrl', { url: MAP_FILES_URL });
   }).catch(()=>{});
 }
 let offlineMapInfoCtl = null;

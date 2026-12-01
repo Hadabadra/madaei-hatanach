@@ -63,8 +63,6 @@
 * [#474](https://github.com/Hadabadra/madaei-hatanach/issues/474)–[#478](https://github.com/Hadabadra/madaei-hatanach/issues/478), [#497](https://github.com/Hadabadra/madaei-hatanach/issues/497), [#499](https://github.com/Hadabadra/madaei-hatanach/issues/499) מיקום לגוים, דנהבה, ערדיסקיס, אסיא, קיני, קניזי וקדמוני — לא בוצע: אין להם זיהוי מוסכם, ולא מציבים נקודה במפה בלי מקור.
 * מקורות מפרשים וארכיאולוגיה במדריך בית המקדש (רק 6 מ-81 ערכים עם מקורות חז״ל) — לא בוצע: עבודת תוכן גדולה, דורשת מקורות.
 
-### 💬 מדיווחי משתמשים (6.10.5, 30/11/2026) — עבודה גדולה שנשארה פתוחה
-* [#536](https://github.com/Hadabadra/madaei-hatanach/issues/536) — קובצי מפה איכותיים להורדה, במאגר המפה המשותפת, עם קישור מכל התוספים. לא בוצע ב-6.11.0: אסור להוריד אריחים בכמות משרתי OpenStreetMap, ולכן צריך לבנות אותם מנתוני OSM (PMTiles מ-Protomaps) בתהליך CI במאגר המשותף, ולהוסיף לתוספים קריאה של קובץ כזה (התוכנית: Mikvaot/shared/MAP-FILES-PLAN.md).
 
 ### ✨ פיצ׳רים
 * [#57 — העלאת "עינים למקרא+" (מפות אופליין) לחנות כתוסף נפרד](https://github.com/Hadabadra/madaei-hatanach/issues/57) — ה-CI שולח אותו דרך ה-API בכל גרסה; החנות דוחה בצד השרת ([#127](https://github.com/Hadabadra/madaei-hatanach/issues/127)), ממתין לתשובת מנהלי החנות

@@ -38,9 +38,17 @@ async function openMasechetPage(name){
   const bookId = hasBavli ? name : 'משנה ' + name;
   // 6.11.0 (#556) — באיזה מהספרים הערך נזכר במסכת (משנה · בבלי · ירושלמי), לסינון
   const inBook = {};
+  // 6.12.0 — מראי המקום בכל ספר לחוד (בבלי · ירושלמי · משנה), כל אחד מדויק ולחיץ
+  const unitsByKey = {};
   ['משנה', 'בבלי', 'ירושלמי'].forEach(kind => {
     const b = md && md.books && md.books[kind + ' ' + name];
-    if (b) Object.keys(b.e).forEach(id => { const ent = md.ents[id]; if (ent) (inBook[ent[0] + '|' + ent[1]] = inBook[ent[0] + '|' + ent[1]] || []).push(kind); });
+    if (b) Object.entries(b.e).forEach(([id, us]) => {
+      const ent = md.ents[id]; if (!ent) return;
+      const k = ent[0] + '|' + ent[1];
+      (inBook[k] = inBook[k] || []).push(kind);
+      const by = unitsByKey[k] = unitsByKey[k] || {};
+      by[kind] = [...new Set((by[kind] || []).concat(us.map(i => b.u[i]).filter(Boolean)))];
+    });
   });
   const ownUnits = (entry) => {   // מראי מקום בשדות של הערך עצמו
     const out = [];
@@ -68,6 +76,9 @@ async function openMasechetPage(name){
       // 6.11.0 (#556) — מסכת בלי בבלי נמנית בפרקים, לא בדפים; וכל יחידה לחיצה לספרייה (linkCtxHTML)
       unitKind: hasBavli ? 'דף' : 'פרק', unitBook: hasBavli ? 'בבלי' : 'משנה',
       inBooks: [...new Set((inBook[key] || []).concat(hasBavli ? ['בבלי'] : ['משנה']))],
+      unitsBy: (() => { const by = Object.assign({}, unitsByKey[key] || {}); const k0 = hasBavli ? 'בבלי' : 'משנה';
+        if (!hasBavli && units.length && !by[k0]) by[k0] = units; else if (hasBavli && units.length) by[k0] = [...new Set((by[k0] || []).concat(units))].sort((a, b) => dafOrder(a) - dafOrder(b));
+        return by; })(),
       role: m.entry.role, dor: m.entry.dor,
       explanation: (units.length ? 'נזכר ב-' + units.length + (hasBavli ? (units.length === 1 ? ' עמוד (' + units[0] + ')' : ' עמודים') : (units.length === 1 ? ' פרק' : ' פרקים')) + ' · ' : '')
         + String(desc).slice(0, 160),

@@ -2,13 +2,26 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.12.0 — כ״א בכסלו תשפ״ז (01/12/2026)
+
+**חכמי המסכת לפי בבלי, ירושלמי ומשנה**
+
+* עמוד מסכת: מראי המקום של חכמי המסכת ושל כל ערך מחולקים לבבלי, לירושלמי ולמשנה, כל אחד מדויק (עמוד, פרק והלכה, פרק ומשנה) ולחיץ — פותח את המקום בספרייה
+* ציורים וכלי עזר: המשפט בראש העמוד עודכן — לכל מסכת עמוד מסכת, ומדריך ייעודי יש לסוכה, בכורות, חולין וערכין
+* כפתור "מראות תורה" בסרגל ובמדריכים מעוצב כמו שאר כפתורי הסרגל (היה ריבוע אפור)
+* מפה: קובץ מפה איכותי של ישראל להורדה (PMTiles/MBTiles מ-OpenStreetMap, שמות בעברית, נבנה ב-CI ומתעדכן פעם בחודש) — קישור בכפתור ℹ️ של המפה ובמפה המאוחדת. המפה המאוחדת עודכנה ל-3.3 ופותחת קובצי מפות (MBTiles, PMTiles, sqlitedb, GeoJSON, KML, GPX ועוד) ([#536](https://github.com/Hadabadra/madaei-hatanach/issues/536))
+* הפניות לגיטהאב ([#545](https://github.com/Hadabadra/madaei-hatanach/issues/545), [#540](https://github.com/Hadabadra/madaei-hatanach/issues/540) ועוד) כבר אינן באמצע הטקסט: הן בשורה אחת לחיצה בסוף הכרטיס
+
+* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
+
+_נארז על ידי Claude._
+
 ## 6.11.1 — כ״א בכסלו תשפ״ז (01/12/2026)
 
 **דיווח 1.12**
 
 * ארכיאולוגיה: מכרטיס "פסיפס חמת טבריה" הוסרה המובאה ממגילה כט ע״א, כי היא עוסקת בבתי הכנסת שבבבל ולא בארץ ישראל ([#560](https://github.com/Hadabadra/madaei-hatanach/issues/560))
 
-* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
 
 _נארז על ידי Claude._
 
