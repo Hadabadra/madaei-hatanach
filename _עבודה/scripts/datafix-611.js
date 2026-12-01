@@ -1,7 +1,8 @@
 // עזר לסקריפטי 6.11.0: עריכת ערך JSON בתוך קובץ נתונים (מאתר את האובייקט לפי "name", מאזן סוגריים ומחליף במקום).
 'use strict';
 const fs=require('fs');
-function findObj(s,name,from=0){const key='{"name":'+JSON.stringify(name)+',';const k=s.indexOf(key,from);if(k<0)return null;
+const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function findObj(s,name,from=0){const re=new RegExp('\\{\\s*"name":\\s*'+reEsc(JSON.stringify(name))+'\\s*,','g');re.lastIndex=from;const mm=re.exec(s);if(!mm)return null;const k=mm.index;
   let d=0,inS=false,esc=false;for(let i=k;i<s.length;i++){const c=s[i];if(inS){if(esc)esc=false;else if(c==='\\')esc=true;else if(c==='"')inS=false;continue}
     if(c==='"')inS=true;else if(c==='{')d++;else if(c==='}'){d--;if(d===0)return{k,e:i+1,o:JSON.parse(s.slice(k,i+1))}}}return null}
 class DataFile{constructor(f){this.f=f;this.s=fs.readFileSync(f,'utf8');this.n=0}
