@@ -2282,11 +2282,31 @@ body.entry-in-guide .side-nav .entry-tool-btn { padding: .15em .35em; line-heigh
 /* 6.11.0 (#549) — עמוד עץ משפחה מורחב */
 #ftPage { display: none; position: fixed; inset: 0; z-index: 900; background: var(--color-surface); flex-direction: column; }
 #ftPage.open { display: flex; }
-#ftPage .ftp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; padding: 0.6em 1em; background: var(--color-surface-container-high); }
-#ftPage .ftp-title { font-weight: 700; color: var(--color-primary); margin-inline-end: auto; }
-#ftPage .ftp-canvas { flex: 1; overflow: auto; padding: 1em; text-align: center; }
-#ftPage .ftp-canvas svg { max-width: none; }
-#ftPage .ftp-foot { padding: 0.4em 1em 0.8em; }
+#ftPage .ftp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em; padding: 0.55em 1em; background: var(--color-surface-container-high); box-shadow: 0 0.1em 0.4em var(--color-shadow); }
+#ftPage .ftp-bar button:not(.panel-btn) { border: none; background: var(--color-surface); color: var(--color-on-surface); border-radius: var(--radius-pill); padding: 0.35em 0.8em; cursor: pointer; font: inherit; }
+#ftPage .ftp-bar button:disabled { opacity: 0.45; cursor: default; }
+#ftPage .ftp-title { font-weight: 700; color: var(--color-primary); margin-inline-end: auto; font-size: 1.05em; }
+#ftPage .ftp-search { min-width: 12em; padding: 0.4em 0.8em; border: 0.08em solid var(--color-outline-variant, var(--color-outline)); border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-on-surface); font: inherit; }
+#ftPage .ftp-mode, #ftPage .ftp-zoom { display: inline-flex; align-items: center; gap: 0.15em; background: var(--color-surface); border-radius: var(--radius-pill); padding: 0.15em; }
+#ftPage .ftp-mode button.on { background: var(--color-primary); color: var(--color-on-primary); }
+#ftPage .ftp-zoomval { min-width: 3.2em; text-align: center; font-size: 0.85em; color: var(--color-on-surface-variant); }
+#ftPage .ftp-more { display: inline-flex; flex-wrap: wrap; gap: 0.4em; }
+#ftPage .ftp-body { flex: 1; display: flex; min-height: 0; }
+#ftPage .ftp-canvas { flex: 1; overflow: hidden; cursor: grab; touch-action: none; background: var(--color-surface-container-lowest, var(--color-surface)); outline: none; }
+#ftPage .ftp-canvas:active { cursor: grabbing; }
+#ftPage .ftp-canvas .ftp-box { cursor: pointer; }
+#ftPage .ftp-canvas .ftp-box.ftp-none { cursor: default; }
+#ftPage .ftp-canvas .ftp-box:hover rect { stroke: var(--color-primary); }
+#ftPage .ftp-info { width: 18em; overflow: auto; padding: 1em; background: var(--color-surface-container); box-shadow: 0 0 0.5em var(--color-shadow); }
+#ftPage .ftp-info h3 { margin: 0 0 0.2em; color: var(--color-primary); }
+#ftPage .ftp-info-btns { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0.7em 0; }
+#ftPage .ftp-fact, #ftPage .ftp-rel { margin: 0.45em 0; font-size: 0.92em; }
+#ftPage .ftp-fact b, #ftPage .ftp-rel b { display: block; color: var(--color-on-surface-variant); font-weight: 600; font-size: 0.85em; }
+#ftPage .ftp-chip { display: inline-block; margin: 0.15em; padding: 0.25em 0.7em; border: none; border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-on-surface); cursor: pointer; font: inherit; font-size: 0.9em; }
+#ftPage .ftp-chip:hover { background: var(--color-primary-container, var(--color-surface-container-high)); }
+#ftPage .ftp-chip.ftp-none { cursor: default; color: var(--color-on-surface-variant); }
+#ftPage .ftp-foot { padding: 0.4em 1em 0.6em; }
+@media (max-width: 50em) { #ftPage .ftp-info { display: none; } }
 .ft-wide { margin-inline-start: 0.6em; background: transparent; border: none; color: var(--color-primary); cursor: pointer; font: inherit; }
 .print-credit { margin-top: 1.5em; padding-top: 0.6em; border-top: 1px solid var(--color-outline-faint); font-size: 0.8em; color: var(--color-on-surface-variant); text-align: center; }
 .print-tree svg { display: block; margin: 0 auto; }

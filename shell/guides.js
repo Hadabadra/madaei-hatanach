@@ -487,6 +487,8 @@ function renderGuideTimeline(list){
     btn.addEventListener('click', () => { const p = findPersonById(btn.dataset.pid); if (p) openEntryDetail(p); });
   });
 }
+// 6.13.0 — כפתור ״עץ משפחה״ בסרגל מדריך האישים
+document.getElementById('guideTreeBtn')?.addEventListener('click', () => { if (typeof openFamilyTreeFromGuide === 'function') openFamilyTreeFromGuide(); });
 if (guideTimelineToggle) guideTimelineToggle.addEventListener('click', () => {
   guideViewMode = guideViewMode === 'timeline' ? 'grid' : 'timeline';
   guideTimelineToggle.classList.toggle('on', guideViewMode === 'timeline');
@@ -593,6 +595,7 @@ async function openGuide(catId, term){
   guideViewMode = 'grid';
   if (guideTimelineToggle){
     guideTimelineToggle.style.display = TIMELINE_GUIDES.includes(cat.id) ? '' : 'none';
+    const treeBtn = document.getElementById('guideTreeBtn'); if (treeBtn) treeBtn.style.display = cat.id === 'people' ? '' : 'none';
     guideTimelineToggle.classList.remove('on');
     guideTimelineToggle.textContent = '🕰️ ציר זמן';
   }
