@@ -64,7 +64,9 @@ function masechetCardHtml(name, page){
   const stateClass = ' tool-has-content';   // 6.5.0 — כל המסכתות פעילות (כרטיסים מקושרים מהאינדקס)
   return `<div class="card${stateClass}" data-masechet="${esc(name)}">` +
     `<img class="icon-img" src="${esc(icon)}" alt="" onerror="this.src='icon/icon.png'">` +
-    `<span class="label">${esc(name)}${badge}</span></div>`;
+    `<span class="label">${esc(name)}${badge}</span>` +
+    // 6.11.0 (#532) — מעבר ישיר ל״מראות תורה״ על המסכת (מוצג רק כשהתוסף מותקן)
+    `<button type="button" class="marot-card-btn" data-marot="${esc(name)}" title="״מראות תורה״ על מסכת ${esc(name)}" style="display:none;">🧊</button></div>`;
 }
 
 async function renderMasechtot(){
@@ -92,6 +94,16 @@ async function renderMasechtot(){
   // הכרטיס עם data-external-link (extraPdf למעלה) מטופל ע"י מאזין ה-capture
   // הגלובלי ב-refs.js לפני שהוא מגיע לכאן בכלל (stopPropagation) - אין צורך
   // לסנן אותו כאן במפורש, .card:not([data-external-link]) רק לניקיון.
+  // 6.11.0 (#532) — ״מראות תורה״: כפתור כללי בסרגל וכפתור קטן בכל כרטיס מסכת, רק כשהתוסף מותקן
+  if (typeof marotTorahPlugin === 'function') marotTorahPlugin().then(p => {
+    if (!p) return;
+    const tb = document.getElementById('talmudMarotBtn');
+    if (tb){ tb.style.display = ''; tb.onclick = () => openMarotTorah(null); }
+    talmudMasechtotGrid.querySelectorAll('.marot-card-btn').forEach(b => {
+      b.style.display = '';
+      b.addEventListener('click', ev => { ev.stopPropagation(); openMarotTorah(b.dataset.marot); });
+    });
+  }).catch(() => {});
   talmudMasechtotGrid.querySelectorAll('.card:not([data-external-link])').forEach(el => {
     el.addEventListener('click', () => {
       const name = el.dataset.masechet;

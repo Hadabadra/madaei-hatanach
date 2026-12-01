@@ -132,9 +132,14 @@ async function openMarotTorah(cat){
     Otzaria.call('ui.showMessage', { message: 'התוסף ״מראות תורה״ אינו מותקן. אפשר להתקין אותו מחנות התוספים של אוצריא.' }).catch(() => {});
     return;
   }
-  const midot = cat && cat.id === 'masechet:מידות';
-  const param = midot ? { query: 'מסכת מידות', bookId: 'משנה מידות', currentRef: 'מידות, א, א', source: PLUGIN_DISPLAY_NAME }
-                      : { query: 'בית המקדש', source: PLUGIN_DISPLAY_NAME };
+  // 6.11.0 (#532) — כל מסכת: מראות תורה נפתח על המסכת (בבלי כשיש, אחרת משנה), בתחילתה.
+  // cat יכול להיות גם שם מסכת פשוט (מכרטיסי ״ציורים וכלי עזר״), או ריק — פתיחה כללית.
+  const mName = typeof cat === 'string' ? cat : (cat && /^masechet:/.test(cat.id) ? cat.id.slice(9) : '');
+  const hasBavli = mName && typeof BAVLI_DAPIM !== 'undefined' && BAVLI_DAPIM.some(m => m.name === mName);
+  const param = mName ? (hasBavli ? { query: 'מסכת ' + mName, bookId: mName, currentRef: mName + ' ב.', source: PLUGIN_DISPLAY_NAME }
+                                  : { query: 'מסכת ' + mName, bookId: 'משנה ' + mName, currentRef: mName + ', א, א', source: PLUGIN_DISPLAY_NAME })
+            : cat && cat.id === 'beithamikdash' ? { query: 'בית המקדש', source: PLUGIN_DISPLAY_NAME }
+            : { source: PLUGIN_DISPLAY_NAME };
   Otzaria.call('plugin.openOther', { pluginId: p.pluginId, param: param })
     .catch(() => Otzaria.call('ui.showError', { message: 'לא ניתן לפתוח את "' + p.name + '" כרגע.' }).catch(() => {}));
 }

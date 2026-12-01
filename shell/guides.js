@@ -597,7 +597,9 @@ async function openGuide(catId, term){
   const marotBtn = document.getElementById('guideMarotBtn');
   if (marotBtn){
     marotBtn.style.display = 'none';
-    if (templeCat && typeof marotTorahPlugin === 'function') marotTorahPlugin().then(p => {
+    // 6.11.0 (#532) — גם בכל עמוד מסכת: פותח את ״מראות תורה״ על המסכת הזו
+    const marotCat = templeCat || /^masechet:/.test(cat.id);
+    if (marotCat && typeof marotTorahPlugin === 'function') marotTorahPlugin().then(p => {
       if (p && currentGuideCat === cat) marotBtn.style.display = '';
     }).catch(() => {});
   }

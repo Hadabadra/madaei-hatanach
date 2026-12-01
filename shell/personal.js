@@ -1799,3 +1799,5 @@ setTimeout(() => {
 
 // 6.10.1 (#506): כפתור קטן בסרגל העליון — פנייה למפתח בלי להיכנס לאזור האישי
 { const tb = document.getElementById('topReportBtn'); if (tb) tb.addEventListener('click', () => openReportPanel()); }
+// 6.11.0 (#530) — אותו כפתור בכל הסרגלים (מדריך, ציורים וכלי עזר, אזור אישי, מסגרת)
+document.querySelectorAll('.bar-report-btn').forEach(b => b.addEventListener('click', () => openReportPanel()));

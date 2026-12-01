@@ -2271,3 +2271,10 @@ body.entry-in-guide .side-nav .entry-tool-btn { padding: .15em .35em; line-heigh
   body.filters-side #guideView.open:not(:has(#guideFilters.collapsed)) #guideViewBar { position: sticky; top: 0; z-index: 3; background: var(--color-bg); }
   body.filters-side #guideView.open:not(:has(#guideFilters.collapsed)) #guideFilters { top: 4em; max-height: calc(100vh - 5em); }
 }
+
+/* 6.11.0 (#532) — כפתור ״מראות תורה״ קטן בפינת כרטיס מסכת */
+.masechtot-grid .card { position: relative; }
+.marot-card-btn { position: absolute; top: 0.3em; inset-inline-start: 0.3em; background: transparent; border: none; cursor: pointer; font-size: 0.9em; padding: 0.1em; opacity: 0.7; color: var(--color-on-surface); }
+.marot-card-btn:hover { opacity: 1; }
+/* 6.11.0 (#530) — כפתור הפנייה למפתח בסרגלי המדריכים: בקצה הסרגל */
+#frameBar .bar-report-btn, #talmudViewBar .bar-report-btn, #personalBar .bar-report-btn { margin-inline-start: auto; }
