@@ -37,6 +37,12 @@ function printableEntryEl(entry, catId, num, exclude){
   box.querySelectorAll('a').forEach(a => a.remove());
   // פסקאות שנשארו ריקות אחרי הסרת הקישורים (״הצג במפה הראשית / פתח במפות גוגל״)
   box.querySelectorAll('p').forEach(p => { if (!p.textContent.trim() && !p.querySelector('img')) p.remove(); });
+  // 6.11.0 (#556) — כרטיס מעמוד מסכת: רשימת מראי המקום במסכת נכנסת לייצוא
+  if (entry && entry.masechet && Array.isArray(entry.dafs) && entry.dafs.length){
+    const u = entry.unitKind === 'פרק' ? (entry.dafs.length > 1 ? 'פרקים' : 'פרק') : (entry.dafs.length > 1 ? 'דפים' : 'דף');
+    box.insertAdjacentHTML('beforeend', '<div class="field-label">היכן נזכר במסכת ' + esc(entry.masechet) + '</div><p>' + u + ' ' + entry.dafs.map(esc).join(', ')
+      + (Array.isArray(entry.inBooks) && entry.inBooks.length ? ' · נזכר ב' + entry.inBooks.map(esc).join(', ב') : '') + '</p>');
+  }
   if (exclude && exclude.size) printDropFields(box, exclude);
   const h2 = box.querySelector('h2');
   if (h2){
@@ -96,6 +102,7 @@ function buildPrintSheet(sourceLabel, items, exclude){
   items.forEach((it, i) => {
     printRoot.appendChild(printableEntryEl(it.entry, it.catId, items.length > 1 ? i + 1 : 0, exclude));
   });
+  printRoot.appendChild(exportCreditEl());   // 6.11.0 (#549)
 }
 
 // ההדפסה עצמה. הניקוי אחריה נעשה ב-afterprint, ועם גיבוי בטיימר — ב-WebView
@@ -301,6 +308,7 @@ function buildDateEventsSheet(sourceLabel, events){
     + (ev.source ? '<div class="src-note">' + esc(ev.source) + '</div>' : '')
     + '</div>').join('');
   printRoot.appendChild(box);
+  printRoot.appendChild(exportCreditEl());   // 6.11.0 (#549)
 }
 function printDateEvents(sourceLabel, events){
   if (!events.length){ window.alert('אין מאורעות להדפסה.'); return; }

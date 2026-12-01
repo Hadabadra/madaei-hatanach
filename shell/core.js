@@ -405,6 +405,21 @@ async function dictionaryLine(text){
 const LIBRARY_PROVIDER = 'einayim-lamikra';
 // #98: שם התצוגה במקום אחד. בניית ״עינים למקרא+״ מחליפה את השורה הזאת (publish.yml).
 const PLUGIN_DISPLAY_NAME = 'עינים למקרא';
+// 6.11.0 (#549) — כל ייצוא והדפסה (כרטסת, ערך, מאורעות, עץ משפחה, קובץ טקסט) נושאים ציון זכויות וקישורים להורדת התוסף
+const EXPORT_CREDIT = {
+  store: 'https://otzaria.org/plugins/6a671db1dd175558ae6f20ac',
+  github: 'https://github.com/Hadabadra/madaei-hatanach',
+  get line1(){ return '© כל הזכויות שמורות — ' + PLUGIN_DISPLAY_NAME + ', תוסף לאוצריא מאת Hadabadra (חד בדרא).'; },
+  get line2(){ return 'להורדת התוסף: חנות התוספים ' + this.store + ' · GitHub ' + this.github; },
+  get text(){ return '\n\n————————————\n' + this.line1 + '\n' + this.line2 + '\n'; },
+};
+function exportCreditEl(){
+  const f = document.createElement('footer');
+  f.className = 'print-credit';
+  f.innerHTML = esc(EXPORT_CREDIT.line1) + '<br>להורדת התוסף: <a href="' + EXPORT_CREDIT.store + '">חנות התוספים של אוצריא</a> · <a href="'
+    + EXPORT_CREDIT.github + '">GitHub</a> (' + esc(EXPORT_CREDIT.store) + ' · ' + esc(EXPORT_CREDIT.github) + ')';
+  return f;
+}
 if (typeof document !== 'undefined' && PLUGIN_DISPLAY_NAME !== 'עינים למקרא'){
   document.title = PLUGIN_DISPLAY_NAME;
   const h1 = document.querySelector('h1');

@@ -132,10 +132,29 @@ async function openMarotTorah(cat){
     Otzaria.call('ui.showMessage', { message: 'התוסף ״מראות תורה״ אינו מותקן. אפשר להתקין אותו מחנות התוספים של אוצריא.' }).catch(() => {});
     return;
   }
-  const midot = cat && cat.id === 'masechet:מידות';
-  const param = midot ? { query: 'מסכת מידות', bookId: 'משנה מידות', currentRef: 'מידות, א, א', source: PLUGIN_DISPLAY_NAME }
-                      : { query: 'בית המקדש', source: PLUGIN_DISPLAY_NAME };
+  // 6.11.0 (#532) — כל מסכת: מראות תורה נפתח על המסכת (בבלי כשיש, אחרת משנה), בתחילתה.
+  // cat יכול להיות גם שם מסכת פשוט (מכרטיסי ״ציורים וכלי עזר״), או ריק — פתיחה כללית.
+  const mName = typeof cat === 'string' ? cat : (cat && /^masechet:/.test(cat.id) ? cat.id.slice(9) : '');
+  const hasBavli = mName && typeof BAVLI_DAPIM !== 'undefined' && BAVLI_DAPIM.some(m => m.name === mName);
+  const param = mName ? (hasBavli ? { query: 'מסכת ' + mName, bookId: mName, currentRef: mName + ' ב.', source: PLUGIN_DISPLAY_NAME }
+                                  : { query: 'מסכת ' + mName, bookId: 'משנה ' + mName, currentRef: mName + ', א, א', source: PLUGIN_DISPLAY_NAME })
+            : cat && cat.id === 'beithamikdash' ? { query: 'בית המקדש', source: PLUGIN_DISPLAY_NAME }
+            : { source: PLUGIN_DISPLAY_NAME };
   Otzaria.call('plugin.openOther', { pluginId: p.pluginId, param: param })
+    .catch(() => Otzaria.call('ui.showError', { message: 'לא ניתן לפתוח את "' + p.name + '" כרגע.' }).catch(() => {}));
+}
+
+// 6.11.0 (#498, #533) — ״גבולות הארץ״: ארץ ישראל, ארץ כנען ועשרת העממים (בראשית טו, יט–כא)
+const GEVULOT_RE = /גבולות\s*(?:ה)?ארץ/;
+const GEVULOT_ENTRY_RE = /^(?:ארץ ישראל|ארץ כנען|ארץ הצבי|הקיני|קיני|הקנזי|קנזי|הקדמוני|קדמוני|החתי|חתי|הפרזי|פרזי|הרפאים|רפאים|האמרי|אמרי|הכנעני|כנעני|הגרגשי|גרגשי|היבוסי|יבוסי|נהר מצרים|נחל מצרים|נהר פרת|פרת|לבוא חמת|חצר עינן|הר ההר)$/;
+async function openGevulotHaaretz(query){
+  const p = otzOk() ? (await installedPlugins()).find(x => x && x.enabled !== false && OWN_PLUGIN_IDS.indexOf(x.pluginId) === -1
+    && GEVULOT_RE.test(String(x.name || '') + ' ' + String(x.pluginId || ''))) : null;
+  if (!p){
+    Otzaria.call('ui.showMessage', { message: 'התוסף ״גבולות הארץ״ אינו מותקן. אפשר להתקין אותו מחנות התוספים של אוצריא.' }).catch(() => {});
+    return;
+  }
+  Otzaria.call('plugin.openOther', { pluginId: p.pluginId, param: { query: query, source: PLUGIN_DISPLAY_NAME } })
     .catch(() => Otzaria.call('ui.showError', { message: 'לא ניתן לפתוח את "' + p.name + '" כרגע.' }).catch(() => {}));
 }
 
@@ -211,6 +230,16 @@ async function wireEntryOtzariaActions(container, entry, catId){
     b.addEventListener('click', () => openTemplePlugin(sp.param));
     bar.appendChild(b);
   });
+  // 6.11.0 (#498, #533) — תוסף ״גבולות הארץ״ (כל השיטות על גבולות הארץ ועשרת העממים שהובטחו לאברהם).
+  // מזהה התוסף בחנות אינו ידוע, ולכן הוא נמצא לפי השם ברשימת התוספים המותקנים, כמו ״מראות תורה״.
+  if (catId === 'places' && GEVULOT_ENTRY_RE.test(String(entry.name || '').replace(/\s*\(.*\)$/, ''))){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'panel-btn secondary';
+    b.textContent = '🗺 בתוסף ״גבולות הארץ״ ↗';
+    b.title = 'השיטות על גבולות הארץ, ועשרת העממים שהובטחו לאברהם';
+    b.addEventListener('click', () => openGevulotHaaretz(entry.name));
+    bar.appendChild(b);
+  }
   container.appendChild(bar);
   const pat = COMPANION_PATTERNS[catId];
   if (!pat) { if (!bar.children.length) bar.remove(); return; }
@@ -236,6 +265,8 @@ async function saveTextViaDialog(text, baseName, ext, withBom){
   if (!otzOk()) return null;
   let token = null;
   try {
+    // 6.11.0 (#549) — קובץ טקסט שמיוצא נושא ציון זכויות וקישורים (לא גיבוי JSON)
+    if (ext === 'txt' && typeof EXPORT_CREDIT !== 'undefined' && text.indexOf(EXPORT_CREDIT.github) === -1) text += EXPORT_CREDIT.text;
     const blob = new Blob([(withBom ? '﻿' : '') + text], { type: ext === 'json' ? 'application/json' : 'text/plain;charset=utf-8' });
     const b = otzData(await Otzaria.call('fs.beginBinaryWrite', { purpose: 'user-file', expectedSize: blob.size }));
     if (!b || !b.uploadUrl) return null;

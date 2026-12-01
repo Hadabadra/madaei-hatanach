@@ -36,6 +36,12 @@ async function openMasechetPage(name){
     const ent = md.ents[id]; if (ent) unitsOf[ent[0] + '|' + ent[1]] = us.map(i => book.u[i]);
   });
   const bookId = hasBavli ? name : 'משנה ' + name;
+  // 6.11.0 (#556) — באיזה מהספרים הערך נזכר במסכת (משנה · בבלי · ירושלמי), לסינון
+  const inBook = {};
+  ['משנה', 'בבלי', 'ירושלמי'].forEach(kind => {
+    const b = md && md.books && md.books[kind + ' ' + name];
+    if (b) Object.keys(b.e).forEach(id => { const ent = md.ents[id]; if (ent) (inBook[ent[0] + '|' + ent[1]] = inBook[ent[0] + '|' + ent[1]] || []).push(kind); });
+  });
   const ownUnits = (entry) => {   // מראי מקום בשדות של הערך עצמו
     const out = [];
     (typeof studyRefPartsOf === 'function' ? studyRefPartsOf(entry) : []).forEach(p => {
@@ -59,6 +65,9 @@ async function openMasechetPage(name){
     data.push({
       masechet: name, name: m.entry.name, aliases: m.entry.aliases || [], cat: ctx.id,
       daf: units[0] || '', dafs: units, link: { cat: m.catId, entry: m.entry.name },
+      // 6.11.0 (#556) — מסכת בלי בבלי נמנית בפרקים, לא בדפים; וכל יחידה לחיצה לספרייה (linkCtxHTML)
+      unitKind: hasBavli ? 'דף' : 'פרק', unitBook: hasBavli ? 'בבלי' : 'משנה',
+      inBooks: [...new Set((inBook[key] || []).concat(hasBavli ? ['בבלי'] : ['משנה']))],
       role: m.entry.role, dor: m.entry.dor,
       explanation: (units.length ? 'נזכר ב-' + units.length + (hasBavli ? (units.length === 1 ? ' עמוד (' + units[0] + ')' : ' עמודים') : (units.length === 1 ? ' פרק' : ' פרקים')) + ' · ' : '')
         + String(desc).slice(0, 160),
@@ -68,7 +77,7 @@ async function openMasechetPage(name){
   data.sort((a, b) => order(a.cat) - order(b.cat) || b.dafs.length - a.dafs.length || a.name.localeCompare(b.name, 'he'));
   const used = new Set(data.map(e => e.cat));
   const cats = MASECHET_CTX.filter(c => used.has(c.id)).map((c, i) => ({ id: c.id, num: numToHeb(i + 1), label: c.label, blurb: c.blurb }));
-  const cat = { id: 'masechet:' + name, label: 'מסכת ' + name, icon: '📜', noIdentify: true, virtual: true };
+  const cat = { id: 'masechet:' + name, label: 'מסכת ' + name, icon: '📜', noIdentify: true, virtual: true, unitKind: hasBavli ? 'דף' : 'פרק' };
   dataCache[cat.id] = data;
   catsCache[cat.id] = cats;
   imagesCache[cat.id] = imagesCache[cat.id] || {};

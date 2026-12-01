@@ -109,6 +109,7 @@
   <div id="frameBar">
     <button id="backBtn" type="button">→ חזרה</button>
     <span id="frameTitle"></span>
+    <button class="tool-btn bar-report-btn" type="button" title="פנייה למפתח (דיווח, הצעה, משוב)" aria-label="פנייה למפתח">✉️</button>
   </div>
   <iframe id="guideFrame" src="about:blank"></iframe>
 </div>
@@ -132,6 +133,8 @@
     <button id="guideMarotBtn" type="button" title="פתיחת תוסף ״מראות תורה״ — המחשות בתלת-ממד ותרשימים" style="display:none;">🧊 בתוסף מראות תורה</button>
     <button id="guidePrintBtn" type="button" title="הדפסת כל הערכים שבתצוגה הנוכחית">🖨 ייצוא כרטסת</button>
     <button id="guideAddNewBtn" type="button">＋ הוספת ערך חדש</button>
+    <!-- 6.11.0 (#530) — פנייה למפתח מכל סרגל, לא רק מעמוד הבית -->
+    <button class="tool-btn bar-report-btn" type="button" title="פנייה למפתח (דיווח, הצעה, משוב)" aria-label="פנייה למפתח">✉️</button>
   </div>
   <!-- אפשרויות הסינון, כמו בתוסף ״אישים בתנ״ך״: קטגוריה · תקופה · א-ב (2.12.0) -->
   <div id="guideFiltersSummary"></div>
@@ -150,6 +153,9 @@
   <div id="talmudViewBar">
     <button id="talmudBackBtn" type="button">→ חזרה</button>
     <span id="talmudViewTitle">📚 ציורים וכלי עזר</span>
+    <!-- 6.11.0 (#532) — מעבר כללי לתוסף ״מראות תורה״ (מוצג רק כשהוא מותקן) -->
+    <button id="talmudMarotBtn" type="button" title="פתיחת תוסף ״מראות תורה״ — המחשות בתלת-ממד ותרשימים לש״ס" style="display:none;">🧊 מראות תורה</button>
+    <button class="tool-btn bar-report-btn" type="button" title="פנייה למפתח (דיווח, הצעה, משוב)" aria-label="פנייה למפתח">✉️</button>
   </div>
   <div id="talmudBody">
     <div class="talmud-partial-banner" id="talmudPartialBanner" data-i18n="talmudPartialBanner">
@@ -166,6 +172,7 @@
   <div id="personalBar">
     <button id="personalBackBtn" type="button">→ חזרה</button>
     <span id="personalTitle">🗂️ האזור האישי שלי</span>
+    <button class="tool-btn bar-report-btn" type="button" title="פנייה למפתח (דיווח, הצעה, משוב)" aria-label="פנייה למפתח">✉️</button>
   </div>
   <div id="personalTabs">
     <button class="ptab active" type="button" data-ptab="bookmarks">⭐ סימניות</button>
@@ -642,6 +649,7 @@
 <script src="guides/places/js/map-unified.js"></script>
 <script src="shell/talmud.js"></script>
 <script src="shell/family-tree.js"></script>
+<script src="shell/family-tree-page.js"></script>
 <script src="shell/entry-detail.js"></script>
 <script src="shell/coins.js"></script>
 <script src="shell/measures.js"></script>

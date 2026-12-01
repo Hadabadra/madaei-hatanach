@@ -2,13 +2,32 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.11.0 — כ״א בכסלו תשפ״ז (01/12/2026)
+
+**פיצול שמות משותפים, עץ משפחה מורחב, אלילי העמים**
+
+* אישים: כל כרטיס שנכתב בו "שם זה נושאים כמה אישים" (281 כרטיסים) פוצל לכרטיס הבחנה ולכרטיס לכל אחד. בנימן: בן יעקב, בן בלהן, מבני חרם, ובוני החומה. האישים הנוספים נמצאו בסריקת התנ״ך לפי הפסוקים, ומסומנים "לא אומת" ([#545](https://github.com/Hadabadra/madaei-hatanach/issues/545))
+* אישים: עמוד "עץ מורחב" בסגנון אתרי גנאלוגיה — כמה דורות של אבות וצאצאים, ייצוא לתמונה ול-PDF. כל ייצוא והדפסה בתוסף (כרטסת, ערך, מאורעות, עץ, קובץ טקסט) כולל עכשיו "כל הזכויות שמורות" וקישור לתוסף בחנות ובגיטהאב ([#549](https://github.com/Hadabadra/madaei-hatanach/issues/549))
+* דומם: קטגוריה חדשה "אלילי העמים" — סכות בנות, נרגל, אשימא, נבחז, תרתק, אדרמלך וענמלך (מלכים ב יז, ל–לא), עם זיהוי רבינו חננאל (שמות לב, ד) ועם זיהוי הגמרא (סנהדרין סג ע״ב). באישים: "נרגל שראצר" ו"אדרמלך בן סנחריב" הופרדו מהאליל ([#551](https://github.com/Hadabadra/madaei-hatanach/issues/551))
+* בע״ח: שסועה — "לא מוכרת חיה כזו היום", ודאות: דברי חז״ל ([#550](https://github.com/Hadabadra/madaei-hatanach/issues/550))
+* צומח, בע״ח ודומם: "זיהוי מודרני" (מה זה נקרא היום) לכל 292 הפריטים שנוספו מסריקות הספרייה, מסומן "לא אומת"; 31 פריטים שהם כפילות של ערך קיים אוחדו איתו ([#540](https://github.com/Hadabadra/madaei-hatanach/issues/540))
+* מקומות: סינון "מקומות בבל" ו"מהתלמוד" בשורת המאפיינים ([#534](https://github.com/Hadabadra/madaei-hatanach/issues/534)). כפתור לתוסף "גבולות הארץ" בארץ ישראל, ארץ כנען ועשרת העממים, כשהוא מותקן ([#498](https://github.com/Hadabadra/madaei-hatanach/issues/498), [#533](https://github.com/Hadabadra/madaei-hatanach/issues/533))
+* ציורים וכלי עזר: "מראות תורה" לכל מסכת — כפתור כללי בסרגל, כפתור קטן בכל כרטיס מסכת ובכל עמוד מסכת ([#532](https://github.com/Hadabadra/madaei-hatanach/issues/532)). כפתור הפנייה למפתח בכל הסרגלים ([#530](https://github.com/Hadabadra/madaei-hatanach/issues/530))
+* עריכת כרטיס: לכל שדה אפשר לציין מקור בספרייה, והוא לחיץ בכרטיס. הערות "המשך תולדותיו בפרשת…" שנשארו מהסריקה לפי פרשות תוקנו ([#541](https://github.com/Hadabadra/madaei-hatanach/issues/541))
+* ארכיאולוגיה: ערך "הקארדו" עם המקורות מעירובין קא ע״א וממעשר שני ה, ב ([#529](https://github.com/Hadabadra/madaei-hatanach/issues/529))
+
+* עמודי המסכתות: סינון "נזכר ב" — משנה, בבלי או ירושלמי. במסכת בלי גמרא (כמו פרה) כתוב "פרק" ולא "דף". כל דף או פרק בשורת ההקשר של הכרטיס לחיץ ופותח את המקום בספרייה, וייצוא הכרטיס כולל את רשימת המקומות במסכת ([#556](https://github.com/Hadabadra/madaei-hatanach/issues/556))
+* מקומות: "סבסטי" (פרדסות סבסטי, ערכין יד ע״א) עם רש״י ועם כפתור ופרח, ו"המחוז" (חולות המחוז) לפי רש״י ([#553](https://github.com/Hadabadra/madaei-hatanach/issues/553), [#554](https://github.com/Hadabadra/madaei-hatanach/issues/554), [#555](https://github.com/Hadabadra/madaei-hatanach/issues/555), [#557](https://github.com/Hadabadra/madaei-hatanach/issues/557)). בשני ערכי "שומרון" כתוב מה ההבדל: העיר שבנה עמרי, והאזור — הרי שומרון ([#558](https://github.com/Hadabadra/madaei-hatanach/issues/558))
+* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
+
+_נארז על ידי Claude._
+
 ## 6.10.6 — כ׳ בכסלו תשפ״ז (30/11/2026)
 
 **דיווחים 30.11 לילה**
 
 * מקומות: "הר שעיר" פוצל. הכרטיס הקיים הוא הר שעיר שבאדום, בלי השיוך השגוי לשבט יהודה, ונוסף כרטיס "הר שעיר (גבול יהודה)" לפי יהושע טו, י ([#535](https://github.com/Hadabadra/madaei-hatanach/issues/535))
 
-* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
 
 _נארז על ידי Claude._
 
