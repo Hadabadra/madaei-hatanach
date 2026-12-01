@@ -586,7 +586,20 @@ function renderEntryDetailHTML(entry, catIdOverride){
     </div>`;
   }
   if (src) html += `<div class="entry-sources">${src}</div>`;
-  return maskDivineName(html);
+  return maskDivineName(moveIssueRefsToEnd(html));
+}
+
+// 6.12.0 — הערות ״לפי דיווח בגיט״ (קישור ל-Issue בתוך הטקסט) עוברות לסוף הכרטיס, בשורה אחת לחיצה
+function moveIssueRefsToEnd(html){
+  const found = new Map();
+  const REPO = 'https://github.com/Hadabadra/madaei-hatanach/issues/';
+  let out = String(html)
+    .replace(/\s?\(?\[#(\d+)\]\((https:\/\/github\.com\/[^)\s"]+\/issues\/\d+)\)\)?/g, (m, n, url) => { found.set(n, url); return ''; })
+    .replace(/\s\(#(\d{2,4})\)/g, (m, n) => { if (!found.has(n)) found.set(n, REPO + n); return ''; });
+  if (!found.size) return html;
+  out = out.replace(/ ,/g, ',').replace(/ \./g, '.').replace(/\(\s*\)/g, '');
+  const links = [...found].map(([n, url]) => `<button type="button" class="issue-ref-link" data-external-link="${esc(url)}" data-requires-net="1" title="פתיחת הפנייה בגיטהאב">#${esc(n)}</button>`).join(' · ');
+  return out + `<div class="mini-note entry-issue-refs">🔗 לפי פנייה בגיטהאב: ${links}</div>`;
 }
 
 // מפה אופלין (Leaflet + Natural Earth, בלי אינטרנט) - נטענת פעם אחת ב-index.html
