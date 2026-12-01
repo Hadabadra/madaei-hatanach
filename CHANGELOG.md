@@ -2,6 +2,16 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.11.1 — כ״א בכסלו תשפ״ז (01/12/2026)
+
+**דיווח 1.12**
+
+* ארכיאולוגיה: מכרטיס "פסיפס חמת טבריה" הוסרה המובאה ממגילה כט ע״א, כי היא עוסקת בבתי הכנסת שבבבל ולא בארץ ישראל ([#560](https://github.com/Hadabadra/madaei-hatanach/issues/560))
+
+* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
+
+_נארז על ידי Claude._
+
 ## 6.11.0 — כ״א בכסלו תשפ״ז (01/12/2026)
 
 **פיצול שמות משותפים, עץ משפחה מורחב, אלילי העמים**
@@ -18,7 +28,6 @@
 
 * עמודי המסכתות: סינון "נזכר ב" — משנה, בבלי או ירושלמי. במסכת בלי גמרא (כמו פרה) כתוב "פרק" ולא "דף". כל דף או פרק בשורת ההקשר של הכרטיס לחיץ ופותח את המקום בספרייה, וייצוא הכרטיס כולל את רשימת המקומות במסכת ([#556](https://github.com/Hadabadra/madaei-hatanach/issues/556))
 * מקומות: "סבסטי" (פרדסות סבסטי, ערכין יד ע״א) עם רש״י ועם כפתור ופרח, ו"המחוז" (חולות המחוז) לפי רש״י ([#553](https://github.com/Hadabadra/madaei-hatanach/issues/553), [#554](https://github.com/Hadabadra/madaei-hatanach/issues/554), [#555](https://github.com/Hadabadra/madaei-hatanach/issues/555), [#557](https://github.com/Hadabadra/madaei-hatanach/issues/557)). בשני ערכי "שומרון" כתוב מה ההבדל: העיר שבנה עמרי, והאזור — הרי שומרון ([#558](https://github.com/Hadabadra/madaei-hatanach/issues/558))
-* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
 
 _נארז על ידי Claude._
 
