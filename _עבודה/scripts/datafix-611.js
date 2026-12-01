@@ -1,0 +1,13 @@
+// עזר לסקריפטי 6.11.0: עריכת ערך JSON בתוך קובץ נתונים (מאתר את האובייקט לפי "name", מאזן סוגריים ומחליף במקום).
+'use strict';
+const fs=require('fs');
+function findObj(s,name,from=0){const key='{"name":'+JSON.stringify(name)+',';const k=s.indexOf(key,from);if(k<0)return null;
+  let d=0,inS=false,esc=false;for(let i=k;i<s.length;i++){const c=s[i];if(inS){if(esc)esc=false;else if(c==='\\')esc=true;else if(c==='"')inS=false;continue}
+    if(c==='"')inS=true;else if(c==='{')d++;else if(c==='}'){d--;if(d===0)return{k,e:i+1,o:JSON.parse(s.slice(k,i+1))}}}return null}
+class DataFile{constructor(f){this.f=f;this.s=fs.readFileSync(f,'utf8');this.n=0}
+  get(name){const x=findObj(this.s,name);return x&&x.o}
+  edit(name,fn){const x=findObj(this.s,name);if(!x)throw new Error('לא נמצא: '+name+' ב-'+this.f);fn(x.o);this.s=this.s.slice(0,x.k)+JSON.stringify(x.o)+this.s.slice(x.e);this.n++;return x.o}
+  // הוספת ערך חדש אחרי ערך קיים
+  addAfter(name,obj){const x=findObj(this.s,name);if(!x)throw new Error('לא נמצא: '+name);if(this.get(obj.name))return false;this.s=this.s.slice(0,x.e)+','+JSON.stringify(obj)+this.s.slice(x.e);this.n++;return true}
+  save(){fs.writeFileSync(this.f,this.s);return this.n}}
+module.exports={DataFile,findObj};

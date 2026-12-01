@@ -75,7 +75,7 @@ for(const r of recs.slice()){
     g.refs.sort((a,b)=>pos.get(a)-pos.get(b));
     let name=g.pat?`${nm} ${rel} ${g.pat}`:`${nm} (${short(chOf(g.refs[0]))})`;while(names.has(name))name+='׳';names.add(name);
     const id=o.id+'s'+(++k);if(byId.has(id))continue;
-    const e={...base,id,name,gender:o.gender||'ז',cat:catOf(g.refs[0]),era:'',father:g.pat||'',
+    const e={id,name,...base,gender:o.gender||'ז',cat:catOf(g.refs[0]),era:'',father:g.pat||'',
       note:`אחד מ-${N} אישים בשם „${nm}". פוצל אוטומטית מהכרטיס המשותף לפי הפסוקים שבהם השם נזכר ([#545](https://github.com/Hadabadra/madaei-hatanach/issues/545)) — הזיהוי לא אומת.`,
       verses:g.refs.slice(0,12).map(x=>({ref:x,text:T[x].t})),src:'split-545'};
     newRecs.push(e);persons.push({name,id,desc:''});
@@ -88,9 +88,9 @@ for(const r of recs.slice()){
   // כרטיס ההבחנה
   const missing=N-persons.length;
   const dnote=`שם משותף ל-${N} אישים שונים בתנ״ך ([#545](https://github.com/Hadabadra/madaei-hatanach/issues/545)).`+
-    (missing>0?` ${missing} מהם לא אותרו בסריקה לפי הפסוקים`+(leftover.length?` (השם נזכר גם ב: ${leftover.slice(0,8).join('; ')})`:'')+' — לא אומת.':'')+
+    (missing>0?(missing===1?' אחד מהם לא אותר בסריקה לפי הפסוקים':` ${missing} מהם לא אותרו בסריקה לפי הפסוקים`)+(leftover.length?` (השם נזכר גם ב: ${leftover.slice(0,8).join('; ')})`:'')+' — לא אומת.':'')+
     ' האישים עצמם: '+persons.map(p=>p.name).join(' · ')+'.';
-  const dis={...base,id:o.id+'d',name:nm,gender:o.gender||'ז',cat:o.cat,era:o.era||'',roles:['שם משותף'],note:dnote,verses:[],
+  const dis={id:o.id+'d',name:nm,...base,gender:o.gender||'ז',cat:o.cat,era:o.era||'',roles:['שם משותף'],note:dnote,verses:[],
     disambig:persons.map(p=>p.id),src:'split-545'};
   const out=[JSON.stringify(dis),...newRecs.map(e=>JSON.stringify(e))];
   r.after=out;made+=newRecs.length;done++;
