@@ -388,6 +388,8 @@ const STORE_PLUGINS = {
   gevulot: { id: 'com.natanel26.gvulot-haaretz', name: 'גבולות הארץ', store: '6a73df35f839853ad1437266' },
   temple:  { id: 'com.beit-hamikdash.rishon-3d-model', name: 'בית המקדש', store: '6ae7d6d59f8b919ec601bb14' },
   leshon:  { id: 'milon-klei-kodesh', name: 'לשון הקודש', store: '6ade7923afc55cf35f057cf1' },
+  kidush:  { id: 'com.otzaria.kidush-hachodesh', name: 'קידוש החודש', store: '6a313ffbb3f53b688248fa40' },
+  mevoot:  { id: 'com.dantheman.mevoot-shas', name: 'מבואות הש״ס', store: '6ad523b80cdf81fe86357607' },
 };
 async function openStorePlugin(key, param){
   const p = STORE_PLUGINS[key]; if (!p) return false;

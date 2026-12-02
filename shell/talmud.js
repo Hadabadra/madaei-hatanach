@@ -94,6 +94,8 @@ async function renderMasechtot(){
   // הכרטיס עם data-external-link (extraPdf למעלה) מטופל ע"י מאזין ה-capture
   // הגלובלי ב-refs.js לפני שהוא מגיע לכאן בכלל (stopPropagation) - אין צורך
   // לסנן אותו כאן במפורש, .card:not([data-external-link]) רק לניקיון.
+  // 6.15.0 — ״מבואות הש״ס״ (com.dantheman.mevoot-shas): פתיחה בלבד (אינו מקבל param); לא מותקן — דף החנות
+  { const mv = document.getElementById('talmudMevootBtn'); if (mv) mv.onclick = () => { if (typeof openStorePlugin === 'function') openStorePlugin('mevoot'); }; }
   // 6.11.0 (#532) — ״מראות תורה״: כפתור כללי בסרגל וכפתור קטן בכל כרטיס מסכת, רק כשהתוסף מותקן
   if (typeof marotTorahPlugin === 'function') marotTorahPlugin().then(p => {
     if (!p) return;
