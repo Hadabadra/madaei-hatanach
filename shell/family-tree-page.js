@@ -217,7 +217,7 @@ function openFamilyTreePage(entry, src){
         </span>
       </div>
       <div class="ftp-body"><div class="ftp-canvas" tabindex="0"></div><aside class="ftp-info"></aside></div>
-      <div class="ftp-foot mini-note">גרירה — הזזה · גלגלת — הגדלה · לחיצה על אדם — פרטים · לחיצה כפולה — מרכוז העץ עליו. מסגרת מקווקוות = אין קישור ודאי (כמה אנשים בשם זה). הייצוא כולל ציון זכויות וקישור לתוסף.</div>`;
+      <div class="ftp-foot mini-note">גרירה — הזזה · גלגלת — הגדלה · מעבר בעכבר על אדם — פרטים בחלונית · לחיצה — לכרטיס שלו · לחיצה כפולה — מרכוז העץ עליו. מסגרת מקווקוות = אין קישור ודאי (כמה אנשים בשם זה). הייצוא כולל ציון זכויות וקישור לתוסף.</div>`;
     document.body.appendChild(ov);
     const S = ftpState, $q = s => ov.querySelector(s);
     $q('.ftp-close').addEventListener('click', () => ov.classList.remove('open'));
@@ -243,8 +243,11 @@ function openFamilyTreePage(entry, src){
     let drag = null, moved = false;
     cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, px: S.panX, py: S.panY }; moved = false; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) moved = true; S.panX = drag.px + dx; S.panY = drag.py + dy; ftpApplyTransform(); });
-    cv.addEventListener('pointerup', e => { drag = null; if (moved) return; const g = e.target.closest && e.target.closest('[data-pid]'); if (g){ S.sel = g.dataset.pid; ftpRender(true); } });
-    cv.addEventListener('dblclick', e => { const g = e.target.closest('[data-pid]'); if (g) ftpSetRoot(g.dataset.pid); });
+    cv.addEventListener('pointerup', e => { drag = null; if (moved) return; const g = e.target.closest && e.target.closest('[data-pid]'); if (!g) return;
+      clearTimeout(S.clickT); const pid = g.dataset.pid; // לחיצה — לכרטיס; לחיצה כפולה — מרכוז (מחכים רגע להבחין ביניהן)
+      S.clickT = setTimeout(() => { if (S.src.kind === 'tanakh'){ const en = ftPerson(pid); if (en && typeof openEntryDetail === 'function'){ ov.classList.remove('open'); openEntryDetail(en); } } else { S.sel = pid; ftpRender(true); } }, 280); });
+    cv.addEventListener('mouseover', e => { const g = e.target.closest && e.target.closest('[data-pid]'); if (g && g.dataset.pid !== S.sel){ S.sel = g.dataset.pid; ftpInfo(); } });
+    cv.addEventListener('dblclick', e => { clearTimeout(S.clickT); const g = e.target.closest('[data-pid]'); if (g) ftpSetRoot(g.dataset.pid); });
     cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); ftpZoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
     cv.addEventListener('keydown', e => { if (e.key === '+' || e.key === '=') ftpZoomAt(1.2); else if (e.key === '-') ftpZoomAt(1 / 1.2); else if (e.key === '0') ftpFit(); });
     ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.classList.remove('open'); });
