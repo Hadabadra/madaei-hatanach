@@ -2315,3 +2315,13 @@ body.entry-in-guide .side-nav .entry-tool-btn { padding: .15em .35em; line-heigh
 .linked-ctx .ctx-book-row { margin-top: .25em; }
 .entry-issue-refs { margin-top: 1em; }
 .entry-issue-refs .issue-ref-link { background: transparent; border: none; padding: 0 .15em; color: var(--color-primary); cursor: pointer; font: inherit; text-decoration: underline dotted; }
+
+/* 6.16.0 (#567) — חזרה/קדימה כמו בדפדפן, בתחילת כל סרגל, בעיצוב כפתורי הסרגל */
+.hb-nav { display: inline-flex; gap: .3em; align-items: center; flex: none; margin-inline-end: .4em; }
+.hb-navbtn {
+  border: 1px solid var(--color-outline); background: var(--color-surface);
+  border-radius: var(--radius-pill); padding: .2em .75em; cursor: pointer;
+  font-family: var(--font-main); font-size: .95em; line-height: 1.4; color: var(--color-on-surface);
+}
+.hb-navbtn:hover:not(:disabled) { background: var(--color-surface-container-high); }
+.hb-navbtn:disabled { opacity: .4; cursor: default; }
