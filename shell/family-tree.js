@@ -78,10 +78,8 @@ function wireFamilyTree(container, rootEntry){
     ev.stopPropagation();
     const p = ftPerson(btn.dataset.pid);
     if (!p) return;
-    if (btn.classList.contains('ft-open')){
-      if (p !== rootEntry && typeof openEntryDetail === 'function') openEntryDetail(p);
-      return;
-    }
-    body.innerHTML = (typeof maskDivineName === 'function') ? maskDivineName(familyTreeInner(p)) : familyTreeInner(p);
+    // 6.13.1: לחיצה על שם פותחת את הכרטיס שלו (בכרטיס יש עץ משלו)
+    if (p !== rootEntry && typeof openEntryDetail === 'function'){ openEntryDetail(p); return; }
+    void body;
   });
 }
