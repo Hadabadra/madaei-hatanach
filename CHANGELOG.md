@@ -4,10 +4,12 @@
 
 ## 6.17.0 — כ״ב בכסלו תשפ״ז (02/12/2026)
 
-**מראה חדש (גרסת ניסיון)**
+**מראה חדש — לבחירתכם**
 
 * **מראה חדש** ([#569](https://github.com/Hadabadra/madaei-hatanach/issues/569), [#571](https://github.com/Hadabadra/madaei-hatanach/issues/571)): סרגלים עליונים שנצמדים למעלה, כרטיסים רכים עם הדגשה בריחוף, שורות סינון במדריכים בשורה אחת עם גלילה לצד (כמחצית מהגובה), ואריחי ערכים עם פס הדגשה. אותו תוכן ואותם כפתורים. בהגדרות ← ״מראה״ אפשר לחזור ל״קלאסי״ — המראה הקודם בדיוק.
+* **בחירת מראה בעדכון**: בפתיחה הראשונה אחרי העדכון התוסף שואל אם להשתמש במראה החדש או להישאר בקלאסי. אפשר לעבור ביניהם בכל עת בהגדרות ← ״מראה״.
 * **זיהוי רק מהכפתור**: הזיהוי האוטומטי (בסימון טקסט ובמעבר דף) כובה לכולם פעם אחת; הזיהוי נעשה מהכפתור ״עינים למקרא״ בסרגל של אוצריא. אפשר להדליק אותו שוב בהגדרות ← ״בזמן קריאה בספר״.
+* **תיקוני תוכן לפי דיווחי משתמשים**: פשפש — גם שם של חרק ([#573](https://github.com/Hadabadra/madaei-hatanach/issues/573)); שופר — תקיעה בערב שבת והתרעה מפני אויב ([#574](https://github.com/Hadabadra/madaei-hatanach/issues/574)); בטנים — למה זה פיסטוק ולא הבוטן שלנו ([#575](https://github.com/Hadabadra/madaei-hatanach/issues/575)); תחתוניות ([#576](https://github.com/Hadabadra/madaei-hatanach/issues/576)) ודלית ([#577](https://github.com/Hadabadra/madaei-hatanach/issues/577)) — הערות משתמש; שומשום — כביצה מטמא, חסר כשומשום אינו מטמא ([#578](https://github.com/Hadabadra/madaei-hatanach/issues/578)).
 
 * **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
 

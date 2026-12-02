@@ -100,7 +100,6 @@
 * [#100 — 0.9.9.7 יצאה: מעבר לחבילה אחת + אימוץ ה-API החדש — ✅ החלק הראשון בוצע ב-3.7.0; ה-API החדש של 0.9.97–0.9.98 אומץ ב-4.4.0](https://github.com/Hadabadra/madaei-hatanach/issues/100)
 
 ### בקשות משתמשים 02/12/2026 (ממתינות להחלטת בעלת הפרויקט)
-* **מראה חדש לכל התוסף** ([#569](https://github.com/Hadabadra/madaei-hatanach/issues/569), [#571](https://github.com/Hadabadra/madaei-hatanach/issues/571)): גרסת ניסיון 6.17.0 בענף `work/look-2027` (`test-builds/`) — שכבת מראה עם מתג ״קלאסי״. אם תאושר — מיזוג ל-main ופרסום.
 * **מפה אחת לכל התוספים ממפות ישראל בקוד פתוח** ([#570](https://github.com/Hadabadra/madaei-hatanach/issues/570)): קיימות כבר המפה המשותפת (Hadabadra/Mikvaot shared/) וקובצי מפת ישראל מ-OpenStreetMap ([map-files](https://github.com/Hadabadra/Mikvaot/releases/tag/map-files)); נשאר: החלפת מפת Leaflet של עינים למקרא במפה המשותפת (שלב 8 ב-PLAN-3.0) — אחרי בדיקה באוצריא.
 
 ### 🔗 קישור לתוספים אחרים מהחנות (נוסף 02/12/2026, 6.14.0)
