@@ -53,6 +53,12 @@ function onReaderRefChanged(p){
 (async function wireFollowReading(){
   for (let i = 0; i < 50 && !otzOk(); i++) await new Promise(r => setTimeout(r, 200));
   if (!otzOk()) return;
+  // 6.17.0 — זיהוי אוטומטי (בסימון ובמעבר דף) כבוי לכולם פעם אחת, גם למי שהדליק בעבר; זיהוי רק מהכפתור בסרגל.
+  //          אפשר להדליק שוב בהגדרות ← ״בזמן קריאה בספר״.
+  if (!(await readOptFlag('mh_auto_off_617', false))){
+    await writeOptFlag(READ_OPT_FOLLOW, false); await writeOptFlag(READ_OPT_AUTO, false); await writeOptFlag('mh_auto_off_617', true);
+    const a = document.getElementById('optAuto'); if (a) a.checked = false;
+  }
   followOn = await readOptFlag(READ_OPT_FOLLOW, false);
   const el = document.getElementById('optFollow');
   if (el){

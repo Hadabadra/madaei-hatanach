@@ -1,0 +1,114 @@
+/* =====================================================================
+   6.17.0 — מראה ״2027״ (בקשות משתמשים #569, #571)
+   שכבה מעל router.css, פעילה רק כש-<html data-look="2027">. ״קלאסי״ בהגדרות
+   מסיר את המאפיין ומחזיר את המראה הקודם בדיוק. אותו תוכן, אותם כפתורים —
+   רק סידור ומראה. צבעים: var(--color-*) בלבד; מידות: em; פינות: --radius-*.
+   ===================================================================== */
+
+/* ---- סרגלים עליונים: נצמדים למעלה, צל רך במקום קו ---- */
+[data-look="2027"] .topbar,
+[data-look="2027"] #guideViewBar,
+[data-look="2027"] #talmudViewBar,
+[data-look="2027"] #frameBar,
+[data-look="2027"] #personalBar {
+  position: sticky; top: 0; z-index: 5;
+  background: color-mix(in srgb, var(--color-surface-container-high) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(0.6em);
+  box-shadow: 0 0.06em 0.9em color-mix(in srgb, var(--color-on-surface) 9%, transparent);
+}
+[data-look="2027"] .topbar h1 { font-size: 1.15em; font-weight: 700; color: var(--color-primary); }
+
+/* ---- דף הבית: כותרות מקטע ברורות, כרטיסים עם אייקון ״בתוך עיגול״ ---- */
+[data-look="2027"] .cards-sep {
+  font-size: .86em; font-weight: 700; letter-spacing: .02em;
+  color: var(--color-on-surface-dim); margin-block: 1.3em .7em;
+}
+[data-look="2027"] .cards-sep::before, [data-look="2027"] .cards-sep::after {
+  background: linear-gradient(to left, transparent, var(--color-outline-faint), transparent);
+}
+[data-look="2027"] .card {
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--elev-1);
+  position: relative; overflow: hidden;
+}
+[data-look="2027"] .card::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 0.2em;
+  background: var(--color-primary); opacity: 0;
+  transition: opacity var(--anim-fast) var(--ease-std);
+}
+[data-look="2027"] .card:hover { box-shadow: var(--elev-3); transform: translateY(-0.12em); }
+[data-look="2027"] .card:hover::after { opacity: .8; }
+[data-look="2027"] .card .icon-img {
+  padding: .35em; border-radius: 50%;
+  background: radial-gradient(circle, var(--primary-soft) 0%, transparent 72%);
+}
+[data-look="2027"] .card .label { font-weight: 600; }
+[data-look="2027"] #homeSearchWrap {
+  border-radius: var(--radius-pill);
+  box-shadow: var(--elev-1);
+  border: 1px solid var(--color-outline-faint);
+}
+[data-look="2027"] #homeSearchWrap:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 0.2em color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+/* ---- עמוד מדריך: כל שורת סינון בשורה אחת עם גלילה לצד (חוסך כמחצית מהגובה) ---- */
+[data-look="2027"] #guideChips,
+[data-look="2027"] #guideEraChips,
+[data-look="2027"] #guideTribeChips,
+[data-look="2027"] #guideFilters .attr-chips,
+[data-look="2027"] #guideAlphaBar {
+  flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: var(--color-outline) transparent;
+  padding-block: .35em; gap: .4em;
+  mask-image: linear-gradient(to left, transparent 0, var(--color-on-surface) 1.4em, var(--color-on-surface) calc(100% - 1.4em), transparent 100%);
+}
+[data-look="2027"] #guideChips { padding-inline: 1em; }
+[data-look="2027"] #guideFilters .filter-row { flex-wrap: nowrap; padding: 0 1em .35em; min-width: 0; }
+[data-look="2027"] #guideFilters .filter-row > div { min-width: 0; flex: 1 1 auto; }
+[data-look="2027"] #guideFilters { background: var(--color-surface); box-shadow: inset 0 -1px 0 var(--color-outline-faint); }
+[data-look="2027"] #guideChips .chip,
+[data-look="2027"] #guideEraChips .chip,
+[data-look="2027"] #guideTribeChips .chip,
+[data-look="2027"] .attr-chips .chip {
+  padding: .3em .9em; font-size: .8em; font-weight: 500; flex: none;
+  background: var(--color-surface-2); border-color: transparent;
+}
+[data-look="2027"] #guideChips .chip.active,
+[data-look="2027"] #guideEraChips .chip.active,
+[data-look="2027"] #guideTribeChips .chip.active,
+[data-look="2027"] .attr-chips .chip.active {
+  background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary);
+}
+[data-look="2027"] .alpha-btn { flex: none; width: 1.9em; height: 1.9em; border-color: transparent; background: var(--color-surface-2); }
+
+/* ---- אריחי ערכים: פס הדגשה בצד, שם בולט, תיאור עמום ---- */
+[data-look="2027"] .entry-card {
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 0; border-inline-start: 0.22em solid var(--primary-soft);
+  box-shadow: var(--elev-1);
+  transition: box-shadow var(--anim-fast) var(--ease-std), border-color var(--anim-fast) var(--ease-std), transform var(--anim-fast) var(--ease-std);
+}
+[data-look="2027"] .entry-card:hover {
+  border-inline-start-color: var(--color-primary);
+  box-shadow: var(--elev-3); transform: translateY(-0.08em);
+}
+[data-look="2027"] .entry-card-name { font-weight: 700; }
+[data-look="2027"] .entry-card-desc { color: var(--color-on-surface-faint); }
+
+/* ---- כפתורי הסרגלים: אחידים, עם מצב לחוץ ברור ---- */
+[data-look="2027"] #guideBackBtn, [data-look="2027"] #talmudBackBtn, [data-look="2027"] #backBtn,
+[data-look="2027"] .hb-navbtn {
+  background: var(--color-surface); border-color: transparent; box-shadow: var(--elev-1);
+}
+[data-look="2027"] #guideBackBtn:hover, [data-look="2027"] #talmudBackBtn:hover, [data-look="2027"] #backBtn:hover {
+  box-shadow: var(--elev-3);
+}
+
+/* ---- הדפסה: בלי שכבת המראה ---- */
+@media print {
+  [data-look="2027"] .topbar, [data-look="2027"] #guideViewBar { position: static; box-shadow: none; backdrop-filter: none; }
+}
