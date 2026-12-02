@@ -696,7 +696,12 @@ function renderDailyEventBody(){
   }
   // 6.10.2: חיפוש התאריך בספרייה — גם כשאין מאורע ברשימה, בספרייה יש הרבה איזכורים (למשל "י"ט כסלו")
   { const q = `${t.dayLetters.length > 1 ? t.dayLetters.slice(0, -1) + '"' + t.dayLetters.slice(-1) : t.dayLetters + "'"} ${t.monthName.replace(/^מר/, '')}`;
-    html += `<p><button type="button" class="nf-btn secondary" id="dateSearchLibBtn" data-q="${esc(q)}" style="padding:4px 10px;font-size:13px;">🔎 חיפוש "${esc(q)}" בספרייה</button></p>`; }
+    html += `<p style="display:flex;flex-wrap:wrap;gap:0.4em;"><button type="button" class="nf-btn secondary" id="dateSearchLibBtn" data-q="${esc(q)}" style="padding:4px 10px;font-size:13px;">🔎 חיפוש "${esc(q)}" בספרייה</button>`
+      // 6.14.0 — תוספים משלימים מהחנות: ימי ההילולא, ומקורות המועד כשמועד קרוב
+      + `<button type="button" class="nf-btn secondary" id="dateHilulaBtn" style="padding:0.3em 0.77em;font-size:0.87em;" title="לוח ימי ההילולא של גדולי ישראל — התוסף נפתח על היום">🕯 ימי ההילולא — ״יומא דהילולא״ ↗</button>`;
+    const moed = typeof upcomingMoed === 'function' ? upcomingMoed(sel || new Date()) : null;
+    if (moed) html += `<button type="button" class="nf-btn secondary" id="dateMoadimBtn" style="padding:0.3em 0.77em;font-size:0.87em;" title="מקורות לכל מועד מתוך ספריית אוצריא">📚 ${esc(moed.inDays ? 'לקראת ' + moed.name : moed.name)} — ״מועדי ישראל״ ↗</button>`;
+    html += `</p>`; }
   html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;">
     <div class="field-label" style="margin:0;">כל מאורעות התנ״ך והתלמוד לפי חודש</div>
     <div style="display:flex;gap:6px;">
@@ -735,6 +740,10 @@ function renderDailyEventBody(){
   wireDateEventLinks(dailyEventBody);
   const dsb = dailyEventBody.querySelector('#dateSearchLibBtn');
   if (dsb) dsb.addEventListener('click', () => { try { Otzaria.call('reader.openSearchTab', { query: dsb.dataset.q, autoSearch: true }).catch(() => {}); } catch (e) {} });
+  const hil = dailyEventBody.querySelector('#dateHilulaBtn');
+  if (hil) hil.addEventListener('click', () => { if (typeof openStorePlugin === 'function') openStorePlugin('hilula'); });
+  const mdm = dailyEventBody.querySelector('#dateMoadimBtn');
+  if (mdm) mdm.addEventListener('click', () => { if (typeof openStorePlugin === 'function') openStorePlugin('moadim'); });
   const addBtn = dailyEventBody.querySelector('#dateEventAddBtn');
   if (addBtn) addBtn.addEventListener('click', () => openDateEventForm(null));
   const printAllBtn = dailyEventBody.querySelector('#dateEventPrintAllBtn');

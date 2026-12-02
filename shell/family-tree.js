@@ -54,6 +54,8 @@ function familyTreeInner(entry){
     + `<div class="ft-foot">${entry.id ? `<button type="button" class="ft-open" data-pid="${esc(entry.id)}">לכרטיס של ${esc(entry.name)} ←</button>` : ''}`
     // 6.11.0 (#549) — עמוד עץ מורחב (כמה דורות) עם ייצוא לתמונה ול-PDF
     + (entry.id ? `<button type="button" class="ft-wide" data-wide="${esc(entry.id)}">🌳 עץ מורחב</button>` : '')
+    // 6.14.0 — פתיחת המשפחה בתוסף ״משפחות יבמות״
+    + (entry.id ? `<button type="button" class="ft-wide" data-yevamos="${esc(entry.id)}" title="תרשים המשפחה בתוסף ״משפחות יבמות״ (ללימוד מסכת יבמות)">👪 משפחות יבמות ↗</button>` : '')
     + `<span class="mini-note">לחיצה על שם מרכזת עליו את העץ. שם אפור = אין קישור ודאי (כמה אנשים בשם זה).</span></div>`;
 }
 
@@ -73,6 +75,8 @@ function wireFamilyTree(container, rootEntry){
   tree.addEventListener('click', (ev) => {
     const wide = ev.target.closest('[data-wide]');
     if (wide){ ev.stopPropagation(); const p = ftPerson(wide.dataset.wide); if (p && typeof openFamilyTreePage === 'function') openFamilyTreePage(p); return; }
+    const yev = ev.target.closest('[data-yevamos]');
+    if (yev){ ev.stopPropagation(); if (typeof openInYevamosFamily === 'function' && typeof ftpTanakhSrc === 'function') openInYevamosFamily(ftpTanakhSrc(), yev.dataset.yevamos); return; }
     const btn = ev.target.closest('[data-pid]');
     if (!btn) return;
     ev.stopPropagation();

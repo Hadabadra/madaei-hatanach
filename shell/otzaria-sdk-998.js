@@ -129,7 +129,7 @@ async function marotTorahPlugin(){
 async function openMarotTorah(cat){
   const p = await marotTorahPlugin();
   if (!p){
-    Otzaria.call('ui.showMessage', { message: 'התוסף ״מראות תורה״ אינו מותקן. אפשר להתקין אותו מחנות התוספים של אוצריא.' }).catch(() => {});
+    offerStorePage('marot');
     return;
   }
   // 6.11.0 (#532) — כל מסכת: מראות תורה נפתח על המסכת (בבלי כשיש, אחרת משנה), בתחילתה.
@@ -151,7 +151,7 @@ async function openGevulotHaaretz(query){
   const p = otzOk() ? (await installedPlugins()).find(x => x && x.enabled !== false && OWN_PLUGIN_IDS.indexOf(x.pluginId) === -1
     && GEVULOT_RE.test(String(x.name || '') + ' ' + String(x.pluginId || ''))) : null;
   if (!p){
-    Otzaria.call('ui.showMessage', { message: 'התוסף ״גבולות הארץ״ אינו מותקן. אפשר להתקין אותו מחנות התוספים של אוצריא.' }).catch(() => {});
+    offerStorePage('gevulot');
     return;
   }
   Otzaria.call('plugin.openOther', { pluginId: p.pluginId, param: { query: query, source: PLUGIN_DISPLAY_NAME } })
@@ -189,7 +189,7 @@ function openTemplePlugin(param){
   const p = Object.assign({ source: PLUGIN_DISPLAY_NAME }, param || {});
   Otzaria.call('plugin.openOther', { pluginId: TEMPLE_PLUGIN_ID, param: p })
     .then(r => { if (r && r.success === false) throw r; })
-    .catch(() => Otzaria.call('ui.showMessage', { message: 'התוסף ״בית המקדש״ (מודל תלת-ממדי של בית ראשון ובית שני) אינו מותקן. אפשר להתקין אותו מחנות התוספים של אוצריא.' }).catch(() => {}));
+    .catch(() => offerStorePage('temple'));
 }
 
 async function wireEntryOtzariaActions(container, entry, catId){
@@ -217,7 +217,7 @@ async function wireEntryOtzariaActions(container, entry, catId){
     b.addEventListener('click', () => {
       Otzaria.call('plugin.openOther', { pluginId: 'milon-klei-kodesh', param: { word: word, source: PLUGIN_DISPLAY_NAME } })
         .then(r => { if (r && r.success === false) throw r; })
-        .catch(() => Otzaria.call('ui.showMessage', { message: 'התוסף ״לשון הקודש״ אינו מותקן. אפשר להתקין אותו מחנות התוספים של אוצריא.' }).catch(() => {}));
+        .catch(() => offerStorePage('leshon'));
     });
     bar.appendChild(b);
   }
@@ -238,6 +238,15 @@ async function wireEntryOtzariaActions(container, entry, catId){
     b.textContent = '🗺 בתוסף ״גבולות הארץ״ ↗';
     b.title = 'השיטות על גבולות הארץ, ועשרת העממים שהובטחו לאברהם';
     b.addEventListener('click', () => openGevulotHaaretz(entry.name));
+    bar.appendChild(b);
+  }
+  // 6.14.0 — ירושלים, הר הבית והכותל: ״כיוון תפילה״ — הכיוון לירושלים ממקומכם, והלכות הכותל
+  if (catId === 'places' && /^(?:ירושלים|ירושלם|הר הבית|הר המוריה|הר ציון|ציון|הכותל(?: המערבי)?|כותל המערבי)$/.test(String(entry.name || '').replace(/\s*\(.*\)$/, '').trim())){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'panel-btn secondary';
+    b.textContent = '🧭 הכיוון לירושלים — ״כיוון תפילה״ ↗';
+    b.title = 'התוסף ״כיוון תפילה״: הכיוון לירושלים מכל מקום, מפות והלכות הכותל';
+    b.addEventListener('click', () => openStorePlugin('kivun'));
     bar.appendChild(b);
   }
   container.appendChild(bar);
@@ -364,3 +373,136 @@ async function importPersonalBackup(){
   if (ex) ex.addEventListener('click', () => exportPersonalBackup(ex));
   if (im) im.addEventListener('click', importPersonalBackup);
 })();
+
+// =====================================================================
+//  6.14.0 — קישור לתוספים אחרים מחנות אוצריא (plugin.openOther + ההרשאה plugin.open_other).
+//  התוסף מותקן → נפתח (עם param אם הוא מקבל). לא מותקן → הצעה לפתוח את דף התוסף בחנות.
+//  המזהים נבדקו מול רשימת החנות (otzaria.org/api/plugins) ב-02/12/2026.
+// =====================================================================
+const STORE_PLUGINS = {
+  yevamos: { id: 'com.dantheman.yevamos-family', name: 'משפחות יבמות', store: '6adb6c172917198d73997cab' },
+  hilula:  { id: 'com.otzaria-community.hilula-calendar', name: 'יומא דהילולא', store: '6a5110052dbf0d7bcb08ab8e' },
+  moadim:  { id: 'com.otzaria.moadei-yisrael', name: 'מועדי ישראל', store: '6abb760983e20a456bbcdf76' },
+  kivun:   { id: 'com.shiachrina.kivuntefila', name: 'כיוון תפילה', store: '6ac80057bd083fcc18562fa0' },
+  marot:   { id: 'io.github.yehudaplus.marot-torah', name: 'מראות תורה', store: '6b05ad174b9f41b9c7e75922' },
+  gevulot: { id: 'com.natanel26.gvulot-haaretz', name: 'גבולות הארץ', store: '6a73df35f839853ad1437266' },
+  temple:  { id: 'com.beit-hamikdash.rishon-3d-model', name: 'בית המקדש', store: '6ae7d6d59f8b919ec601bb14' },
+  leshon:  { id: 'milon-klei-kodesh', name: 'לשון הקודש', store: '6ade7923afc55cf35f057cf1' },
+};
+async function openStorePlugin(key, param){
+  const p = STORE_PLUGINS[key]; if (!p) return false;
+  if (!otzOk()){ window.open('https://otzaria.org/plugins/' + p.store, '_blank', 'noopener'); return false; }
+  const list = await installedPlugins();
+  const inst = list.find(x => x && x.pluginId === p.id);
+  if (inst && inst.enabled === false){
+    Otzaria.call('ui.showMessage', { message: 'התוסף ״' + p.name + '״ מותקן אבל כבוי. אפשר להפעיל אותו בפאנל התוספים של אוצריא.' }).catch(() => {});
+    return false;
+  }
+  if (inst || !list.length){ // רשימה ריקה = אוצריא ישנה בלי listInstalled — מנסים בכל זאת
+    try {
+      const r = await Otzaria.call('plugin.openOther', { pluginId: p.id, param: Object.assign({ source: PLUGIN_DISPLAY_NAME }, param || {}) });
+      if (!(r && r.success === false)) return true;
+    } catch(e){ /* לא מותקן — לחנות */ }
+  }
+  await offerStorePage(key);
+  return false;
+}
+// תוסף שאינו מותקן — הצעה לפתוח את דף התוסף בחנות של אוצריא (בדפדפן, באישור)
+async function offerStorePage(key){
+  const p = STORE_PLUGINS[key]; if (!p) return;
+  const url = 'https://otzaria.org/plugins/' + p.store;
+  if (!otzOk()){ window.open(url, '_blank', 'noopener'); return; }
+  const res = await Otzaria.call('ui.showConfirm', { title: 'התוסף ״' + p.name + '״ אינו מותקן',
+    content: 'אפשר להתקין אותו מחנות התוספים של אוצריא. לפתוח את דף התוסף בחנות?' }).catch(() => null);
+  if (res && res.success && res.data && res.data.confirmed === true)
+    Otzaria.call('app.openUrl', { url: url }).catch(() => Otzaria.call('ui.showMessage', { message: 'דף התוסף בחנות: ' + url }).catch(() => {}));
+}
+
+// ---- ״משפחות יבמות״ (DanTheMan): התוסף אינו מקבל param, אבל טוען גיבוי JSON (schemaVersion 2)
+//      בהדבקה או מקובץ. בונים ״מקרה״ אחד: האדם, הוריו, אחיו, בני זוגו וילדיו — עם קווי הורים ונישואין.
+function yevamosCaseOf(src, rootId){
+  const nm = s => String(s || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'ללא שם';
+  const sexOf = (id, hint) => { const g = (src.get(id) || {}).gender; return g === 'ז' || g === 'M' ? 'male' : g === 'נ' || g === 'F' ? 'female' : hint || null; };
+  const people = [], relations = [], byId = new Map(); let skipped = 0;
+  const add = (it, x, y, hint) => {
+    if (!it || !it.id) return null;
+    if (byId.has(it.id)) return byId.get(it.id);
+    const sex = sexOf(it.id, hint); if (!sex){ skipped++; return null; }
+    const info = src.get(it.id) || {};
+    const p = { id: 'e' + people.length, name: nm(info.name || it.name), sex, status: 'alive',
+      notes: ('מתוך ״' + PLUGIN_DISPLAY_NAME + '״' + (info.sub ? ' — ' + info.sub : '')).slice(0, 1000), x, y };
+    people.push(p); byId.set(it.id, p); return p;
+  };
+  const root = add({ id: rootId }, 600, 400); if (!root) return null;
+  const par = src.parents(rootId);
+  const pm = par.filter(x => x.id && sexOf(x.id) !== 'female')[0], pf = par.filter(x => x.id && x !== pm)[0];
+  const fa = add(pm, 480, 150, 'male'), mo = add(pf, 720, 150, 'female');
+  const sibs = src.siblings(rootId).filter(x => x.id).slice(0, 12);
+  sibs.forEach((s, i) => add(s, 600 - 200 * (i + 1), 400));
+  const sps = src.spouses(rootId).filter(x => x.id && !byId.has(x.id)).slice(0, 6);
+  sps.forEach((s, i) => add(s, 800 + 200 * i, 400, root.sex === 'male' ? 'female' : 'male'));
+  const kids = src.children(rootId).filter(x => x.id && !byId.has(x.id)).slice(0, 20); // מי שכבר במשפחה (נתון כפול) — לא שוב כילד
+  kids.forEach((k, i) => add(k, 600 + 180 * (i - (kids.length - 1) / 2), 650));
+  const rel = (a, b, kind) => { if (a && b && a !== b && !relations.some(r => r.from === a.id && r.to === b.id && r.kind === kind)) relations.push({ from: a.id, to: b.id, kind }); };
+  const children = [root].concat(sibs.map(s => byId.get(s.id)).filter(Boolean));
+  children.forEach(c => { if (fa && fa.sex === 'male') rel(fa, c, 'parent'); if (mo && mo.sex === 'female') rel(mo, c, 'parent'); });
+  if (fa && mo && fa.sex !== mo.sex) rel(fa, mo, 'marriage');
+  sps.forEach(s => { const b = byId.get(s.id); if (b && b.sex !== root.sex) rel(root, b, 'marriage'); });
+  kids.forEach(k => {
+    const c = byId.get(k.id); if (!c) return;
+    rel(root, c, 'parent');
+    const other = src.parents(k.id).map(x => x.id && byId.get(x.id)).find(o => o && o !== root && o.sex !== root.sex);
+    if (other) rel(other, c, 'parent');
+  });
+  // ילדים בלי הורה משותף מוכר ואחים בלי הורים — קו ״אחים״ כדי שלא יישארו מנותקים
+  if (!fa && !mo) children.slice(1).forEach(c => rel(root, c, 'sibling'));
+  return { json: { schemaVersion: 2, cases: [{ id: 'eyes' + Date.now().toString(36), people, relations, view: { cx: 600, cy: 400, zoom: 0.8 } }], active: 0 },
+           name: root.name, count: people.length, skipped };
+}
+async function openInYevamosFamily(src, rootId){
+  const c = src && rootId ? yevamosCaseOf(src, rootId) : null;
+  if (!c){
+    const ok = await openStorePlugin('yevamos');
+    if (ok && rootId) Otzaria.call('ui.showMessage', { message: 'לאדם הזה לא רשום אם הוא איש או אישה, ולכן לא נבנה עבורו תרשים. התוסף נפתח ריק.' }).catch(() => {});
+    return;
+  }
+  const text = JSON.stringify(c.json, null, 2);
+  let copied = false;
+  try { if (navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); copied = true; } } catch(e){}
+  const opened = await openStorePlugin('yevamos');
+  if (!opened) return;
+  let saved = null;
+  if (!copied && typeof saveTextViaDialog === 'function') saved = await saveTextViaDialog(text, 'משפחות-יבמות-' + c.name.replace(/[\\/:*?"<>|\s]+/g, '-'), 'json', false);
+  const how = copied ? 'המשפחה הועתקה ללוח. בתוסף: ״גיבוי״ ← מחקו את הטקסט שבתיבה, הדביקו (Ctrl+V) ← ״טעינה״.'
+    : saved ? 'המשפחה נשמרה כקובץ. בתוסף: ״גיבוי״ ← בחירת קובץ ← ״טעינה״.' : 'לא ניתן היה להעתיק או לשמור את המשפחה.';
+  Otzaria.call('ui.showMessage', { message: 'משפחת ' + c.name + ' (' + c.count + ' אנשים' + (c.skipped ? ', ' + c.skipped + ' בלי מין ידוע לא נכללו' : '') + '). ' + how
+    + ' ⚠️ הטעינה מחליפה את המקרים שכבר יש בתוסף — אם יש לכם שם מקרים, הורידו קודם גיבוי שלהם.' }).catch(() => {});
+}
+
+// ---- ״ערך היום״: מועד קרוב (היום או בשבוע הקרוב) — לכפתור ״מועדי ישראל״ ----
+function upcomingMoed(d){
+  const base = d || new Date();
+  const H = (k) => { const x = new Date(base.getFullYear(), base.getMonth(), base.getDate() + k); return hebrewOfDate(x); };
+  const isAdarPurim = m => m === 'אדר' || m === 'אדר ב׳';
+  const name = (t) => {
+    const m = t.monthName, dd = t.raw.day;
+    if (m === 'תשרי'){ if (dd <= 2) return 'ראש השנה'; if (dd === 3) return 'צום גדליה'; if (dd >= 4 && dd <= 9) return 'עשרת ימי תשובה'; if (dd === 10) return 'יום הכיפורים'; if (dd >= 15 && dd <= 21) return 'סוכות'; if (dd === 22) return 'שמיני עצרת'; }
+    if (m === 'אלול') return 'חודש אלול';
+    if (m === 'טבת' && dd === 10) return 'עשרה בטבת';
+    if (m === 'שבט' && dd === 15) return 'ט״ו בשבט';
+    if (isAdarPurim(m) && dd >= 13 && dd <= 15) return 'פורים';
+    if (m === 'ניסן' && dd >= 14 && dd <= 22) return 'פסח';
+    if (m === 'אייר' && dd === 14) return 'פסח שני';
+    if (m === 'אייר' && dd === 18) return 'ל״ג בעומר';
+    if (m === 'סיון' && dd >= 6 && dd <= 7) return 'שבועות';
+    if (m === 'תמוז' && dd === 17) return 'שבעה עשר בתמוז';
+    if (m === 'אב' && dd === 9) return 'תשעה באב';
+    return '';
+  };
+  const chanuka = (k) => { for (let j = 0; j < 8; j++){ const t = H(k - j); if (t.monthName === 'כסלו' && t.raw.day === 25) return true; } return false; };
+  for (let k = 0; k <= 7; k++){
+    const n = chanuka(k) ? 'חנוכה' : name(H(k));
+    if (n) return { name: n, inDays: k };
+  }
+  return null;
+}
