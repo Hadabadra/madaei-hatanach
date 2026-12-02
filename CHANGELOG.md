@@ -2,14 +2,24 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.16.0 — כ״ב בכסלו תשפ״ז (02/12/2026)
+
+**חזרה וקדימה כמו בדפדפן**
+
+* בתחילת כל סרגל עליון (דף הבית, מדריך, דף מסכת, ציורים וכלי עזר, מדריך מוטמע, עץ המשפחה): כפתורי **→ חזרה** ו-**← קדימה** עם היסטוריה של המסכים, כמו בדפדפן ([#567](https://github.com/Hadabadra/madaei-hatanach/issues/567)).
+* גם במקלדת — Alt+→ חזרה, Alt+← קדימה — ובכפתורי העכבר הצדדיים.
+* כפתורי ״חזרה״ הקיימים ממשיכים לעבוד כמו קודם.
+
+* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
+
+_נארז על ידי Claude._
+
 ## 6.15.1 — כ״ב בכסלו תשפ״ז (02/12/2026)
 
 **תיקון: חזרה מדף מסכת**
 
 * ציורים וכלי עזר: גם במסכתות שיש להן מדריך משלהן (חולין, בכורות, ערכין, סוכה) כפתור החזרה מחזיר לרשימת המסכתות ולא לדף הראשי ([#567](https://github.com/Hadabadra/madaei-hatanach/issues/567)).
 * כפתורי חזרה וקדימה עם היסטוריה, כמו בדפדפן ([#567](https://github.com/Hadabadra/madaei-hatanach/issues/567)) — נרשם בתוכנית העבודה.
-
-* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
 
 _נארז על ידי Claude._
 

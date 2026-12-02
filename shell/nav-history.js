@@ -1,0 +1,107 @@
+// =====================================================================
+//  6.16.0 (#567) — היסטוריית ניווט כמו בדפדפן: כפתורי ⟶ חזרה / ⟵ קדימה בכל
+//  סרגל עליון, Alt+חיצים וכפתורי העכבר הצדדיים.
+//  כל מסך מזוהה לפי מה שגלוי (דף הבית, מדריך, דף מסכת, ציורים וכלי עזר,
+//  מדריך מוטמע/דף אישי, עמוד העץ). פונקציות הפתיחה עטופות כדי לדעת *איזה*
+//  מדריך/דף נפתח, ו-MutationObserver רושם כל מעבר — בלי לגעת בכפתורי ״חזרה״
+//  הקיימים, שממשיכים לעבוד כמו קודם (ונרשמים בהיסטוריה כמעבר רגיל).
+// =====================================================================
+(function(){
+  const MAX = 60;
+  const H = { list: [], idx: -1, restoring: false };
+  let guideMeta = null, frameMeta = null, treeMeta = null;
+
+  const wrap = (name, before) => {
+    const orig = window[name]; if (typeof orig !== 'function') return;
+    window[name] = function(){ if (!H.restoring) before.apply(null, arguments); return orig.apply(this, arguments); };
+    window[name].__orig = orig;
+  };
+  wrap('openGuide', (catId) => { if (typeof catId === 'string') guideMeta = { t: 'guide', id: catId }; });
+  wrap('openMasechetPage', (name) => { guideMeta = { t: 'mas', name: String(name || '') }; });
+  wrap('openExternalGuide', (path, title) => { frameMeta = { t: 'ext', path: String(path || ''), title: String(title || '') }; });
+  wrap('openCustomHtmlPage', (name) => { frameMeta = { t: 'custom', name: String(name || '') }; });
+  wrap('openFamilyTreePage', (entry, src) => { treeMeta = (!src && entry && entry.id) ? { t: 'tree', id: entry.id } : null; });
+
+  const isOpen = id => { const e = document.getElementById(id); return !!(e && e.classList.contains('open')); };
+  // המסך הנוכחי, מהשכבה העליונה ומטה
+  function current(){
+    if (isOpen('ftPage')) return treeMeta ? { ...treeMeta } : null;
+    if (isOpen('frameWrap')) return frameMeta ? { ...frameMeta } : null;
+    if (isOpen('guideView')) return guideMeta ? { ...guideMeta } : null;
+    if (isOpen('talmudView')) return { t: 'talmud' };
+    return { t: 'home' };
+  }
+  const same = (a, b) => !!a && !!b && JSON.stringify(a) === JSON.stringify(b);
+
+  function record(){
+    if (H.restoring) return;
+    const s = current(); if (!s) return;       // מסך שאי אפשר לשחזר (קובץ GEDCOM, PDF מקובץ) — לא נרשם
+    if (same(s, H.list[H.idx])) return;
+    H.list = H.list.slice(0, H.idx + 1); H.list.push(s);
+    if (H.list.length > MAX) H.list.shift();
+    H.idx = H.list.length - 1; paint();
+  }
+
+  // סוגר הכול בלי לעבור דרך כפתורי ״חזרה״ (שיש להם לוגיקת חזרה משלהם)
+  function hideAll(){
+    ['ftPage', 'frameWrap', 'guideView', 'talmudView'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.remove('open'); });
+    const gf = document.getElementById('guideFrame'); if (gf){ gf.removeAttribute('srcdoc'); gf.src = 'about:blank'; }
+    window.__guideReturn = null;
+    if (typeof landing !== 'undefined' && landing) landing.style.display = '';
+  }
+  // בלי await: המסך מסומן כפתוח מיד, והנתונים נטענים ברקע — כך ניווט נוסף בזמן הטעינה עדיין נרשם
+  function restore(s){
+    H.restoring = true;
+    try {
+      hideAll();
+      if (s.t === 'talmud') openTalmudView();
+      else if (s.t === 'guide'){ guideMeta = s; openGuide.__orig(s.id, null); }
+      else if (s.t === 'mas'){ guideMeta = s; openMasechetPage.__orig(s.name); }
+      else if (s.t === 'ext'){ frameMeta = s; openExternalGuide.__orig(s.path, s.title); }
+      else if (s.t === 'custom'){ frameMeta = s; openCustomHtmlPage.__orig(s.name); }
+      else if (s.t === 'tree'){ const p = typeof ftPerson === 'function' && ftPerson(s.id); if (p){ treeMeta = s; openFamilyTreePage.__orig(p); } }
+    } catch (e){ /* מסך שנעלם (למשל דף אישי שנמחק) — נשארים בדף הבית */ }
+    setTimeout(() => { H.restoring = false; paint(); }, 150);
+  }
+  function go(step){
+    const i = H.idx + step; if (i < 0 || i >= H.list.length) return;
+    H.idx = i; paint(); restore(H.list[i]);
+  }
+  window.navHistoryBack = () => go(-1);
+  window.navHistoryForward = () => go(1);
+  window.__navState = () => ({ idx: H.idx, list: H.list.map(s => s.t + (s.id ? ':' + s.id : '')) });
+
+  // ---- כפתורים: בתחילת כל סרגל (בצד ימין), בעיצוב כפתורי הסרגל הקיימים ----
+  const BARS = ['.topbar', '#frameBar', '#guideViewBar', '#talmudViewBar', '#ftPage .ftp-bar'];
+  function addButtons(bar){
+    if (!bar || bar.querySelector('.hb-nav')) return;
+    const g = document.createElement('span'); g.className = 'hb-nav';
+    g.innerHTML = '<button type="button" class="hb-navbtn" data-nav="-1" title="חזרה למסך הקודם (Alt+→)" aria-label="חזרה">→</button>'
+      + '<button type="button" class="hb-navbtn" data-nav="1" title="קדימה למסך הבא (Alt+←)" aria-label="קדימה">←</button>';
+    g.addEventListener('click', ev => { const b = ev.target.closest('[data-nav]'); if (b){ ev.stopPropagation(); go(+b.dataset.nav); } });
+    bar.insertBefore(g, bar.firstChild); paint();
+  }
+  function paint(){
+    document.querySelectorAll('.hb-nav [data-nav="-1"]').forEach(b => { b.disabled = H.idx <= 0; });
+    document.querySelectorAll('.hb-nav [data-nav="1"]').forEach(b => { b.disabled = H.idx >= H.list.length - 1; });
+  }
+  BARS.forEach(sel => addButtons(document.querySelector(sel)));
+
+  let tm = null;
+  const WATCH = new Set(['ftPage', 'frameWrap', 'guideView', 'talmudView', 'landing']);
+  new MutationObserver(muts => {
+    if (muts.some(m => m.type === 'childList')){ const ftb = document.querySelector('#ftPage .ftp-bar'); if (ftb) addButtons(ftb); }
+    if (!muts.some(m => m.type === 'attributes' && WATCH.has(m.target.id))) return;
+    clearTimeout(tm); tm = setTimeout(record, 60);
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
+
+  // Alt+חיצים (ב-RTL: Alt+→ = חזרה) וכפתורי העכבר הצדדיים
+  document.addEventListener('keydown', ev => {
+    if (!ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    if (ev.key === 'ArrowRight'){ ev.preventDefault(); go(-1); }
+    else if (ev.key === 'ArrowLeft'){ ev.preventDefault(); go(1); }
+  });
+  document.addEventListener('mouseup', ev => { if (ev.button === 3){ ev.preventDefault(); go(-1); } else if (ev.button === 4){ ev.preventDefault(); go(1); } });
+
+  record();
+})();
