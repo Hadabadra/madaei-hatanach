@@ -214,6 +214,7 @@ function openFamilyTreePage(entry, src){
           <button type="button" class="panel-btn secondary ftp-pdf">📄 PDF / הדפסה</button>
           <button type="button" class="panel-btn secondary ftp-ged" title="קובץ GEDCOM — הפורמט של אתרי הגנאלוגיה (MyHeritage, FamilySearch, Geni ועוד)">⬇ GEDCOM</button>
           <button type="button" class="panel-btn secondary ftp-imp" title="פתיחת עץ משפחה מקובץ GEDCOM (.ged)">⬆ פתיחת קובץ עץ</button>
+          <button type="button" class="panel-btn secondary ftp-yev" title="פתיחת המשפחה של האדם המוצג בתוסף ״משפחות יבמות״ (תרשים ללימוד מסכת יבמות)">👪 משפחות יבמות ↗</button>
         </span>
       </div>
       <div class="ftp-body"><div class="ftp-canvas" tabindex="0"></div><aside class="ftp-info"></aside></div>
@@ -234,6 +235,8 @@ function openFamilyTreePage(entry, src){
     $q('.ftp-pdf').addEventListener('click', ftpExportPdf);
     $q('.ftp-ged').addEventListener('click', ftpExportGed);
     $q('.ftp-imp').addEventListener('click', ftpImportGed);
+    // 6.14.0 — ״משפחות יבמות״: האדם המוצג (או הנבחר) עם הוריו, אחיו, בני זוגו וילדיו
+    $q('.ftp-yev').addEventListener('click', () => { if (typeof openInYevamosFamily === 'function') openInYevamosFamily(S.src, S.sel || S.rootId); });
     $q('.ftp-search').addEventListener('change', e => { const id = S.byName && S.byName.get(e.target.value.trim()); if (id){ ftpSetRoot(id); e.target.value = ''; } });
     $q('.ftp-info').addEventListener('click', ev => {
       const go = ev.target.closest('[data-go]'); if (go){ ftpSetRoot(go.dataset.go); return; }
