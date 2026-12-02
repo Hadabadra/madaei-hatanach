@@ -698,7 +698,9 @@ function renderDailyEventBody(){
   { const q = `${t.dayLetters.length > 1 ? t.dayLetters.slice(0, -1) + '"' + t.dayLetters.slice(-1) : t.dayLetters + "'"} ${t.monthName.replace(/^מר/, '')}`;
     html += `<p style="display:flex;flex-wrap:wrap;gap:0.4em;"><button type="button" class="nf-btn secondary" id="dateSearchLibBtn" data-q="${esc(q)}" style="padding:4px 10px;font-size:13px;">🔎 חיפוש "${esc(q)}" בספרייה</button>`
       // 6.14.0 — תוספים משלימים מהחנות: ימי ההילולא, ומקורות המועד כשמועד קרוב
-      + `<button type="button" class="nf-btn secondary" id="dateHilulaBtn" style="padding:0.3em 0.77em;font-size:0.87em;" title="לוח ימי ההילולא של גדולי ישראל — התוסף נפתח על היום">🕯 ימי ההילולא — ״יומא דהילולא״ ↗</button>`;
+      + `<button type="button" class="nf-btn secondary" id="dateHilulaBtn" style="padding:0.3em 0.77em;font-size:0.87em;" title="לוח ימי ההילולא של גדולי ישראל — התוסף נפתח על היום">🕯 ימי ההילולא — ״יומא דהילולא״ ↗</button>`
+      // 6.15.0 — ״קידוש החודש״: הלוח העברי, מופעי הירח והמולד
+      + `<button type="button" class="nf-btn secondary" id="dateKidushBtn" style="padding:0.3em 0.77em;font-size:0.87em;" title="איורים ללוח העברי: מופעי הירח, המולד ומהלך השמש">🌙 הלוח העברי — ״קידוש החודש״ ↗</button>`;
     const moed = typeof upcomingMoed === 'function' ? upcomingMoed(sel || new Date()) : null;
     if (moed) html += `<button type="button" class="nf-btn secondary" id="dateMoadimBtn" style="padding:0.3em 0.77em;font-size:0.87em;" title="מקורות לכל מועד מתוך ספריית אוצריא">📚 ${esc(moed.inDays ? 'לקראת ' + moed.name : moed.name)} — ״מועדי ישראל״ ↗</button>`;
     html += `</p>`; }
@@ -742,6 +744,8 @@ function renderDailyEventBody(){
   if (dsb) dsb.addEventListener('click', () => { try { Otzaria.call('reader.openSearchTab', { query: dsb.dataset.q, autoSearch: true }).catch(() => {}); } catch (e) {} });
   const hil = dailyEventBody.querySelector('#dateHilulaBtn');
   if (hil) hil.addEventListener('click', () => { if (typeof openStorePlugin === 'function') openStorePlugin('hilula'); });
+  const kid = dailyEventBody.querySelector('#dateKidushBtn');
+  if (kid) kid.addEventListener('click', () => { if (typeof openStorePlugin === 'function') openStorePlugin('kidush'); });
   const mdm = dailyEventBody.querySelector('#dateMoadimBtn');
   if (mdm) mdm.addEventListener('click', () => { if (typeof openStorePlugin === 'function') openStorePlugin('moadim'); });
   const addBtn = dailyEventBody.querySelector('#dateEventAddBtn');
