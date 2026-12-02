@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>עינים למקרא</title>
 <link rel="stylesheet" href="shell/router.css">
+<link rel="stylesheet" href="shell/look-2027.css">
 <!-- מפה אופלין (Leaflet + Natural Earth) - נטענת כאן פעם אחת, בלי אינטרנט, לשימוש בכרטיסי מקומות -->
 <link rel="stylesheet" href="guides/places/css/map.css">
 <link rel="stylesheet" href="guides/places/css/map-search.css">
@@ -386,6 +387,15 @@
           <option value="auto">לפי אוצריא (ברירת מחדל)</option>
           <option value="he">עברית</option>
           <option value="en">English</option>
+        </select>
+      </div>
+    </div>
+    <div class="settings-row">
+      <div class="field-label">מראה</div>
+      <div class="dropdown-field" id="setLook">
+        <select id="setLookSelect" aria-label="בחירת מראה">
+          <option value="2027">חדש (ברירת מחדל)</option>
+          <option value="classic">קלאסי — המראה הקודם</option>
         </select>
       </div>
     </div>
