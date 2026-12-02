@@ -111,7 +111,8 @@ async function renderMasechtot(){
       const name = el.dataset.masechet;
       const tool = MASECHET_TOOLS[name];
       const page = masechetPages[name];
-      if (tool && tool.guideId){ closeTalmudView(); openGuide(tool.guideId, null); }
+      // #567: גם מסכת עם מדריך משלה (חולין, בכורות, ערכין, סוכה) — החזרה מחזירה ל״ציורים וכלי עזר״
+      if (tool && tool.guideId){ closeTalmudView(); const r = openGuide(tool.guideId, null); window.__guideReturn = 'talmud'; return r; }
       else if (tool) openExternalGuide(tool.path, tool.title);
       else if (page) openCustomHtmlPage(page.name);
       // 6.5.0 — כל מסכת פעילה: כרטיסים מקושרים לכל הערכים שבמסכת (בבלי, או משנה כשאין גמרא), עם סינון לפי מדריך,
