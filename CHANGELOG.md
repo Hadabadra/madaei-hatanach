@@ -2,6 +2,17 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.17.3 — כ״ג בכסלו תשפ״ז (03/12/2026)
+
+**בחירת טקסט בסרגל, מלכי יהודה וישראל**
+
+* **כפתורי הסרגל במראה החדש** ([#605](https://github.com/Hadabadra/madaei-hatanach/issues/605)): בהגדרות יש בחירה חדשה, ״כפתורי הסרגל״: אייקונים בלבד, או אייקון וטקסט. במעבר חזרה למראה הקלאסי הכפתורים חוזרים בדיוק כמו שהיו.
+* **מלכי יהודה ומלכי ישראל** ([#606](https://github.com/Hadabadra/madaei-hatanach/issues/606)): הסינון במדריך האישים מציג עכשיו את כל המלכים — 28 כרטיסים של מלכי יהודה (מדוד עד צדקיהו) ו-23 של מלכי ישראל (משאול עד פקח). לפני כן הוא הציג רק את דוד.
+
+* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
+
+_נארז על ידי Claude._
+
 ## 6.17.2 — כ״ג בכסלו תשפ״ז (03/12/2026)
 
 **מראה 2027 באייקונים, תיקוני תוכן**
@@ -10,8 +21,6 @@
 * **אנשים מהתלמוד — מספרים הפוכים** ([#596](https://github.com/Hadabadra/madaei-hatanach/issues/596), [#597](https://github.com/Hadabadra/madaei-hatanach/issues/597)): בהסברים של 71 חכמים המספרים הופיעו הפוכים (״נולד בשנת 772״ במקום 277, ״ישיבה 008 שנה״). כל המספרים תוקנו.
 * **קהלת** ([#603](https://github.com/Hadabadra/madaei-hatanach/issues/603)): קהלת הוא שלמה המלך ולא בן נוסף של דוד. הכרטיס אוחד עם שלמה (הכינויים ״קהלת״ ו״ידידיה״), ונוספה נעמה העמונית כבת זוגו.
 * **שמשון** ([#595](https://github.com/Hadabadra/madaei-hatanach/issues/595)): השדות ״אם״ ו״אחים״ מכילים רק את השם, והמקור (בבא בתרא צא ע״א) רשום בהערה — כבר מ-6.17.1.
-
-* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
 
 _נארז על ידי Claude._
 
