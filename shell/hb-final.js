@@ -46,7 +46,7 @@
       '.hbf-b{padding:0.4em 1.2em 1em;overflow:auto;line-height:1.6}' +
       '.hbf-b h4{margin:0.9em 0 0.2em;color:var(--color-primary)}.hbf-b ul{margin:0;padding-inline-start:1.3em}' +
       '.hbf-b a,.hbf-card a{color:var(--color-primary);text-decoration:underline;cursor:pointer}' +
-      '.hbf-note{background:var(--color-surface-container-high);border-radius:0.6em;padding:0.6em 0.8em;margin:0.4em 0}' +
+      '.hbf-note{background:var(--color-surface-container-high);border-radius:0.6em;padding:0.6em 0.8em;margin:0.4em 0}.hbf-pause-links{margin-top:0.5em;display:flex;flex-wrap:wrap;gap:0.3em 0.9em;font-size:0.92em}' +
       '.hbf-hl{background:var(--color-primary-container);color:var(--color-on-primary-container);border-radius:0.6em;padding:0.6em 0.8em;margin:0.4em 0}' +
       '.hbf-f{padding:0.6em 1.2em 1em;display:flex;gap:0.6em;justify-content:flex-start;flex-wrap:wrap}' +
       '.hbf-btn{font:inherit;border:0;border-radius:1.2em;padding:0.45em 1.1em;cursor:pointer;background:var(--color-primary);color:var(--color-on-primary)}' +
@@ -87,9 +87,14 @@
     if (cfg.paused === false) return '';
     var l = cfg.links || {};
     var links = [];
+    if (l.store) links.push('<a href="#" data-url="' + esc(l.store) + '">\u2b50 לדירוג התוסף בחנות</a>');
+    if (l.join) links.push('<a href="#" data-url="' + esc(l.join) + '">מעוניינים לעזור בפיתוח?</a>');
     if (l.github) links.push('<a href="#" data-url="' + esc(l.github) + '">קוד המקור</a>');
-    if (l.join) links.push('<a href="#" data-url="' + esc(l.join) + '">בקשת הצטרפות</a>');
-    return '<div class="hbf-note"><b>הפיתוח מושהה.</b> מחכים למי שרוצה להמשיך בפיתוח' + (links.length ? ': ' + links.join(' · ') : '') + '</div>';
+    var msg = cfg.pauseMessage ||
+      'שמחתי לעזור לכלל ולהעמיד את התוסף לרשות הציבור (Hadabadra). פרשתי מהמשך הפיתוח כיוון שהוא גזל מזמן הלימוד, ' +
+      'ותודה מיוחדת לחיים שנרתם להמשיך ולתחזק. מי שחפץ לסייע — יבורך, מצורפים הקישורים.';
+    return '<div class="hbf-note hbf-pause"><b>הפיתוח מושהה 🙏</b><br>' + esc(msg) +
+      (links.length ? '<div class="hbf-pause-links">' + links.join(' · ') + '</div>' : '') + '</div>';
   }
   function buttonsHl() {
     if (!(cfg.items || []).length) return '';
