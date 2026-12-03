@@ -2,6 +2,21 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.17.1 — כ״ג בכסלו תשפ״ז (03/12/2026)
+
+**תיקוני תוכן מדיווחי משתמשים**
+
+* **כלי המקדש בדומם** ([#582](https://github.com/Hadabadra/madaei-hatanach/issues/582)): בכל כרטיס בקטגוריה ״כלי המשכן והמקדש״ יש כפתור שפותח את התוסף ״בית המקדש״.
+* **אריה** ([#580](https://github.com/Hadabadra/madaei-hatanach/issues/580)): הוצאו מהכרטיס מקורות שעוסקים בצמח השחליים, ועברו לכרטיס חדש ״שחליים״ במדריך הצומח.
+* **עמר** ([#581](https://github.com/Hadabadra/madaei-hatanach/issues/581)): הערך פוצל. ״עמר״ כמידה נמצא בערך ״עומר״, ו״עמר (צמר)״ הוא ערך נפרד, לפי דניאל ז, ט.
+* **טריון** ([#583](https://github.com/Hadabadra/madaei-hatanach/issues/583)) הוא מטבע ולא קופסה. **אונקיא** ([#584](https://github.com/Hadabadra/madaei-hatanach/issues/584)) עבר ל״מטבעות ומידות כסף״, שבה מידות המשקל.
+* **שמשון** ([#587](https://github.com/Hadabadra/madaei-hatanach/issues/587)): נוספו אמו צללפונית ואחותו נשיין (בבא בתרא צא ע״א), השבט דן, ודלילה כבת זוג — הקשר רשום עכשיו בשני הכרטיסים ([#585](https://github.com/Hadabadra/madaei-hatanach/issues/585)).
+* **מידבא** ([#590](https://github.com/Hadabadra/madaei-hatanach/issues/590)): הערה על מפת הפסיפס, עם הפניה לערך ״הקארדו״. **הרחבת הורדוס למקדש** ([#592](https://github.com/Hadabadra/madaei-hatanach/issues/592)): נוספו המקורות מתענית כג ע״א ומבבא בתרא ג ע״ב.
+
+* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
+
+_נארז על ידי Claude._
+
 ## 6.17.0 — כ״ב בכסלו תשפ״ז (02/12/2026)
 
 **מראה חדש — לבחירתכם**
@@ -10,8 +25,6 @@
 * **בחירת מראה בעדכון**: בפתיחה הראשונה אחרי העדכון התוסף שואל אם להשתמש במראה החדש או להישאר בקלאסי. אפשר לעבור ביניהם בכל עת בהגדרות ← ״מראה״.
 * **זיהוי רק מהכפתור**: הזיהוי האוטומטי (בסימון טקסט ובמעבר דף) כובה לכולם פעם אחת; הזיהוי נעשה מהכפתור ״עינים למקרא״ בסרגל של אוצריא. אפשר להדליק אותו שוב בהגדרות ← ״בזמן קריאה בספר״.
 * **תיקוני תוכן לפי דיווחי משתמשים**: פשפש — גם שם של חרק ([#573](https://github.com/Hadabadra/madaei-hatanach/issues/573)); שופר — תקיעה בערב שבת והתרעה מפני אויב ([#574](https://github.com/Hadabadra/madaei-hatanach/issues/574)); בטנים — למה זה פיסטוק ולא הבוטן שלנו ([#575](https://github.com/Hadabadra/madaei-hatanach/issues/575)); תחתוניות ([#576](https://github.com/Hadabadra/madaei-hatanach/issues/576)) ודלית ([#577](https://github.com/Hadabadra/madaei-hatanach/issues/577)) — הערות משתמש; שומשום — כביצה מטמא, חסר כשומשום אינו מטמא ([#578](https://github.com/Hadabadra/madaei-hatanach/issues/578)).
-
-* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
 
 _נארז על ידי Claude._
 
