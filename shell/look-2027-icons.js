@@ -43,7 +43,7 @@
     if (!key && !hasIcon && EMOJI[first]) key = EMOJI[first];
     const label = (key && EMOJI[first] && !BY_ID[b.id]) ? rest : text;
     if (!key && !hasIcon) return;   // כפתור טקסט בלבד בלי אייקון מתאים — משאירים כמו שהוא
-    b.dataset.l27 = '1';
+    b.dataset.l27 = '1'; b.dataset.l27o = b.innerHTML;
     if (label) { if (!b.title) b.title = label; if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', label); }
     wrap(b, key && EMOJI[first] ? first : '');
     if (key && !hasIcon) b.insertAdjacentHTML('afterbegin', svg(key));
@@ -60,7 +60,9 @@
       const l = b.textContent.replace(/\s+/g, ' ').trim(); if (l) { b.title = l; b.setAttribute('aria-label', l); }
     });
   }
-  function scan() { if (!on()) return; document.querySelectorAll(BARS).forEach(bar => bar.querySelectorAll('button').forEach(fix)); }
+  // #605: במעבר לקלאסי — הכפתורים חוזרים בדיוק כמו שהיו (עם האימוג'י והטקסט)
+  function restore() { document.querySelectorAll('[data-l27o]').forEach(b => { b.innerHTML = b.dataset.l27o; delete b.dataset.l27o; delete b.dataset.l27; b.classList.remove('l27-ib'); }); }
+  function scan() { if (!on()) { restore(); return; } document.querySelectorAll(BARS).forEach(bar => bar.querySelectorAll('button').forEach(fix)); }
   let q = 0; const later = () => { if (!q) q = requestAnimationFrame(() => { q = 0; scan(); }); };
   new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-look'] });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();

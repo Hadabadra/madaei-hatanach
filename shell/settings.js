@@ -117,6 +117,7 @@ function applyPrefs(){
   const root = document.documentElement;
   // 6.17.0 — שכבת המראה ״2027״ (shell/look-2027.css); ״קלאסי״ מחזיר את המראה הקודם כמו שהיה
   if (uiPrefs.look === 'classic') root.removeAttribute('data-look'); else root.setAttribute('data-look', '2027');
+  if (uiPrefs.barLabels === 'text') root.setAttribute('data-bar-labels', 'text'); else root.removeAttribute('data-bar-labels');
 
   // --- ערכת צבעים ---
   const usingOtz = uiPrefs.theme === 'otzaria' && otzariaTheme && otzariaTheme.colorScheme;
@@ -218,6 +219,7 @@ function syncSettingsUI(){
   };
   mark('setUiLang', uiPrefs.uiLang || 'auto');
   mark('setLook', uiPrefs.look || '2027');
+  mark('setBarLabels', uiPrefs.barLabels || 'icons');
   mark('setTheme', uiPrefs.theme);
   mark('setFont', uiPrefs.font);
   mark('setDensity', uiPrefs.density);
@@ -351,7 +353,7 @@ function wireSettings(){
   const scrim = document.getElementById('settingsScrim');
   if (scrim) scrim.addEventListener('click', closeSettings);
 
-  [['setUiLang','uiLang'], ['setLook','look'], ['setTheme','theme'], ['setFont','font'], ['setDensity','density'], ['setDivine','divineName'], ['setShemMode','shemMode'], ['setShemScope','shemScope']].forEach(([id, key]) => {
+  [['setUiLang','uiLang'], ['setLook','look'], ['setBarLabels','barLabels'], ['setTheme','theme'], ['setFont','font'], ['setDensity','density'], ['setDivine','divineName'], ['setShemMode','shemMode'], ['setShemScope','shemScope']].forEach(([id, key]) => {
     const g = document.getElementById(id);
     if (!g) return;
     const sel = g.querySelector('select');

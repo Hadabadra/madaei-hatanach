@@ -114,7 +114,8 @@
 }
 
 /* ---- סרגלים עליונים באייקונים בלבד (look-2027-icons.js) ---- */
-[data-look="2027"] .l27-ib .l27-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-look="2027"]:not([data-bar-labels="text"]) .l27-ib .l27-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [data-look="2027"] .l27-ib { display: inline-flex; align-items: center; justify-content: center; min-width: 2.4em; min-height: 2.4em; padding-inline: .5em; border-radius: var(--radius-pill); }
 [data-look="2027"] .l27-ib .l27-i, [data-look="2027"] .l27-ib .ui-ico-wrap svg { width: 1.3em; height: 1.3em; }
 :root:not([data-look="2027"]) .l27-i { display: none; }
+[data-look="2027"][data-bar-labels="text"] .l27-ib { gap: .35em; }
