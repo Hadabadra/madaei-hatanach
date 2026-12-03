@@ -194,9 +194,11 @@ function templeSpotOfRef(ref){
 function templeSpotsOf(entry, catId){
   if (!entry) return [];
   const list = Array.isArray(entry.templeRefs) ? entry.templeRefs
-    : catId === 'beithamikdash' ? [...(entry.verses || []), ...(entry.midrash || []), ...(entry.makorot || [])].map(x => x && (x.ref || x.source)) : [];
+    : catId === 'beithamikdash' || (catId === 'domem' && entry.cat === 'vessels') ? [...(entry.verses || []), ...(entry.midrash || []), ...(entry.makorot || [])].map(x => x && (x.ref || x.source)) : [];
   const seen = {}, out = [];
   list.forEach(r => { const sp = templeSpotOfRef(r); if (sp && !seen[sp.house]){ seen[sp.house] = 1; out.push(sp); } });
+  // #582: כלי המקדש בדומם — גם בלי מראה מקום מזוהה, כפתור שפותח את התוסף
+  if (!out.length && catId === 'domem' && entry.cat === 'vessels') out.push({ house: '', label: 'כלי המקדש', ref: entry.name, param: null });
   return out.sort((a, b) => a.house === 'rishon' ? -1 : b.house === 'rishon' ? 1 : 0);
 }
 function openTemplePlugin(param){
