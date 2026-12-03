@@ -119,3 +119,14 @@
 [data-look="2027"] .l27-ib .l27-i, [data-look="2027"] .l27-ib .ui-ico-wrap svg { width: 1.3em; height: 1.3em; }
 :root:not([data-look="2027"]) .l27-i { display: none; }
 [data-look="2027"][data-bar-labels="text"] .l27-ib { gap: .35em; }
+
+/* ---- סינון בצד (filters-side): ביטול הגלילה האופקית שנועדה לסרגל עליון, כדי שהצ'יפים ייגלשו בעמודה הצרה (#605) ---- */
+[data-look="2027"] body.filters-side #guideChips,
+[data-look="2027"] body.filters-side #guideEraChips,
+[data-look="2027"] body.filters-side #guideTribeChips,
+[data-look="2027"] body.filters-side #guideFilters .attr-chips,
+[data-look="2027"] body.filters-side #guideAlphaBar {
+  flex-wrap: wrap; overflow-x: visible; mask-image: none; padding-inline: 0;
+}
+[data-look="2027"] body.filters-side #guideFilters .filter-row { flex-wrap: wrap; padding-inline: 0; }
+[data-look="2027"] body.filters-side #guideFilters .filter-row > div { flex: 0 1 auto; }

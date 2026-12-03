@@ -586,11 +586,7 @@ async function openGuide(catId, term){
   frameWrap.classList.remove('open');
   resultsOverlay.classList.remove('open');
   guideView.classList.add('open');
-  // מדריך "אנשים מהתלמוד" נעזר בתוסף "ביוגרפיות" מאת יאיר דניאל לאימות זהות
-  // אמוראים (ר' docs/בלוק-סריקת-אישים-בכורות.md) - קרדיט קצר, כמו ב"ערך היום" (home.js).
-  const credit = (cat.id === 'amoraim')
-    ? ' <span class="mini-note" style="font-weight:400;">— בעזרת תוסף ״ביוגרפיות״ מאת יאיר דניאל</span>' : '';
-  guideViewTitle.innerHTML = (cat.virtual ? '<span class="cat-icon-emoji">' + esc(cat.icon || '') + '</span>' : catIconHtml(cat.id, 26)) + ' ' + esc(cat.label) + credit;
+  guideViewTitle.innerHTML = (cat.virtual ? '<span class="cat-icon-emoji">' + esc(cat.icon || '') + '</span>' : catIconHtml(cat.id, 26)) + ' ' + esc(cat.label);
   guideSearchBox.value = '';
   activeGuideChips.clear();
   activeGuideEra = 'all';
