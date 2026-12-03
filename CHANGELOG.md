@@ -2,6 +2,19 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.17.2 — כ״ג בכסלו תשפ״ז (03/12/2026)
+
+**מראה 2027 באייקונים, תיקוני תוכן**
+
+* **מראה 2027 — סרגלים באייקונים** (בקשת משתמש, [#571](https://github.com/Hadabadra/madaei-hatanach/issues/571)): בסרגל העליון של כל מדריך יש רק אייקונים קוויים, בלי טקסט ובלי אימוג'י. השם של כל כפתור מופיע כשעומדים עליו. במראה הקלאסי שום דבר לא השתנה.
+* **אנשים מהתלמוד — מספרים הפוכים** ([#596](https://github.com/Hadabadra/madaei-hatanach/issues/596), [#597](https://github.com/Hadabadra/madaei-hatanach/issues/597)): בהסברים של 71 חכמים המספרים הופיעו הפוכים (״נולד בשנת 772״ במקום 277, ״ישיבה 008 שנה״). כל המספרים תוקנו.
+* **קהלת** ([#603](https://github.com/Hadabadra/madaei-hatanach/issues/603)): קהלת הוא שלמה המלך ולא בן נוסף של דוד. הכרטיס אוחד עם שלמה (הכינויים ״קהלת״ ו״ידידיה״), ונוספה נעמה העמונית כבת זוגו.
+* **שמשון** ([#595](https://github.com/Hadabadra/madaei-hatanach/issues/595)): השדות ״אם״ ו״אחים״ מכילים רק את השם, והמקור (בבא בתרא צא ע״א) רשום בהערה — כבר מ-6.17.1.
+
+* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
+
+_נארז על ידי Claude._
+
 ## 6.17.1 — כ״ג בכסלו תשפ״ז (03/12/2026)
 
 **תיקוני תוכן מדיווחי משתמשים**
@@ -12,8 +25,6 @@
 * **טריון** ([#583](https://github.com/Hadabadra/madaei-hatanach/issues/583)) הוא מטבע ולא קופסה. **אונקיא** ([#584](https://github.com/Hadabadra/madaei-hatanach/issues/584)) עבר ל״מטבעות ומידות כסף״, שבה מידות המשקל.
 * **שמשון** ([#587](https://github.com/Hadabadra/madaei-hatanach/issues/587)): נוספו אמו צללפונית ואחותו נשיין (בבא בתרא צא ע״א), השבט דן, ודלילה כבת זוג — הקשר רשום עכשיו בשני הכרטיסים ([#585](https://github.com/Hadabadra/madaei-hatanach/issues/585)).
 * **מידבא** ([#590](https://github.com/Hadabadra/madaei-hatanach/issues/590)): הערה על מפת הפסיפס, עם הפניה לערך ״הקארדו״. **הרחבת הורדוס למקדש** ([#592](https://github.com/Hadabadra/madaei-hatanach/issues/592)): נוספו המקורות מתענית כג ע״א ומבבא בתרא ג ע״ב.
-
-* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
 
 _נארז על ידי Claude._
 
