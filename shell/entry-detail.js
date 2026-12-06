@@ -438,6 +438,14 @@ function renderEntryDetailHTML(entry, catIdOverride){
     return `<div class="verse-card field-src${parsed ? ' clickable tribe-ref' : ''}"${parsed ? ` data-tbook="${esc(parsed.bookId)}" data-tref="${esc(parsed.ref)}"` : ''}><div class="verse-ref">מקור: ${esc(r)}${parsed ? ' <span class="open-hint">↗ פתח בספרייה</span>' : ''}</div></div>`;
   };
   base.forEach(k => { const len0 = html.length; renderBaseField(k); if (html.length > len0) html += fieldSrcHtml(k); });
+  // 6.18.0 (#681): כרטיס קבוצה — רשימת חברי הקבוצה, כל אחד קישור לכרטיס שלו
+  if (Array.isArray(entry.members) && entry.members.length){
+    const data = dataCache[catId] || [];
+    html += `<div class="field-label">חברי הקבוצה</div><div class="group-members">` + entry.members.map(n => {
+      const t = data.find(e => e.name === n || (e.aliases || []).includes(n));
+      return t ? `<a href="#" class="xlink group-member" data-goto-cat="${esc(catId)}" data-goto-entry="${esc(t.name)}">${esc(n)}</a>` : `<span class="group-member">${esc(n)}</span>`;
+    }).join('') + `</div>`;
+  }
   // 6.18.0 (#654): תיבה ייעודית לשיטות ולמחלוקת — כשיש כמה דעות על אותו פרט
   if (Array.isArray(entry.opinions) && entry.opinions.length && !disambig){
     html += `<div class="field-label">שיטות ומחלוקת</div><div class="opinions-box">` + entry.opinions.map(o => {
