@@ -99,7 +99,7 @@ function openGenericEditForm(entry, catIdOverride){
 
     ${(catsCache[catId] || []).length ? `
     <div class="field-label">תת-קטגוריה</div>
-    <select data-fld="cat" class="f-input">${(catsCache[catId]||[]).map(c =>
+    <select data-fld="cat" class="f-input">${entry.cat ? '' : '<option value="" selected disabled>— בחרו תת-קטגוריה —</option>'}${(catsCache[catId]||[]).map(c =>
       `<option value="${esc(c.id)}"${c.id === entry.cat ? ' selected' : ''}>${esc(c.label)}</option>`).join('')}</select>
     ` : ''}
 
@@ -195,6 +195,9 @@ function openGenericEditForm(entry, catIdOverride){
   function collect(){
     const out = { fields: {}, custom: {}, multi: {}, fsrc: {} };
     entryModalInner.querySelectorAll('[data-fsrc]').forEach(el => { const v = el.value.trim(); if (v) out.fsrc[el.dataset.fsrc] = v; });
+    // #704: בכרטיס חדש אין ברירת מחדל לתת-קטגוריה — חובה לבחור (אחרת הכול נפל לקטגוריה הראשונה)
+    const catSel = entryModalInner.querySelector('select[data-fld="cat"]');
+    if (catSel && !catSel.value){ catSel.focus(); catSel.classList.add('f-missing'); window.alert('בחרו תת-קטגוריה לכרטיס לפני השמירה או השליחה.'); throw new Error('cat-missing'); }
     entryModalInner.querySelectorAll('[data-fld]').forEach(el => {
       const k = el.dataset.fld;
       const raw = el.value.trim();
