@@ -812,6 +812,8 @@ function buildReportPanel(){
     + '<h2>✉️ הודעה למפתח</h2>'
     + '<p class="panel-hint">ההודעה נשלחת ישירות מתוך התוסף — בלי מייל ובלי לצאת לדפדפן. '
     +   'אם אין כרגע חיבור לרשת, היא נשמרת במכשיר ונשלחת לבד בפתיחה הבאה.</p>'
+    + '<p class="panel-hint report-phone">☎️ אין מחשב מחובר? אפשר לדווח גם בטלפון: <b dir="ltr">077-222-75-45</b>, שלוחה <b>1</b> — '
+    +   'משאירים הודעה קולית (שם התוסף, מה הבעיה ומספר לחזרה), והיא עוברת לגיט כמו כל דיווח.</p>'
     + '<select id="reportKind" aria-label="סוג ההודעה">'
     +   REPORT_KINDS.map(k => '<option value="' + esc(k.id) + '">' + esc(k.label) + '</option>').join('')
     + '</select>'
