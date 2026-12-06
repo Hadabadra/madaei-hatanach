@@ -455,7 +455,7 @@ async function queueReport(item){
     await withTimeout(reportOutboxWrite(list), REPORT_STEP_TIMEOUT_MS, 'outbox-write');
     return true;
   } catch(e){
-    await reportDebugLog({ ok: false, err: 'queue: ' + ((e && e.message) || String(e)), title: item.title });
+    await reportDebugLog({ ok: false, err: 'queue: ' + ((e && e.message) || String(e)), title: item.title, kind: item.kind, id: item.id, details: String(item.details || '').slice(0, 3000) });
     return false;
   }
 }
@@ -493,6 +493,34 @@ async function reportDebugLog(entry){
   } catch(e){}
 }
 
+// 6.18.0 (#687): מצב כל פנייה בהיסטוריה — לפי המסלול שבו יצאה בפועל
+function reportRouteStatus(r){
+  if (!r || !r.ok) return { icon: '❌', cls: 'fail', label: 'לא נשלח — נשמר במכשיר ויישלח שוב' };
+  const v = String(r.via || '');
+  if (/webapp|fetch|iframe/.test(v)) return { icon: '✅', cls: 'git', label: 'נשלח בפועל לגיט' + (/otzaria/.test(v) ? ' + הועבר לאוצריא' : '') };
+  if (/otzaria/.test(v)) return { icon: '📤', cls: 'otz', label: 'הועבר לאוצריא — יישלח כשאוצריא מחוברת לרשת, או ייאסף ע״י תוכנת הגמ״ח' };
+  return { icon: '✅', cls: 'git', label: 'נשלח' };
+}
+// קישור ל-Issue: הממסר שולח בלי לקבל תשובה (no-cors), ולכן מספר ה-Issue אינו ידוע לתוסף —
+// הקישור הוא חיפוש לפי הכותרת בגיט, שמוצא את ה-Issue שנפתח (ואת התגובות עליו).
+function reportIssueSearchUrl(r){
+  const q = 'is:issue "' + String((r && r.title) || '').replace(/"/g, '').slice(0, 80) + '"';
+  return REPORT_ISSUES_URL + '?q=' + encodeURIComponent(q);
+}
+function openReportHistoryItem(r){
+  if (!r) return;
+  const st = reportRouteStatus(r);
+  const url = reportIssueSearchUrl(r);
+  const html = '<div class="rep-hist-full"><p><b>' + esc(r.title || '') + '</b></p>'
+    + '<p class="mini-note">' + esc(fmtDate(r.at)) + (r.kind ? ' · ' + esc(r.kind) : '') + '</p>'
+    + '<p><span class="rep-st rep-st-' + st.cls + '">' + st.icon + ' ' + esc(st.label) + '</span></p>'
+    + (r.details ? '<pre class="rep-hist-body">' + esc(r.details) + '</pre>' : '<p class="mini-note">התוכן המלא לא נשמר בגרסאות שלפני 6.18.0.</p>')
+    + (r.ok ? '<p><a href="' + esc(url) + '" data-external-link="' + esc(url) + '" data-requires-net>↗ הפנייה והתגובות עליה בגיט</a></p>' : '<p class="mini-note">' + esc(r.err || '') + '</p>')
+    + '<p class="mini-note">לתשובה — הגיבו בגיט או שלחו פנייה חדשה מתוקנת מהתוסף. מייל חוזר אינו מגיע לגיט.</p></div>';
+  if (typeof showInfoModal === 'function') showInfoModal('הפנייה ששלחתם', html);
+  else { const w = document.createElement('div'); w.className = 'modal-overlay rep-hist-modal'; w.innerHTML = '<div class="modal-box">' + html + '<button type="button" class="panel-btn">סגירה</button></div>'; w.addEventListener('click', e => { if (e.target === w || e.target.tagName === 'BUTTON') w.remove(); }); document.body.appendChild(w); }
+}
+
 function reportDebugRead(){
   if (hasOtzaria()) return storageGetJson(REPORT_DEBUG_KEY).then(v => Array.isArray(v) ? v : []).catch(() => []);
   const v = readJsonLS(REPORT_DEBUG_KEY, []);
@@ -511,9 +539,9 @@ async function sendReport(kind, title, details, images){
   item.env = env;
   try {
     const via = await postReportToRelay(item, env);
-    await reportDebugLog({ ok: true, via: via, title: item.title });
+    await reportDebugLog({ ok: true, via: via, title: item.title, kind: item.kind, id: item.id, details: String(item.details || '').slice(0, 3000) });
   } catch(e){
-    await reportDebugLog({ ok: false, err: (e && e.message) || String(e), title: item.title });
+    await reportDebugLog({ ok: false, err: (e && e.message) || String(e), title: item.title, kind: item.kind, id: item.id, details: String(item.details || '').slice(0, 3000) });
     await markOutboxError(item.id, (e && e.message) || String(e));
     // ביטול בדיאלוג של אוצריא (3.1.0) אינו תקלה — אסור להציג "אין חיבור לרשת"
     // למי שפשוט לחץ "ביטול". הדיווח נשאר בתור, והמשתמש יכול לשלוח שוב.
@@ -558,11 +586,11 @@ async function flushReportOutbox(opts){
       try { via = await postReportToRelay(item, item.env || env); }
       catch(e){
         failed = true;
-        await reportDebugLog({ ok: false, err: (e && e.message) || String(e), title: item.title });
+        await reportDebugLog({ ok: false, err: (e && e.message) || String(e), title: item.title, kind: item.kind, id: item.id, details: String(item.details || '').slice(0, 3000) });
         list = await markOutboxError(item.id, (e && e.message) || String(e));
         break;
       }
-      await reportDebugLog({ ok: true, via: via, title: item.title });
+      await reportDebugLog({ ok: true, via: via, title: item.title, kind: item.kind, id: item.id, details: String(item.details || '').slice(0, 3000) });
       sent++;
       list = await removeFromOutbox(item.id);
     }
@@ -1373,12 +1401,12 @@ function appendReportDiagnostics(){
     const item = newReportItem('בדיקה', 'בדיקת חיבור מהתוסף', 'שליחת בדיקה יזומה מהאזור האישי.', env);
     try {
       const via = await postReportToRelay(item, env);
-      await reportDebugLog({ ok: true, via: via, title: item.title });
+      await reportDebugLog({ ok: true, via: via, title: item.title, kind: item.kind, id: item.id, details: String(item.details || '').slice(0, 3000) });
       // בכוונה לא "נשלח בהצלחה" - זו רק אמירה שהדפדפן לא זרק שגיאה, לא שגוגל קיבלה.
       reportNotify('הבקשה יצאה במסלול "' + via + '" בלי שגיאה. זה עדיין לא אישור הגעה — '
         + 'בדקו אם נפתח Issue חדש בגיטהאב תוך דקה-שתיים.', 'success');
     } catch(e){
-      await reportDebugLog({ ok: false, err: (e && e.message) || String(e), title: item.title });
+      await reportDebugLog({ ok: false, err: (e && e.message) || String(e), title: item.title, kind: item.kind, id: item.id, details: String(item.details || '').slice(0, 3000) });
       reportNotify('הבקשה נכשלה: ' + ((e && e.message) || e), 'error');
     }
     renderPersonalBody();
@@ -1394,10 +1422,14 @@ function appendReportDiagnostics(){
       const name = 'היסטוריית-דיווחים-עינים-למקרא-' + new Date().toISOString().slice(0, 10);
       if (typeof saveTextViaDialog === 'function') saveTextViaDialog(text, name, 'txt', true).then(res => { if (res === null) downloadReportFile(text, name + '.txt'); }); else downloadReportFile(text, name + '.txt'); });
     wrap.appendChild(exp);
-    body.innerHTML = log.slice().reverse().map(r =>
-      '<div style="margin-bottom:4px;">' + (r.ok ? '✅' : '❌') + ' ' + esc(fmtDate(r.at)) + ' — '
-      + esc(r.title || '') + (r.ok ? ' · מסלול: ' + esc(r.via || '—') : ' · ' + esc(r.err || '')) + '</div>'
-    ).join('');
+    // 6.18.0 (#687): כל שורה לחיצה — פותחת את הפנייה המלאה, מצב השליחה וקישור ל-Issue שנפתח בגיט
+    const rows = log.slice().reverse();
+    body.innerHTML = rows.map((r, i) => {
+      const st = reportRouteStatus(r);
+      return '<div class="rep-hist" data-ri="' + i + '" role="button" tabindex="0">' + st.icon + ' ' + esc(fmtDate(r.at)) + ' — '
+        + esc(r.title || '') + ' <span class="rep-st rep-st-' + st.cls + '">' + esc(st.label) + '</span></div>';
+    }).join('');
+    body.onclick = ev => { const el = ev.target.closest('.rep-hist'); if (el) openReportHistoryItem(rows[+el.dataset.ri]); };
   }).catch(()=>{ body.textContent = ''; });
 }
 
