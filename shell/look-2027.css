@@ -285,3 +285,20 @@
 .rel-item .rel-type { color: var(--color-on-surface-dim); }
 .rel-item .rel-src { font-size: .8em; color: var(--color-on-surface-dim); }
 .rel-item .rel-src.clickable { cursor: pointer; text-decoration: underline dotted; }
+
+/* ---- 6.18.0 (#672): ליטוש בהשראת ״מועדי ישראל״ — סרגל נקי עם קו תחתון דק, חיפוש ״גלולה״ על משטח, אריחים בגוון ראשי עדין ---- */
+[data-look="2027"]:not([data-look-style]) .topbar,
+[data-look="2027"]:not([data-look-style]) #guideViewBar {
+  background: var(--color-surface); backdrop-filter: none;
+  box-shadow: none; border-bottom: 1px solid color-mix(in srgb, var(--color-outline) 35%, transparent);
+  min-height: 3.6em;
+}
+[data-look="2027"] #guideSearchBox,
+[data-look="2027"] #homeSearch {
+  background: var(--color-surface-container-high); border: 1px solid transparent; border-radius: var(--radius-pill);
+  min-height: 2.5em; padding-inline-start: .9em;
+}
+[data-look="2027"] #guideSearchBox:focus,
+[data-look="2027"] #homeSearch:focus { border-color: var(--color-primary); outline: none; }
+[data-look="2027"]:not([data-look-style]) .card { background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface)); box-shadow: none; }
+[data-look="2027"]:not([data-look-style]) .card:hover { background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface)); box-shadow: var(--elev-1); }
