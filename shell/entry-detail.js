@@ -452,6 +452,8 @@ function renderEntryDetailHTML(entry, catIdOverride){
     if (learn.length) html += `<div class="field-label">רבותיו ותלמידיו</div><div class="rel-list">${learn.map(item).join('')}</div>`;
     if (entry.yeshiva) html += `<div class="field-label">מקום לימוד (ישיבה)</div><p>${esc(entry.yeshiva)}</p>`;
   }
+  // #680: מקום קבורה לחכמי התלמוד
+  if (entry.burial) html += `<div class="field-label">מקום קבורה</div><p>${esc(entry.burial)}</p>`;
   // 6.18.0 (#681): כרטיס קבוצה — רשימת חברי הקבוצה, כל אחד קישור לכרטיס שלו
   if (Array.isArray(entry.members) && entry.members.length){
     const data = dataCache[catId] || [];
