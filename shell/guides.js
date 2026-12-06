@@ -185,6 +185,8 @@ function dafOrder(d){
 const GUIDE_ATTR_ROWS = [   // 6.2.0: dafs — ערך שנזכר בכמה דפים (חכמי המסכת)
   { key: 'daf', label: () => (currentGuideCat && currentGuideCat.unitKind) || 'דף', of: e => Array.isArray(e.dafs) && e.dafs.length ? e.dafs : (e.daf ? [e.daf] : []), sort: (a, b) => dafOrder(a) - dafOrder(b) },
   { key: 'tag', label: 'מאפיין', of: entryTagsOf, sort: (a, b) => a.localeCompare(b, 'he') },
+  // 6.18.0 (#669) — בעמוד ספר מן החומש: סינון לפי פרשה
+  { key: 'parasha', label: 'פרשה', of: e => Array.isArray(e.parashot) ? e.parashot : [], sort: (a, b) => (typeof PARASHOT !== 'undefined' ? PARASHOT.findIndex(p => p.name === a) - PARASHOT.findIndex(p => p.name === b) : 0) },
   // 6.11.0 (#556) — בעמוד מסכת: נזכר במשנה / בבבלי / בירושלמי
   { key: 'book', label: 'נזכר ב', of: e => Array.isArray(e.inBooks) ? e.inBooks : [], sort: (a, b) => ['משנה', 'בבלי', 'ירושלמי'].indexOf(a) - ['משנה', 'בבלי', 'ירושלמי'].indexOf(b) },
 ];

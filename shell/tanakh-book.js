@@ -1,0 +1,93 @@
+// 6.18.0 (#669) — עמוד לכל אחד מכ״ד ספרי התנ״ך, כמו עמודי המסכתות (shell/masechet.js):
+// כרטיסים מקושרים לכל הערכים שנזכרים בספר (מאינדקס ״היכן נזכר״ ומהפסוקים שבכרטיסים עצמם),
+// עם סינון לפי פרק, ובחמשת החומשים — גם לפי פרשה. אין להפוך ל-type="module".
+
+const TANAKH_24 = [
+  { name: 'בראשית', books: ['בראשית'] }, { name: 'שמות', books: ['שמות'] }, { name: 'ויקרא', books: ['ויקרא'] },
+  { name: 'במדבר', books: ['במדבר'] }, { name: 'דברים', books: ['דברים'] }, { name: 'יהושע', books: ['יהושע'] },
+  { name: 'שופטים', books: ['שופטים'] }, { name: 'שמואל', books: ['שמואל א', 'שמואל ב'] }, { name: 'מלכים', books: ['מלכים א', 'מלכים ב'] },
+  { name: 'ישעיהו', books: ['ישעיהו'] }, { name: 'ירמיהו', books: ['ירמיהו'] }, { name: 'יחזקאל', books: ['יחזקאל'] },
+  { name: 'תרי עשר', books: ['הושע', 'יואל', 'עמוס', 'עובדיה', 'יונה', 'מיכה', 'נחום', 'חבקוק', 'צפניה', 'חגי', 'זכריה', 'מלאכי'] },
+  { name: 'תהלים', books: ['תהלים'] }, { name: 'משלי', books: ['משלי'] }, { name: 'איוב', books: ['איוב'] },
+  { name: 'שיר השירים', books: ['שיר השירים'] }, { name: 'רות', books: ['רות'] }, { name: 'איכה', books: ['איכה'] },
+  { name: 'קהלת', books: ['קהלת'] }, { name: 'אסתר', books: ['אסתר'] }, { name: 'דניאל', books: ['דניאל'] },
+  { name: 'עזרא ונחמיה', books: ['עזרא', 'נחמיה'] }, { name: 'דברי הימים', books: ['דברי הימים א', 'דברי הימים ב'] },
+];
+const TB_GUIDES = [
+  { id: 'ishim', guide: 'people', label: 'אישים', blurb: 'האישים שנזכרים בספר.' },
+  { id: 'makom', guide: 'places', label: 'מקומות', blurb: 'ערים, ארצות, הרים ונהרות שבספר.' },
+  { id: 'chai', guide: 'animal', label: 'בעלי חיים', blurb: 'בהמות, חיות, עופות ושרצים שבספר.' },
+  { id: 'tzomeach', guide: 'flora', label: 'צומח', blurb: 'אילנות, פירות, ירקות ותבואה שבספר.' },
+  { id: 'kelim', guide: 'domem', label: 'כלים, אבנים ומטבעות', blurb: 'כלים, בגדים, אבנים, מטבעות ומידות שבספר.' },
+  { id: 'mikdash', guide: 'beithamikdash', label: 'המשכן ובית המקדש', blurb: 'חלקי המשכן והמקדש וכליו.' },
+];
+const TB_MENTION_NAME = b => b === 'תהלים' ? 'תהילים' : b;
+
+async function openTanakhBookPage(name){
+  const def = TANAKH_24.find(t => t.name === name); if (!def) return;
+  if (typeof ensureAllGuidesLoaded === 'function') await ensureAllGuidesLoaded();
+  if (typeof loadMentions === 'function') { try { await loadMentions(); } catch(_){} }
+  const md = (typeof mentionsData === 'function') ? mentionsData() : null;
+  const multi = def.books.length > 1;
+  const isTorah = typeof PARASHOT !== 'undefined' && PARASHA_BOOK_ORDER.indexOf(def.books[0]) !== -1;
+  const units = {};   // key → Set("ספר פרק") ;  verses → [book, ch, v]
+  const verses = {};
+  const add = (k, book, ch, v) => {
+    const lbl = (multi ? book + ' ' : '') + numToHeb(ch);
+    (units[k] = units[k] || new Set()).add(lbl);
+    if (v) (verses[k] = verses[k] || []).push([book, ch, v]);
+  };
+  // א. אינדקס ״היכן נזכר״
+  def.books.forEach(book => {
+    const b = md && md.books && md.books['תנ״ך ' + TB_MENTION_NAME(book)];
+    if (!b) return;
+    Object.entries(b.e).forEach(([id, us]) => {
+      const ent = md.ents[id]; if (!ent || ent[0] === 'people') return;   // באישים — רק לפי הפסוקים שבכרטיס (שם זהה ≠ אותו אדם)
+      us.forEach(i => { const [c, v] = String(b.u[i] || '').split(':'); const ch = gematriaValue(c || ''); if (ch) add(ent[0] + '|' + ent[1], book, ch, gematriaValue(v || '')); });
+    });
+  });
+  // ב. הפסוקים שבכרטיסים עצמם
+  TB_GUIDES.forEach(g => (dataCache[g.guide] || []).forEach(e => (e.verses || []).forEach(vr => {
+    const r = String((vr && vr.ref) || '');
+    const book = def.books.find(bk => r.startsWith(bk + ' ') || r.startsWith(bk + ','));
+    if (!book) return;
+    const m = r.slice(book.length).match(/([א-ת]+)\s*,\s*([א-ת]+)?/); if (!m) return;
+    add(g.guide + '|' + e.name, book, gematriaValue(m[1]), m[2] ? gematriaValue(m[2]) : 0);
+  })));
+  const data = [];
+  Object.keys(units).forEach(k => {
+    const [guide, nm] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)];
+    const ctx = TB_GUIDES.find(c => c.guide === guide); if (!ctx) return;
+    const entry = (dataCache[guide] || []).find(e => e.name === nm); if (!entry || (Array.isArray(entry.disambig) && entry.disambig.length)) return;
+    const us = [...units[k]].sort((a, b) => tbOrder(a, def) - tbOrder(b, def));
+    const parashot = isTorah ? [...new Set((verses[k] || []).map(([bk, ch, v]) => (PARASHOT.find(p => verseInParasha(bk, ch, v || 1, p)) || {}).name).filter(Boolean))] : [];
+    const desc = entry.explanation || (entry.methods && entry.methods[0] && entry.methods[0].explanation) || entry.note || '';
+    data.push({ name: entry.name, aliases: entry.aliases || [], cat: ctx.id, daf: us[0] || '', dafs: us, parashot,
+      link: { cat: guide, entry: entry.name }, unitKind: 'פרק',
+      explanation: 'נזכר ב-' + us.length + (us.length === 1 ? ' פרק' : ' פרקים') + ' · ' + String(desc).replace(/<[^>]+>/g, '').slice(0, 160) });
+  });
+  const order = id => TB_GUIDES.findIndex(c => c.id === id);
+  data.sort((a, b) => order(a.cat) - order(b.cat) || b.dafs.length - a.dafs.length || a.name.localeCompare(b.name, 'he'));
+  const used = new Set(data.map(e => e.cat));
+  const cats = TB_GUIDES.filter(c => used.has(c.id)).map((c, i) => ({ id: c.id, num: numToHeb(i + 1), label: c.label, blurb: c.blurb }));
+  const cat = { id: 'tanakh:' + name, label: 'ספר ' + name, icon: '📖', noIdentify: true, virtual: true, unitKind: 'פרק' };
+  dataCache[cat.id] = data; catsCache[cat.id] = cats; imagesCache[cat.id] = imagesCache[cat.id] || {};
+  TB_GUIDES.forEach(c => { const tc = CATEGORIES.find(x => x.id === c.guide);
+    if (tc && used.has(c.id)) loadGuideImages(tc).then(() => { if (currentGuideCat && currentGuideCat.id === cat.id && guideView.classList.contains('open') && guideViewMode === 'grid') renderGuideGrid(guideSearchBox.value); }).catch(() => null); });
+  const fromTalmud = typeof talmudView !== 'undefined' && talmudView.classList.contains('open');
+  if (typeof closeTalmudView === 'function') closeTalmudView();
+  const r = openGuide(cat, null); window.__guideReturn = fromTalmud ? 'talmud' : null; return r;
+}
+function tbOrder(lbl, def){
+  const parts = String(lbl).split(' '); const ch = gematriaValue(parts.pop());
+  const bk = parts.join(' '); const bi = Math.max(0, def.books.indexOf(bk));
+  return bi * 1000 + ch;
+}
+function tanakhBooksGridHtml(){
+  return `<h3 class="masechet-seder-head">ספרי התנ״ך</h3><div class="cards masechtot-grid tanakh-books-grid">` +
+    TANAKH_24.map(t => `<div class="card" data-tanakh-book="${esc(t.name)}" role="button" tabindex="0"><img class="icon-img" src="icon/icon.png" alt=""><span class="label">${esc(t.name)}</span></div>`).join('') + `</div>`;
+}
+document.addEventListener('click', ev => {
+  const c = ev.target.closest && ev.target.closest('[data-tanakh-book]');
+  if (c){ ev.preventDefault(); ev.stopPropagation(); openTanakhBookPage(c.dataset.tanakhBook); }
+}, true);

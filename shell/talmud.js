@@ -73,6 +73,7 @@ async function renderMasechtot(){
   const htmlIndex = await getHtmlPagesIndex();
   const masechetPages = {};
   htmlIndex.forEach(p => { if (p.placement === 'masechet' && p.masechet) masechetPages[p.masechet] = p; });
+  { const tg = document.getElementById('talmudTanakhGrid'); if (tg && typeof tanakhBooksGridHtml === 'function') tg.innerHTML = tanakhBooksGridHtml(); }   // 6.18.0 (#669)
   talmudMasechtotGrid.innerHTML = MASECHTOT_SEDARIM.map(s => `
       <h3 class="masechet-seder-head">סדר ${esc(s.seder)}</h3>
       <div class="cards masechtot-grid">
