@@ -438,6 +438,20 @@ function renderEntryDetailHTML(entry, catIdOverride){
     return `<div class="verse-card field-src${parsed ? ' clickable tribe-ref' : ''}"${parsed ? ` data-tbook="${esc(parsed.bookId)}" data-tref="${esc(parsed.ref)}"` : ''}><div class="verse-ref">מקור: ${esc(r)}${parsed ? ' <span class="open-hint">↗ פתח בספרייה</span>' : ''}</div></div>`;
   };
   base.forEach(k => { const len0 = html.length; renderBaseField(k); if (html.length > len0) html += fieldSrcHtml(k); });
+  // 6.18.0 (#685): אנשי התלמוד — קשרי משפחה, רבותיו ותלמידיו, וישיבה. כל קשר עם מראה מקום לחיץ
+  if ((Array.isArray(entry.relations) && entry.relations.length) || entry.yeshiva){
+    const LBL = { 'אב': 'אביו', 'בן': 'בנו', 'אח': 'אחיו', 'חותן': 'חותנו', 'חתן': 'חתנו', 'גיס': 'גיסו', 'דוד': 'דודו', 'בן אח': 'בן אחיו', 'אשה': 'אשתו', 'בעל': 'בעלה', 'רב': 'רבו', 'תלמיד': 'תלמידו' };
+    const fam = (entry.relations || []).filter(r => r.type !== 'רב' && r.type !== 'תלמיד');
+    const learn = (entry.relations || []).filter(r => r.type === 'רב' || r.type === 'תלמיד');
+    const item = r => {
+      const parsed = r.source && typeof parseAnyRef === 'function' ? parseAnyRef(r.source) : null;
+      return `<div class="rel-item"><span class="rel-type">${esc(LBL[r.type] || r.type)}:</span> <a href="#" class="xlink" data-goto-cat="${esc(catId)}" data-goto-entry="${esc(r.name)}">${esc(r.name)}</a>`
+        + (r.source ? ` <span class="rel-src${parsed ? ' clickable tribe-ref' : ''}"${parsed ? ` data-tbook="${esc(parsed.bookId)}" data-tref="${esc(parsed.ref)}"` : ''}>(${esc(r.source)})</span>` : '') + `</div>`;
+    };
+    if (fam.length) html += `<div class="field-label">משפחה</div><div class="rel-list">${fam.map(item).join('')}</div>`;
+    if (learn.length) html += `<div class="field-label">רבותיו ותלמידיו</div><div class="rel-list">${learn.map(item).join('')}</div>`;
+    if (entry.yeshiva) html += `<div class="field-label">מקום לימוד (ישיבה)</div><p>${esc(entry.yeshiva)}</p>`;
+  }
   // 6.18.0 (#681): כרטיס קבוצה — רשימת חברי הקבוצה, כל אחד קישור לכרטיס שלו
   if (Array.isArray(entry.members) && entry.members.length){
     const data = dataCache[catId] || [];

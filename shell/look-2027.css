@@ -280,3 +280,8 @@
 .group-members { display: flex; flex-wrap: wrap; gap: .35em; margin: .3em 0 .8em; }
 .group-members .group-member { padding: .3em .8em; border-radius: var(--radius-pill); background: var(--color-surface-2); text-decoration: none; }
 .group-members a.group-member:hover { background: var(--primary-soft); color: var(--color-primary); }
+/* #685: קשרים באנשי התלמוד */
+.rel-list { display: flex; flex-direction: column; gap: .25em; margin: .2em 0 .8em; }
+.rel-item .rel-type { color: var(--color-on-surface-dim); }
+.rel-item .rel-src { font-size: .8em; color: var(--color-on-surface-dim); }
+.rel-item .rel-src.clickable { cursor: pointer; text-decoration: underline dotted; }
