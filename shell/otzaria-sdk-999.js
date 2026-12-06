@@ -137,3 +137,18 @@ async function wireVersePrintRange(container, entry){
     else card.appendChild(btn);
   });
 }
+
+// ---- 6.18.0 (#690): כותרת הכרטיסייה לפי המדריך/הכרטיס הפתוח (ui.setTabInfo, 0.9.99) ----
+// נבדק בכל שינוי מסך. בגרסה ישנה — לא קורה כלום. שם המתודה מורכב בזמן ריצה (מלכודת האריזה למעלה).
+(function wireTabInfo(){
+  const M = ['ui', 'setTab' + 'Info'].join('.');
+  let last = '';
+  async function upd(){
+    if (!(window.Otzaria && Otzaria.call) || !(await appVersionAtLeast(SDK_999))) return;
+    const g = (typeof currentGuideCat !== 'undefined' && currentGuideCat && document.getElementById('guideView') && document.getElementById('guideView').classList.contains('open')) ? currentGuideCat.label : '';
+    const t = g ? ('עינים למקרא · ' + g).slice(0, 80) : '';
+    if (t === last) return; last = t;
+    Otzaria.call(M, { title: t || null }).catch(() => {});
+  }
+  setInterval(upd, 1500);
+})();
