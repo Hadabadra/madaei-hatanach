@@ -2,6 +2,23 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.18.0 — כ״ו בכסלו תשפ״ז (06/12/2026)
+
+**עמודי ספרי התנ״ך, אנשי התלמוד והגאונים, מראה חדש ודיווחי משתמשים**
+
+* **מאת חד בדרא (Hadabadra):** שמחתי לעזור ולהעמיד את התוסף לרשות הכלל. פרשתי מהמשך הפיתוח, כי הוא גזל מזמן הלימוד. תודה לחיים אליעזר שלמה שממשיך לעזור — ומי שרוצה להצטרף ולעזור, מוזמן: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml) · [⭐ לדירוג התוסף בחנות](https://otzaria.org/plugins/6a671db1dd175558ae6f20ac)
+
+* **עמוד לכל אחד מכ״ד ספרי התנ״ך** ב״ציורים וכלי עזר״ — כרטיסים מקושרים, סינון לפי פרק ובחומשים לפי פרשה; ״בחירת ספר״ נפתח כעמוד כזה [#669](https://github.com/Hadabadra/madaei-hatanach/issues/669) [#675](https://github.com/Hadabadra/madaei-hatanach/issues/675)
+* **אנשי התלמוד:** קשרי משפחה, רבותיו ותלמידיו, ישיבה ומקום קבורה עם מראי מקום; קטגוריות חדשות — סבוראים וגאונים (בעל השאילתות, רס״ג, רב שרירא, רב האי ועוד) [#684](https://github.com/Hadabadra/madaei-hatanach/issues/684) [#685](https://github.com/Hadabadra/madaei-hatanach/issues/685)
+* **כרטיסי קבוצה:** קטניות, חמשת מיני דגן, שבעת המינים, ארבעת המינים, עשרת המינים הטהורים — עם קישור לכל החברים [#681](https://github.com/Hadabadra/madaei-hatanach/issues/681)
+* **מראה חדש:** סינון בצד כעמודה נגללת, כפתורים בלי מסגרת, חמישה סגנונות תצוגה, מתג ״כאן/הכל״ בתיבת החיפוש, תיבת חיפוש מתכווצת, כיווץ קטגוריות לשם בלבד [#638](https://github.com/Hadabadra/madaei-hatanach/issues/638) [#682](https://github.com/Hadabadra/madaei-hatanach/issues/682) [#670](https://github.com/Hadabadra/madaei-hatanach/issues/670) [#686](https://github.com/Hadabadra/madaei-hatanach/issues/686) [#674](https://github.com/Hadabadra/madaei-hatanach/issues/674) [#672](https://github.com/Hadabadra/madaei-hatanach/issues/672)
+* **כרטיסים:** כרטיס זיהוי מציג רק את הכרטיסים המקושרים; תיבת ״שיטות ומחלוקת״; ״פרטים שאינם במדריך״ עברו לסוף הכרטיס; מסגרת לכפתור מראות תורה [#677](https://github.com/Hadabadra/madaei-hatanach/issues/677) [#654](https://github.com/Hadabadra/madaei-hatanach/issues/654) [#678](https://github.com/Hadabadra/madaei-hatanach/issues/678) [#673](https://github.com/Hadabadra/madaei-hatanach/issues/673)
+* **דיווחים:** היסטוריית הפניות לחיצה — התוכן המלא, מצב השליחה וקישור ל-Issue בגיט; דיווח בטלפון 077-222-75-45 שלוחה 1 [#687](https://github.com/Hadabadra/madaei-hatanach/issues/687) [#671](https://github.com/Hadabadra/madaei-hatanach/issues/671)
+* **תוכן:** נשות השבטים לפי ספר הישר, בני שמעון ושאול בן הכנענית, אברם=אברהם, זבולן=זבלון, יהודה, עלית בת שוע ותמר, נעמן שר צבא ארם, זליכה, מירוד, מקומות חדשים (כזיב, צוען, תחפנחס, תרשיש, אפריקי, כתפי, גת החפר) ועוד — לפי דיווחי משתמשים [#613](https://github.com/Hadabadra/madaei-hatanach/issues/613)–[#666](https://github.com/Hadabadra/madaei-hatanach/issues/666) [#692](https://github.com/Hadabadra/madaei-hatanach/issues/692)–[#704](https://github.com/Hadabadra/madaei-hatanach/issues/704)
+* **תיקונים:** קישור ״בת שוע״ פתח את בת שבע [#630](https://github.com/Hadabadra/madaei-hatanach/issues/630); כרטיס שנוסף במכשיר מסומן ➕ ולא ״נערך״ [#683](https://github.com/Hadabadra/madaei-hatanach/issues/683); בכרטיס חדש חובה לבחור תת-קטגוריה [#704](https://github.com/Hadabadra/madaei-hatanach/issues/704); ״בחול״ לא מזוהה עוד כאדם [#637](https://github.com/Hadabadra/madaei-hatanach/issues/637); נחל מצרים במפה המצוירת [#660](https://github.com/Hadabadra/madaei-hatanach/issues/660)
+
+_נארז ע״י: C_
+
 ## 6.17.4 — כ״ג בכסלו תשפ״ז (03/12/2026)
 
 **סינון בצד במראה החדש, תיקוני תוכן**
@@ -10,7 +27,6 @@
 * **אנשים מהתלמוד**: הוסר הכיתוב ״בעזרת תוסף ביוגרפיות״ מכותרת הסרגל — הוא הצר את הסרגל ולא היה מדויק.
 * **אליעזר** (עבד אברהם) ([#609](https://github.com/Hadabadra/madaei-hatanach/issues/609)): נוסף שלפי מסכת דרך ארץ זוטא נכנס לגן עדן בחייו.
 
-* **הפיתוח מושהה.** מחכים למי שרוצה להמשיך בפיתוח: [קוד המקור](https://github.com/Hadabadra/madaei-hatanach) · [בקשת הצטרפות](https://github.com/Hadabadra/madaei-hatanach/issues/new?template=join-request.yml)
 
 _נארז על ידי Claude._
 
