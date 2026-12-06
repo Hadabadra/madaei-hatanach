@@ -527,11 +527,18 @@ function renderGuideGrid(filterText){
   const flatIdx = []; // רשימת (entry) לפי סדר הופעה בפועל ב-DOM, לחיבור הקליקים
   let html = '';
   if (groupByCat){
+    // 6.18.0 (#674): כל קטגוריה ניתנת לכיווץ לשם בלבד — לחיצה על הכותרת מכווצת/מרחיבה
+    const collapsed = guideCollapsedSet();
+    let firstHead = true;
     cats.forEach(c => {
       const items = list.filter(e => e.cat === c.id);
       if (!items.length) return;
-      html += `<div class="entry-section-head"><span class="entry-section-num">${esc(c.num||'')}</span><h3>${esc(c.label)}</h3></div>`;
+      const isC = collapsed.has(c.id);
+      html += `<div class="entry-section-head sec-toggle${isC ? ' collapsed' : ''}" data-sec="${esc(c.id)}" role="button" tabindex="0" aria-expanded="${!isC}" title="לחיצה: ${isC ? 'הרחבה' : 'כיווץ לשם בלבד'}"><span class="sec-chevron" aria-hidden="true">${isC ? '◂' : '▾'}</span><span class="entry-section-num">${esc(c.num||'')}</span><h3>${esc(c.label)}</h3><span class="sec-count">${items.length}</span>${firstHead ? `<button type="button" class="sec-all" data-sec-all="1">${collapsed.size ? 'הרחבת הכל' : 'כיווץ הכל'}</button>` : ''}</div>`;
+      firstHead = false;
+      html += `<div class="entry-section-body${isC ? ' collapsed' : ''}" data-sec-body="${esc(c.id)}">`;
       items.forEach(entry => { html += entryCardHTML(entry); flatIdx.push(entry); });
+      html += `</div>`;
     });
     const uncategorized = list.filter(e => !cats.some(c => c.id === e.cat));
     uncategorized.forEach(entry => { html += entryCardHTML(entry); flatIdx.push(entry); });
@@ -643,6 +650,30 @@ function closeGuideView(){
 }
 guideBackBtn.addEventListener('click', closeGuideView);
 guideSearchBox.addEventListener('input', () => renderGuideGrid(guideSearchBox.value));
+// 6.18.0 (#674): מצב הכיווץ נשמר לכל מדריך בנפרד
+function guideCollapsedKey(){ return 'mh_collapsed_' + ((currentGuideCat && currentGuideCat.id) || 'x'); }
+function guideCollapsedSet(){ try { return new Set(JSON.parse(localStorage.getItem(guideCollapsedKey()) || '[]')); } catch(e){ return new Set(); } }
+function guideCollapsedSave(set){ try { localStorage.setItem(guideCollapsedKey(), JSON.stringify([...set])); } catch(e){} }
+guideGrid.addEventListener('click', ev => {
+  const all = ev.target.closest('[data-sec-all]');
+  if (all){
+    ev.stopPropagation();
+    const set = guideCollapsedSet();
+    const heads = [...guideGrid.querySelectorAll('.sec-toggle')].map(h => h.dataset.sec);
+    guideCollapsedSave(set.size ? new Set() : new Set(heads));
+    renderGuideGrid(guideSearchBox.value); return;
+  }
+  const h = ev.target.closest('.sec-toggle');
+  if (!h) return;
+  const set = guideCollapsedSet();
+  if (set.has(h.dataset.sec)) set.delete(h.dataset.sec); else set.add(h.dataset.sec);
+  guideCollapsedSave(set);
+  const body = guideGrid.querySelector(`[data-sec-body="${CSS.escape(h.dataset.sec)}"]`);
+  const c = set.has(h.dataset.sec);
+  h.classList.toggle('collapsed', c); h.setAttribute('aria-expanded', String(!c));
+  h.querySelector('.sec-chevron').textContent = c ? '◂' : '▾';
+  if (body) body.classList.toggle('collapsed', c);
+});
 
 function closeFrame(){
   frameWrap.classList.remove('open');

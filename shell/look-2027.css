@@ -243,3 +243,27 @@
 /* #673: כפתור ״מראות תורה״ בכרטיס — מסגרת דקה כדי שייקרא ככפתור */
 .marot-card-btn { border: 1px solid var(--color-outline) !important; border-radius: var(--radius-sm, .4em); padding: .15em .3em !important; opacity: .85; background: var(--color-surface) !important; }
 .marot-card-btn:hover { border-color: var(--color-primary) !important; color: var(--color-primary); }
+
+/* #670: מתג ״כאן / הכל״ בתוך תיבת החיפוש */
+#guideSearchWrap { align-items: center; }
+#guideSearchWrap .search-scope {
+  position: absolute; inset-inline-end: .35em; top: 50%; transform: translateY(-50%);
+  border: 0; border-radius: var(--radius-pill); padding: .1em .65em; font-size: .75em; cursor: pointer;
+  background: var(--color-surface-2); color: var(--color-on-surface-dim);
+}
+#guideSearchWrap .search-scope[data-scope="all"] { background: var(--color-primary); color: var(--color-on-primary); }
+#guideSearchWrap #guideSearchBox { padding-inline-end: 3.6em; }
+/* #686: תיבת החיפוש מתכווצת לפי המקום — הכפתורים לא נשפכים לשורה נוספת */
+#guideViewBar { flex-wrap: nowrap; }
+#guideViewBar > * { flex-shrink: 0; }
+#guideViewBar #guideSearchWrap { flex: 1 1 8em; min-width: 8em; flex-shrink: 1; }
+#guideViewBar #guideViewTitle { min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* #674: כיווץ קטגוריה לשם בלבד */
+.entry-section-body { display: contents; }
+.entry-section-body.collapsed { display: none; }
+.sec-toggle { cursor: pointer; user-select: none; }
+.sec-toggle .sec-chevron { font-size: .8em; color: var(--color-on-surface-dim); margin-inline-end: .3em; }
+.sec-toggle .sec-count { font-size: .75em; color: var(--color-on-surface-dim); margin-inline-start: .5em; }
+.sec-toggle .sec-all { margin-inline-start: auto; border: 0; background: var(--color-surface-2); border-radius: var(--radius-pill); padding: .2em .8em; font-size: .75em; cursor: pointer; color: var(--color-on-surface); }
+.sec-toggle.collapsed { opacity: .85; }
