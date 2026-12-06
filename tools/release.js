@@ -72,12 +72,17 @@ function defaultNotes(){
 }
 const body = notesArg.length ? notesArg : defaultNotes();
 const title = opt('title') || (body.length ? `${body.length} שינויים בגרסה זו.` : 'אריזה מחדש.');
-let packer = '';
-try { packer = execSync('git config user.name', { cwd: root, encoding: 'utf8' }).trim(); } catch(e){}
+// #691: ראשי תיבות של מי שארז (PACKER=ח״ש וכד׳ גובר; אחרת לפי git user.name) — לא שם מלא
+let packer = process.env.PACKER || '';
+try { if (!packer) packer = execSync('git config user.name', { cwd: root, encoding: 'utf8' }).trim(); } catch(e){}
+const PACKER_INITIALS = { 'claude': 'C', 'חד בדרא': 'צ', 'hadabadra': 'צ', 'חד-בדרא': 'צ', 'shlomyeisenberg-lang': 'ח״א', 'חיים': 'ח״א' };
+function initials(n){ const k = String(n).trim().toLowerCase(); if (PACKER_INITIALS[k]) return PACKER_INITIALS[k];
+  if (/״|"/.test(n) || n.length <= 4) return n; const w = n.split(/[\s\-_]+/).filter(Boolean); return w.length > 1 ? w.map(x => x[0]).join('').toUpperCase() : n[0].toUpperCase(); }
+if (packer) packer = initials(packer);
 
 const entry = [`## ${newVersion} — ${heDate} (${enDate})`, '', `**${title}**`]
   .concat(body.length ? [''].concat(body.map(n => '* ' + n)) : [])
-  .concat(packer ? ['', `_נארז על ידי ${packer}._`] : [])
+  .concat(packer ? ['', `_נארז ע״י: ${packer}_`] : [])
   .concat(['', '']).join('\n');
 
 const cl = fs.readFileSync(p('CHANGELOG.md'), 'utf8');

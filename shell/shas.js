@@ -414,6 +414,18 @@ async function runStudyGate(){
   let label = null;
   if (studyGoBtn){ studyGoBtn.disabled = true; label = studyGoBtn.textContent; studyGoBtn.textContent = '…'; }
   try {
+    // 6.18.0 (#675): ״בחירת ספר״ נפתח כעמוד אמיתי — עמוד הספר/המסכת עם הכרטיסים המקושרים,
+    // מסונן לפרק שנבחר (בתנ״ך). כשאין עמוד כזה — כמו קודם, חלון התוצאות.
+    if (gate === STUDY_GATES.tanakh && typeof openTanakhBookPage === 'function'){
+      const def = TANAKH_24.find(t => t.books.indexOf(name) !== -1 || t.name === name);
+      if (def){
+        await openTanakhBookPage(def.name);
+        activeGuideAttr.daf = (def.books.length > 1 ? name + ' ' : '') + numToHeb(unit);
+        renderGuideAttrRows(); renderGuideGrid(guideSearchBox.value);
+        return;
+      }
+    }
+    if ((gate === STUDY_GATES.bavli || gate === STUDY_GATES.mishna) && typeof openMasechetPage === 'function'){ await openMasechetPage(name); return; }
     if (!parashaDataReady()) await ensureAllGuidesLoaded();
     const res = gate.run(name, unit);
     showResults(res.matches, res.title, res.mapScope);

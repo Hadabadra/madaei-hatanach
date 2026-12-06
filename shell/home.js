@@ -437,8 +437,23 @@ attachLiveSearch({
   btn: document.getElementById('guideIdentifyBtn'),
   wrapSel: '#guideSearchWrap, #guideIdentifyBtn',
   preferCat: () => currentGuideCat && currentGuideCat.id,
-  filterOnly: () => !!(currentGuideCat && document.getElementById('guideView') && document.getElementById('guideView').classList.contains('open'))
+  filterOnly: () => guideSearchScopeHere() && !!(currentGuideCat && document.getElementById('guideView') && document.getElementById('guideView').classList.contains('open'))
 });
+// 6.18.0 (#670): מתג ״כאן / הכל״ בתוך תיבת החיפוש של המדריך. נשמר בהגדרות (searchScope).
+function guideSearchScopeHere(){ return !(typeof uiPrefs !== 'undefined' && uiPrefs.searchScope === 'all'); }
+(function wireSearchScope(){
+  const b = document.getElementById('guideSearchScope');
+  if (!b) return;
+  const paint = () => {
+    const here = guideSearchScopeHere();
+    b.dataset.scope = here ? 'here' : 'all';
+    b.textContent = here ? 'כאן' : 'הכל';
+    b.title = here ? 'החיפוש כאן — במדריך הזה בלבד. לחיצה: חיפוש בכל התוסף' : 'החיפוש בכל התוסף. לחיצה: רק במדריך הזה';
+    guideSearchBox.placeholder = here ? 'חיפוש בתוך המדריך…' : 'חיפוש בכל התוסף…';
+  };
+  b.addEventListener('click', e => { e.stopPropagation(); if (typeof setPref === 'function') setPref('searchScope', guideSearchScopeHere() ? 'all' : 'here'); paint(); guideSearchBox.focus(); guideSearchBox.dispatchEvent(new Event('input')); });
+  paint(); setTimeout(paint, 1500);
+})();
 
 // ============================================================
 //  "ערך היום" (2.10א): מאורעות התנ״ך לפי התאריך העברי של היום, מתוך

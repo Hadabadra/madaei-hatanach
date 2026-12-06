@@ -130,3 +130,175 @@
 }
 [data-look="2027"] body.filters-side #guideFilters .filter-row { flex-wrap: wrap; padding-inline: 0; }
 [data-look="2027"] body.filters-side #guideFilters .filter-row > div { flex: 0 1 auto; }
+
+/* ---- 6.18.0 (#638, #646): סינון בצד במראה החדש — עמודת ניווט אמיתית ----
+   במקום צ'יפים שנגלשים ומתפזרים בעמודה הצרה: רשימה אנכית עם שורה לכל אפשרות,
+   הבחירה מסומנת ברקע רך (כמו הסרגל הצדי של אוצריא), כותרת לכל קבוצה, והעמודה
+   נגללת לבד בלי לגלול את הדף. */
+@media (min-width: 40em) {
+  [data-look="2027"] body.filters-side #guideFilters {
+    position: sticky; top: 3.6em; align-self: start;
+    max-height: calc(100vh - 4.6em); overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: var(--color-outline) transparent;
+    background: var(--color-surface); border-radius: var(--radius-lg);
+    box-shadow: var(--elev-1); padding: .6em .4em; margin-top: .6em;
+  }
+}
+[data-look="2027"] body.filters-side #guideChips,
+[data-look="2027"] body.filters-side #guideEraChips,
+[data-look="2027"] body.filters-side #guideTribeChips,
+[data-look="2027"] body.filters-side #guideFilters .attr-chips {
+  display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch;
+  gap: .1em; padding: 0; mask-image: none; overflow: visible;
+}
+[data-look="2027"] body.filters-side #guideChips .chip,
+[data-look="2027"] body.filters-side #guideEraChips .chip,
+[data-look="2027"] body.filters-side #guideTribeChips .chip,
+[data-look="2027"] body.filters-side .attr-chips .chip {
+  display: flex; justify-content: space-between; align-items: center; width: 100%;
+  text-align: start; white-space: normal; line-height: 1.35;
+  padding: .45em .8em; font-size: .86em; border-radius: var(--radius-md);
+  background: transparent; border: 0; color: var(--color-on-surface);
+}
+[data-look="2027"] body.filters-side #guideChips .chip:hover,
+[data-look="2027"] body.filters-side #guideEraChips .chip:hover,
+[data-look="2027"] body.filters-side #guideTribeChips .chip:hover,
+[data-look="2027"] body.filters-side .attr-chips .chip:hover { background: var(--color-surface-2); }
+[data-look="2027"] body.filters-side #guideChips .chip.active,
+[data-look="2027"] body.filters-side #guideEraChips .chip.active,
+[data-look="2027"] body.filters-side #guideTribeChips .chip.active,
+[data-look="2027"] body.filters-side .attr-chips .chip.active {
+  background: var(--primary-soft); color: var(--color-primary); font-weight: 700;
+  box-shadow: inset -0.22em 0 0 var(--color-primary);
+}
+[data-look="2027"] body.filters-side #guideFilters .filter-row {
+  flex-direction: column; align-items: stretch; gap: .2em;
+  padding: .6em 0 0; margin-top: .5em; border-top: 1px solid var(--color-outline-faint);
+}
+[data-look="2027"] body.filters-side #guideFilters .filter-row.hidden { display: none; }
+[data-look="2027"] body.filters-side #guideFilters .filter-label {
+  font-size: .76em; font-weight: 700; color: var(--color-on-surface-dim); padding-inline: .9em; letter-spacing: .02em;
+}
+[data-look="2027"] body.filters-side #guideAlphaBar {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(2em, 1fr)); gap: .25em;
+  align-content: start; height: auto; flex: none;
+  padding: .5em .4em 0; mask-image: none; overflow: visible;
+}
+
+/* ---- 6.18.0 (#638, #646): כפתורי סרגל מודרניים — בלי מסגרת, עיגול רך במעבר עכבר ---- */
+[data-look="2027"] .l27-ib,
+[data-look="2027"] :is(.topbar, #guideViewBar, #talmudViewBar, #personalBar, #frameBar) button.l27-ib {
+  border: 0; background: transparent; box-shadow: none; color: var(--color-on-surface);
+  min-width: 2.5em; min-height: 2.5em;
+  transition: background var(--anim-fast) var(--ease-std), color var(--anim-fast) var(--ease-std), transform var(--anim-fast) var(--ease-std);
+}
+[data-look="2027"] .l27-ib:hover,
+[data-look="2027"] :is(.topbar, #guideViewBar, #talmudViewBar, #personalBar, #frameBar) button.l27-ib:hover { background: var(--primary-soft); color: var(--color-primary); }
+[data-look="2027"] .l27-ib:active { transform: scale(.94); }
+[data-look="2027"] .l27-ib .l27-i, [data-look="2027"] .l27-ib .ui-ico-wrap svg { width: 1.4em; height: 1.4em; }
+[data-look="2027"][data-bar-labels="text"] .l27-ib { background: var(--color-surface-2); }
+
+/* ---- סגנונות תצוגה (הגדרות ← סגנון תצוגה) ---- */
+/* זכוכית: שכבות שקופות, פינות מעוגלות מאוד, רקע הדרגתי עדין */
+[data-look="2027"][data-look-style="glass"] body {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--color-primary) 10%, var(--color-bg)) 0%, var(--color-bg) 45%, color-mix(in srgb, var(--color-primary) 6%, var(--color-bg)) 100%);
+  background-attachment: fixed;
+}
+[data-look="2027"][data-look-style="glass"] .card,
+[data-look="2027"][data-look-style="glass"] .entry-card,
+[data-look="2027"][data-look-style="glass"] body.filters-side #guideFilters {
+  background: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  backdrop-filter: blur(0.9em) saturate(1.5);
+  border-radius: var(--radius-xl, 1.4em);
+  border: 1px solid color-mix(in srgb, var(--color-surface) 70%, transparent);
+}
+/* מודגש: ניגודיות גבוהה, פס צבע עבה ושם גדול */
+[data-look="2027"][data-look-style="bold"] .entry-card { border-inline-start-width: 0.4em; border-inline-start-color: var(--color-primary); }
+[data-look="2027"][data-look-style="bold"] .entry-card-name { font-size: 1.12em; font-weight: 800; color: var(--color-primary); }
+[data-look="2027"][data-look-style="bold"] .entry-card-desc { color: var(--color-on-surface); }
+[data-look="2027"][data-look-style="bold"] .card { background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface)); }
+/* נקי: בלי צללים, קו דק אחד */
+[data-look="2027"][data-look-style="minimal"] .card,
+[data-look="2027"][data-look-style="minimal"] .entry-card,
+[data-look="2027"][data-look-style="minimal"] body.filters-side #guideFilters {
+  box-shadow: none; border: 1px solid var(--color-outline-faint); border-inline-start-width: 1px; transform: none;
+}
+[data-look="2027"][data-look-style="minimal"] .card:hover,
+[data-look="2027"][data-look-style="minimal"] .entry-card:hover { box-shadow: none; border-color: var(--color-primary); transform: none; }
+[data-look="2027"][data-look-style="minimal"] .topbar,
+[data-look="2027"][data-look-style="minimal"] #guideViewBar { box-shadow: inset 0 -1px 0 var(--color-outline-faint); backdrop-filter: none; background: var(--color-bg); }
+/* אריחים גדולים: כרטיסים מרווחים ומעוגלים */
+[data-look="2027"][data-look-style="tiles"] #guideGrid { gap: 1.1em; }
+[data-look="2027"][data-look-style="tiles"] .entry-card { padding: 1.1em 1.2em; border-radius: var(--radius-lg); border-inline-start-width: 0; min-height: 6em; }
+[data-look="2027"][data-look-style="tiles"] .entry-card-name { font-size: 1.15em; }
+
+/* ---- 6.18.0: כרטיס זיהוי (#677) ותיבת שיטות ומחלוקת (#654) ---- */
+.disambig-list { display: flex; flex-direction: column; gap: .35em; margin: .3em 0 .8em; }
+.disambig-list .disambig-item { display: block; padding: .55em .9em; border-radius: var(--radius-md); background: var(--color-surface-2); text-decoration: none; }
+.disambig-list .disambig-item:hover { background: var(--primary-soft); }
+.opinions-box { display: flex; flex-direction: column; gap: .5em; margin: .3em 0 .8em; }
+.opinions-box .opinion { padding: .6em .9em; border-radius: var(--radius-md); background: var(--color-surface-2); border-inline-start: 0.2em solid var(--color-primary); }
+.opinions-box .opinion-label { font-weight: 700; color: var(--color-primary); margin-bottom: .2em; }
+
+/* #673: כפתור ״מראות תורה״ בכרטיס — מסגרת דקה כדי שייקרא ככפתור */
+.marot-card-btn { border: 1px solid var(--color-outline) !important; border-radius: var(--radius-sm, .4em); padding: .15em .3em !important; opacity: .85; background: var(--color-surface) !important; }
+.marot-card-btn:hover { border-color: var(--color-primary) !important; color: var(--color-primary); }
+
+/* #670: מתג ״כאן / הכל״ בתוך תיבת החיפוש */
+#guideSearchWrap { align-items: center; }
+#guideSearchWrap .search-scope {
+  position: absolute; inset-inline-end: .35em; top: 50%; transform: translateY(-50%);
+  border: 0; border-radius: var(--radius-pill); padding: .1em .65em; font-size: .75em; cursor: pointer;
+  background: var(--color-surface-2); color: var(--color-on-surface-dim);
+}
+#guideSearchWrap .search-scope[data-scope="all"] { background: var(--color-primary); color: var(--color-on-primary); }
+#guideSearchWrap #guideSearchBox { padding-inline-end: 3.6em; }
+/* #686: תיבת החיפוש מתכווצת לפי המקום — הכפתורים לא נשפכים לשורה נוספת */
+#guideViewBar { flex-wrap: nowrap; }
+#guideViewBar > * { flex-shrink: 0; }
+#guideViewBar #guideSearchWrap { flex: 1 1 8em; min-width: 8em; flex-shrink: 1; }
+#guideViewBar #guideViewTitle { min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* #674: כיווץ קטגוריה לשם בלבד */
+.entry-section-body { display: contents; }
+.entry-section-body.collapsed { display: none; }
+.sec-toggle { cursor: pointer; user-select: none; }
+.sec-toggle .sec-chevron { font-size: .8em; color: var(--color-on-surface-dim); margin-inline-end: .3em; }
+.sec-toggle .sec-count { font-size: .75em; color: var(--color-on-surface-dim); margin-inline-start: .5em; }
+.sec-toggle .sec-all { margin-inline-start: auto; border: 0; background: var(--color-surface-2); border-radius: var(--radius-pill); padding: .2em .8em; font-size: .75em; cursor: pointer; color: var(--color-on-surface); }
+.sec-toggle.collapsed { opacity: .85; }
+
+/* #687: היסטוריית פניות — שורה לחיצה, מצב שליחה, חלון הפנייה המלאה */
+.rep-hist { padding: .35em .5em; border-radius: var(--radius-md); cursor: pointer; margin-bottom: .2em; }
+.rep-hist:hover { background: var(--primary-soft); }
+.rep-st { font-size: .8em; padding: .05em .6em; border-radius: var(--radius-pill); background: var(--color-surface-2); color: var(--color-on-surface-dim); }
+.rep-st-git { color: var(--color-primary); }
+.rep-hist-modal { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--color-on-surface) 35%, transparent); }
+.rep-hist-modal .modal-box { background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--elev-3); padding: 1.2em 1.4em; width: min(40em, 92vw); max-height: 85vh; overflow: auto; }
+.rep-hist-body { white-space: pre-wrap; font-family: inherit; background: var(--color-surface-2); padding: .7em; border-radius: var(--radius-md); max-height: 40vh; overflow: auto; }
+/* #681: כרטיס קבוצה */
+.group-members { display: flex; flex-wrap: wrap; gap: .35em; margin: .3em 0 .8em; }
+.group-members .group-member { padding: .3em .8em; border-radius: var(--radius-pill); background: var(--color-surface-2); text-decoration: none; }
+.group-members a.group-member:hover { background: var(--primary-soft); color: var(--color-primary); }
+/* #685: קשרים באנשי התלמוד */
+.rel-list { display: flex; flex-direction: column; gap: .25em; margin: .2em 0 .8em; }
+.rel-item .rel-type { color: var(--color-on-surface-dim); }
+.rel-item .rel-src { font-size: .8em; color: var(--color-on-surface-dim); }
+.rel-item .rel-src.clickable { cursor: pointer; text-decoration: underline dotted; }
+
+/* ---- 6.18.0 (#672): ליטוש בהשראת ״מועדי ישראל״ — סרגל נקי עם קו תחתון דק, חיפוש ״גלולה״ על משטח, אריחים בגוון ראשי עדין ---- */
+[data-look="2027"]:not([data-look-style]) .topbar,
+[data-look="2027"]:not([data-look-style]) #guideViewBar {
+  background: var(--color-surface); backdrop-filter: none;
+  box-shadow: none; border-bottom: 1px solid color-mix(in srgb, var(--color-outline) 35%, transparent);
+  min-height: 3.6em;
+}
+[data-look="2027"] #guideSearchBox,
+[data-look="2027"] #homeSearch {
+  background: var(--color-surface-container-high); border: 1px solid transparent; border-radius: var(--radius-pill);
+  min-height: 2.5em; padding-inline-start: .9em;
+}
+[data-look="2027"] #guideSearchBox:focus,
+[data-look="2027"] #homeSearch:focus { border-color: var(--color-primary); outline: none; }
+[data-look="2027"]:not([data-look-style]) .card { background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface)); box-shadow: none; }
+[data-look="2027"]:not([data-look-style]) .card:hover { background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface)); box-shadow: var(--elev-1); }

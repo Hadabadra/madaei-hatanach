@@ -122,6 +122,8 @@
     <!-- אותה שורת חיפוש של עמוד השער: השלמה חיה + Enter = זיהוי מלא (2.12.0) -->
     <div id="guideSearchWrap">
       <input type="text" id="guideSearchBox" placeholder="חיפוש בתוך המדריך…">
+      <!-- 6.18.0 (#670): מתג קטן בתוך התיבה — חיפוש במדריך הזה / בכל התוסף -->
+      <button type="button" id="guideSearchScope" class="search-scope" data-scope="here" title="החיפוש כאן — במדריך הזה בלבד. לחיצה: חיפוש בכל התוסף" aria-label="היקף החיפוש">כאן</button>
       <div id="guideSearchDrop" class="hs-drop"></div>
     </div>
     <button id="guideIdentifyBtn" type="button" title="זיהוי מלא של הטקסט שבשורה">זיהוי</button>
@@ -167,6 +169,7 @@
       יש ברשותכם מדריך ציורים למסכת נוספת? אפשר לשלוח אותו או להוסיף אותו ידנית
       <a href="#" id="talmudBannerAddLink">דרך האזור האישי</a>.
     </div>
+    <div id="talmudTanakhGrid"></div>
     <div id="talmudMasechtotGrid"></div>
   </div>
 </div>
@@ -396,6 +399,18 @@
         <select id="setLookSelect" aria-label="בחירת מראה">
           <option value="2027">חדש (ברירת מחדל)</option>
           <option value="classic">קלאסי — המראה הקודם</option>
+        </select>
+      </div>
+    </div>
+    <div class="settings-row">
+      <div class="field-label">סגנון תצוגה (במראה החדש)</div>
+      <div class="dropdown-field" id="setLookStyle">
+        <select id="setLookStyleSelect" aria-label="סגנון תצוגה">
+          <option value="soft">רך — ברירת מחדל</option>
+          <option value="glass">זכוכית — שקוף ומעוגל</option>
+          <option value="bold">מודגש — ניגודיות גבוהה ואריחים צבעוניים</option>
+          <option value="minimal">נקי — בלי צללים, קווים דקים</option>
+          <option value="tiles">אריחים גדולים — כרטיסים מרווחים</option>
         </select>
       </div>
     </div>
@@ -678,6 +693,7 @@
 <script src="shell/measures.js"></script>
 <script src="shell/arachin.js"></script>
 <script src="shell/masechet.js"></script>
+<script src="shell/tanakh-book.js"></script>
 <script src="shell/print.js"></script>
 <script src="shell/edit-forms.js"></script>
 <script src="shell/results-ui.js"></script>

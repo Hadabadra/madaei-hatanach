@@ -174,7 +174,11 @@ if (-not $NoChangelog) {
   $packer = (& git -C $root config user.name 2>$null)
   if ($packer) {
     [void]$entry.AppendLine("")
-    [void]$entry.AppendLine("_נארז על ידי $packer._")
+    # #691: ראשי תיבות בלבד
+    $ini = @{ 'claude'='C'; 'חד בדרא'='צ'; 'hadabadra'='צ'; 'חד-בדרא'='צ'; 'shlomyeisenberg-lang'='ח״א' }[$packer.ToLower()]
+    if (-not $ini) { $ini = (($packer -split '[\s\-_]+' | Where-Object { $_ } | ForEach-Object { $_.Substring(0,1) }) -join '').ToUpper() }
+    if ($env:PACKER) { $ini = $env:PACKER }
+    [void]$entry.AppendLine("_נארז ע״י: $ini" + "_")
   }
   [void]$entry.AppendLine("")
 

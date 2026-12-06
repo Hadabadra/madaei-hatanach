@@ -28,10 +28,17 @@ function applyStoredEdits(catId, data){
   const edits = readStoredEdits(catId);
   const names = Object.keys(edits);
   if (!names.length) return data;
+  if (!officialNames[catId]) officialNames[catId] = new Set(data.map(e => e.name));
+  let adopted = 0;
   names.forEach(origName => {
     const rec = edits[origName];
     if (!rec || !rec.entry) return;
     const target = data.find(e => e.name === origName);
+    // #642: כרטיס שהמשתמש הוסיף (ולא ערך) ונכלל בינתיים בתוסף בעדכון — הגרסה הרשמית
+    // מוצגת כמו שהיא, בלי סימון ״נערך״, והעותק המקומי נמחק. כרטיס ישן בלי הסימון added
+    // מזוהה לפי id: לכרטיסים הרשמיים (אישים) יש id ולכרטיס שנוסף במכשיר — אין.
+    const wasAdded = rec.added || (target && target.id && !rec.entry.id);
+    if (target && wasAdded){ delete edits[origName]; adopted++; return; }
     if (target){
       rememberPristine(catId, target);   // שומרים את המקור כדי לאפשר שחזור
       Object.assign(target, rec.entry);
@@ -39,9 +46,13 @@ function applyStoredEdits(catId, data){
       target.__origName = origName;
     } else {
       // ערך שנוסף מקומית ואינו קיים בקובץ הנתונים המקורי
-      data.push(Object.assign({}, rec.entry, { __edited: true, __origName: origName }));
+      data.push(Object.assign({}, rec.entry, { __edited: true, __added: true, __origName: origName }));
     }
   });
+  if (adopted){
+    try { localStorage.setItem(editsKey(catId), JSON.stringify(edits)); mirrorEditsToStorage(); } catch(e){}
+    try { Otzaria.call('notifications.showInApp', { message: adopted === 1 ? 'כרטיס שהוספתם נכלל עכשיו בתוסף עצמו.' : adopted + ' כרטיסים שהוספתם נכללו עכשיו בתוסף עצמו.', type: 'success' }).catch(() => {}); } catch(e){}
+  }
   return data;
 }
 
@@ -80,13 +91,18 @@ function mirrorEditsToStorage(){
   Otzaria.call('notifications.showInApp', { message: 'העריכות שלך במכשיר שוחזרו אחרי העדכון.', type: 'success' }).catch(() => {});
 })();
 
+const officialNames = {};   // #642: שמות הכרטיסים שבקובץ הנתונים, לפני עריכות המשתמש
 function saveEntryEdit(catId, origName, entry){
   try {
     const edits = readStoredEdits(catId);
-    edits[origName] = { savedAt: new Date().toISOString(), entry: JSON.parse(JSON.stringify(entry)) };
+    const prev = edits[origName];
+    const added = !!(entry.__added || (prev && prev.added) || (officialNames[catId] && !officialNames[catId].has(origName)));
+    const copy = JSON.parse(JSON.stringify(entry)); delete copy.__added; delete copy.__edited; delete copy.__origName;
+    edits[origName] = { savedAt: new Date().toISOString(), entry: copy, added: added || undefined };
     localStorage.setItem(editsKey(catId), JSON.stringify(edits));
     mirrorEditsToStorage();
     entry.__edited = true;
+    if (added) entry.__added = true;
     return true;
   } catch(e){
     console.warn('madaei-hatanach: failed to persist edit', e);
@@ -154,6 +170,7 @@ function restoreEntryToOriginal(catId, entry, origName){
   }
   // אין עותק מקור בזיכרון (הערך נוסף מקומית מלכתחילה) - רק מסירים את סימון העריכה
   delete entry.__edited;
+  delete entry.__added;
   return false;
 }
 
