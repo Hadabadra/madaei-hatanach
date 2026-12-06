@@ -231,3 +231,15 @@
 [data-look="2027"][data-look-style="tiles"] #guideGrid { gap: 1.1em; }
 [data-look="2027"][data-look-style="tiles"] .entry-card { padding: 1.1em 1.2em; border-radius: var(--radius-lg); border-inline-start-width: 0; min-height: 6em; }
 [data-look="2027"][data-look-style="tiles"] .entry-card-name { font-size: 1.15em; }
+
+/* ---- 6.18.0: כרטיס זיהוי (#677) ותיבת שיטות ומחלוקת (#654) ---- */
+.disambig-list { display: flex; flex-direction: column; gap: .35em; margin: .3em 0 .8em; }
+.disambig-list .disambig-item { display: block; padding: .55em .9em; border-radius: var(--radius-md); background: var(--color-surface-2); text-decoration: none; }
+.disambig-list .disambig-item:hover { background: var(--primary-soft); }
+.opinions-box { display: flex; flex-direction: column; gap: .5em; margin: .3em 0 .8em; }
+.opinions-box .opinion { padding: .6em .9em; border-radius: var(--radius-md); background: var(--color-surface-2); border-inline-start: 0.2em solid var(--color-primary); }
+.opinions-box .opinion-label { font-weight: 700; color: var(--color-primary); margin-bottom: .2em; }
+
+/* #673: כפתור ״מראות תורה״ בכרטיס — מסגרת דקה כדי שייקרא ככפתור */
+.marot-card-btn { border: 1px solid var(--color-outline) !important; border-radius: var(--radius-sm, .4em); padding: .15em .3em !important; opacity: .85; background: var(--color-surface) !important; }
+.marot-card-btn:hover { border-color: var(--color-primary) !important; color: var(--color-primary); }

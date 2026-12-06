@@ -324,7 +324,7 @@ function isEmptyVal(v){
 // ההערה (note לא נכלל ב-PERSON_LINK_FIELDS), ומתחת התיבה "פרטים שאינם במדריך"
 // מנתה כמעט הכול כחסר - למרות שלטבלת מפתח אין ולא צריך להיות אב, שבט או גיל.
 function isDisambigEntry(entry){
-  return !!entry && Array.isArray(entry.roles) && entry.roles.indexOf('שם משותף') !== -1;
+  return !!entry && ((Array.isArray(entry.roles) && entry.roles.indexOf('שם משותף') !== -1) || (Array.isArray(entry.disambig) && entry.disambig.length > 0));
 }
 // מחלץ את רשימת הווריאנטים מתוך ההערה ("... האישים עצמם: א · ב · ג.")
 function disambigVariants(entry){
@@ -393,7 +393,7 @@ function renderEntryDetailHTML(entry, catIdOverride){
     + ((window.Otzaria && Otzaria.call) ? ` <button id="entryPdfBtn" title="שמירה כקובץ PDF" class="entry-tool-btn">📄</button>` : '')
     + ` <button id="entryEditBtn" title="עריכת הכרטיס / הוספת מידע" class="entry-tool-btn">✏️</button>`
     + ` <button id="entryReportBtn" title="דיווח על ערך שגוי או כפול (בלי לערוך)" class="entry-tool-btn">🚩</button></h2>`;
-  html += `<div class="entry-sub">כינויים: ${entry.aliases && entry.aliases.length ? esc(entry.aliases.join(', ')) : '<span class="missing-val">— חסר</span>'}</div>`;
+  if (!isDisambigEntry(entry)) html += `<div class="entry-sub">כינויים: ${entry.aliases && entry.aliases.length ? esc(entry.aliases.join(', ')) : '<span class="missing-val">— חסר</span>'}</div>`;
   if (entry.__added) html += `<div class="edited-note">➕ כרטיס זה נוסף על ידכם ונשמר במכשיר זה (עדיין אינו חלק מהתוסף).</div>`;
   else if (entry.__edited) html += `<div class="edited-note">✏️ כרטיס זה נערך על ידכם ונשמר במכשיר זה. לשחזור לגרסת המקור — פתחו את העריכה (✏️) ולחצו "שחזור לגרסת המקור".</div>`;
 
@@ -408,7 +408,12 @@ function renderEntryDetailHTML(entry, catIdOverride){
     const intro = disambigIntro(entry);
     html += `<div class="conf-tag">ערך הבחנה</div>`;
     if (intro) html += `<p>${esc(intro)}</p>`;
-    if (variants.length){
+    // #677: כרטיס זיהוי = רק רשימת הכרטיסים המקושרים. לפי disambig (ids) כשיש — מדויק גם לשמות זהים
+    const byIds = Array.isArray(entry.disambig) ? entry.disambig.map(findPersonById).filter(Boolean) : [];
+    if (byIds.length){
+      html += `<div class="field-label">הכרטיסים בשם זה</div><div class="disambig-list">` +
+        byIds.map(t => `<span class="person-link disambig-item" data-person="${esc(t.name)}" data-person-id="${esc(t.id)}">${esc(t.name)}${t.roles && t.roles.length && t.roles[0] !== 'שם משותף' ? ` <span class="mini-hint">— ${esc(t.roles[0])}</span>` : ''}</span>`).join('') + `</div>`;
+    } else if (variants.length){
       html += `<div class="field-label">האישים בשם זה</div><p>` +
         variants.map(n => {
           const target = findPersonEntry(n);
@@ -433,6 +438,13 @@ function renderEntryDetailHTML(entry, catIdOverride){
     return `<div class="verse-card field-src${parsed ? ' clickable tribe-ref' : ''}"${parsed ? ` data-tbook="${esc(parsed.bookId)}" data-tref="${esc(parsed.ref)}"` : ''}><div class="verse-ref">מקור: ${esc(r)}${parsed ? ' <span class="open-hint">↗ פתח בספרייה</span>' : ''}</div></div>`;
   };
   base.forEach(k => { const len0 = html.length; renderBaseField(k); if (html.length > len0) html += fieldSrcHtml(k); });
+  // 6.18.0 (#654): תיבה ייעודית לשיטות ולמחלוקת — כשיש כמה דעות על אותו פרט
+  if (Array.isArray(entry.opinions) && entry.opinions.length && !disambig){
+    html += `<div class="field-label">שיטות ומחלוקת</div><div class="opinions-box">` + entry.opinions.map(o => {
+      const parsed = o.source && typeof parseAnyRef === 'function' ? parseAnyRef(o.source) : null;
+      return `<div class="opinion"><div class="opinion-label">${esc(o.label || '')}</div><div>${esc(o.text || '')}</div>${o.source ? `<div class="verse-card field-src${parsed ? ' clickable tribe-ref' : ''}"${parsed ? ` data-tbook="${esc(parsed.bookId)}" data-tref="${esc(parsed.ref)}"` : ''}><div class="verse-ref">מקור: ${esc(o.source)}${parsed ? ' <span class="open-hint">↗ פתח בספרייה</span>' : ''}</div></div>` : ''}</div>`;
+    }).join('') + `</div>`;
+  }
   function renderBaseField(k){
     // #513 (6.10.3): ערך הבחנה הוא רק רשימת קישורים. פרטים (אב, ילדים, שבט...) שייכים לאחד האישים
     // ובלבלו את הקורא — הם מוצגים רק בכרטיס של כל אחד מהם
@@ -584,6 +596,8 @@ function renderEntryDetailHTML(entry, catIdOverride){
 
   // מה חסר בכרטיס - כדי שיידעו איזה מידע עוד אפשר להשלים (ולהציע אותו דרך ✏️).
   // בערך הבחנה אין מה להשלים: אין לו אב, שבט או גיל מעצם טבעו.
+  if (src) html += `<div class="entry-sources">${src}</div>`;
+  // #678: ״פרטים שאינם במדריך״ — בסוף הכרטיס, אחרי הזיהוי, ההסבר והמקורות
   if (missing.length && !disambig){
     html += `<div class="missing-box">
       <div class="field-label" style="margin-top:0;">פרטים שאינם במדריך</div>
@@ -591,7 +605,7 @@ function renderEntryDetailHTML(entry, catIdOverride){
       <p class="mini-note" style="margin:8px 0 0;">יש לך את המידע החסר? לחצו על ✏️ למעלה כדי להשלים אותו — ניתן לשמור במכשיר או לשלוח למפתח.</p>
     </div>`;
   }
-  if (src) html += `<div class="entry-sources">${src}</div>`;
+
   return maskDivineName(moveIssueRefsToEnd(html));
 }
 
