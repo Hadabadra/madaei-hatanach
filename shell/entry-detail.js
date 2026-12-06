@@ -25,8 +25,13 @@ function findPersonEntry(raw){
   const core = s => normalizeHeb(String(s||'').replace(/\s*\([^)]*\)\s*$/, ''));
   const norm = core(raw);
   if (!norm) return null;
-  return data.find(e => core(e.name) === norm ||
-    (e.aliases || []).some(a => core(a) === norm)) || null;
+  // #630: קודם שם מדויק (וכרטיס שהמשתמש הוסיף בעצמו לפני כרטיס מובנה), ורק אחר כך כינוי —
+  // אחרת ״בת שוע״ (אשת יהודה) נפתחה ככינוי של בת שבע.
+  const exact = data.filter(e => String(e.name || '').trim() === String(raw).trim());
+  if (exact.length) return exact.find(e => e.__added) || exact[0];
+  return data.find(e => core(e.name) === norm && !e.disambig) ||
+    data.find(e => core(e.name) === norm) ||
+    data.find(e => (e.aliases || []).some(a => core(a) === norm)) || null;
 }
 // ת.1ב (#67): כשלרשומה יש relIds — הקישור לפי id (האדם הנכון, גם כשיש כמה בשם הזה),
 // ו-null = לא מקשרים בכלל (סתירה/דו-משמעות): עדיף בלי קישור מקישור לאדם הלא נכון.
@@ -389,7 +394,8 @@ function renderEntryDetailHTML(entry, catIdOverride){
     + ` <button id="entryEditBtn" title="עריכת הכרטיס / הוספת מידע" class="entry-tool-btn">✏️</button>`
     + ` <button id="entryReportBtn" title="דיווח על ערך שגוי או כפול (בלי לערוך)" class="entry-tool-btn">🚩</button></h2>`;
   html += `<div class="entry-sub">כינויים: ${entry.aliases && entry.aliases.length ? esc(entry.aliases.join(', ')) : '<span class="missing-val">— חסר</span>'}</div>`;
-  if (entry.__edited) html += `<div class="edited-note">✏️ כרטיס זה נערך על ידכם ונשמר במכשיר זה. לשחזור לגרסת המקור — פתחו את העריכה (✏️) ולחצו "שחזור לגרסת המקור".</div>`;
+  if (entry.__added) html += `<div class="edited-note">➕ כרטיס זה נוסף על ידכם ונשמר במכשיר זה (עדיין אינו חלק מהתוסף).</div>`;
+  else if (entry.__edited) html += `<div class="edited-note">✏️ כרטיס זה נערך על ידכם ונשמר במכשיר זה. לשחזור לגרסת המקור — פתחו את העריכה (✏️) ולחצו "שחזור לגרסת המקור".</div>`;
 
   const personEntry = isPersonEntry(entry);
   const disambig = isDisambigEntry(entry);

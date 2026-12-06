@@ -84,7 +84,7 @@ function entryCardHTML(entry, idx){
   return maskDivineName(`<div class="entry-card" data-idx="${idx}">
     ${imgSrc ? `<div class="entry-card-img"><img src="${imgSrc}" alt="${esc(entry.name)}" loading="lazy"></div>`
        : (wikiTitle ? `<div class="entry-card-img" data-wiki-lazy="${esc(wikiTitle)}"></div>` : '')}
-    <div class="entry-card-name">${esc(entry.name)}${entry.__edited ? ' <span class="edited-badge" title="נערך על ידכם במכשיר זה">✏️</span>' : ''}</div>
+    <div class="entry-card-name">${esc(entry.name)}${entry.__added ? ' <span class="edited-badge" title="נוסף על ידכם במכשיר זה">➕</span>' : (entry.__edited ? ' <span class="edited-badge" title="נערך על ידכם במכשיר זה">✏️</span>' : '')}</div>
     ${sub ? `<div class="entry-card-sub">${esc(sub)}</div>` : ''}
     ${desc ? `<div class="entry-card-desc">${esc(desc)}</div>` : ''}
   </div>`);
