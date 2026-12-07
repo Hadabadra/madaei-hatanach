@@ -598,6 +598,17 @@
         <button class="set-action" id="setPubApplyBtn" type="button">↻ החל על היומן כעת</button>
         <span class="set-note" id="setPubStatus" style="margin:0;"></span>
       </div>
+      <!-- 6.22.1 (#776) -->
+      <div class="field-label" style="margin-top:12px;">מתי מתחלף ״ערך היום״</div>
+      <div class="dropdown-field" id="setDayChange">
+        <select aria-label="מתי מתחלף היום">
+          <option value="midnight">בחצות (ברירת מחדל)</option>
+          <option value="sunset">בשקיעה (לפי ירושלים)</option>
+          <option value="tzeit">בצאת הכוכבים (לפי ירושלים)</option>
+          <option value="manual">בשעה שאבחר</option>
+        </select>
+      </div>
+      <input type="time" id="setDayChangeAt" aria-label="שעת חילוף היום" style="margin-top:6px;display:none;">
     </div>
     </div>
   </div>

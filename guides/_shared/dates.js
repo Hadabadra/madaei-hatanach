@@ -346,8 +346,40 @@ function hebMonthNameOf(m, isLeap){ return isLeap ? HEB_MONTH_NAMES_LEAP[m-1] : 
 
 // היום הלועזי, כתאריך עברי לתצוגה: {dayLetters, monthName, raw:{year,month,day}}.
 // numToHeb (co-mentions.js) הופך מספר לאותיות עבריות - לא בונים המרה שנייה.
+// 6.22.1 (#776): מתי מתחלף ״היום״ — חצות (ברירת מחדל), שקיעה, צאת הכוכבים (השמש 8.5° מתחת לאופק) או שעה ידנית.
+// השקיעה וצאת הכוכבים מחושבים לפי ירושלים (אלגוריתם NOAA), בלי אינטרנט.
+function sunEventMinutes(date, zenith, lat, lng){
+  lat = lat || 31.778; lng = lng || 35.235;
+  const rad = Math.PI / 180, N = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 0)) / 864e5);
+  const t = N + ((18 - lng / 15) / 24), M = 0.9856 * t - 3.289;
+  let L = M + 1.916 * Math.sin(M * rad) + 0.020 * Math.sin(2 * M * rad) + 282.634; L = (L + 360) % 360;
+  let RA = Math.atan(0.91764 * Math.tan(L * rad)) / rad; RA = (RA + 360) % 360;
+  RA = (RA + Math.floor(L / 90) * 90 - Math.floor(RA / 90) * 90) / 15;
+  const sinDec = 0.39782 * Math.sin(L * rad), cosDec = Math.cos(Math.asin(sinDec));
+  const cosH = (Math.cos(zenith * rad) - sinDec * Math.sin(lat * rad)) / (cosDec * Math.cos(lat * rad));
+  if (cosH < -1 || cosH > 1) return null;
+  const H = Math.acos(cosH) / rad / 15, T = H + RA - 0.06571 * t - 6.622;
+  const UT = ((T - lng / 15) % 24 + 24) % 24;
+  return Math.round(UT * 60 - date.getTimezoneOffset()) % 1440;
+}
+function dayChangeThreshold(d){
+  let pr = null; try { pr = (typeof uiPrefs !== 'undefined') ? uiPrefs : null; } catch(e){}
+  const mode = pr && pr.dayChange || 'midnight';
+  if (mode === 'sunset') return sunEventMinutes(d, 90.833);
+  if (mode === 'tzeit') return sunEventMinutes(d, 98.5);
+  if (mode === 'manual'){ const m = String(pr.dayChangeAt || '').match(/^(\d{1,2}):(\d{2})$/); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+  return null;
+}
+// התאריך האזרחי שלפיו נקבע ״היום העברי״ — אחרי השקיעה/צאת הכוכבים/השעה שנבחרה עוברים ליום הבא
+function effectiveNow(){
+  const now = new Date(), th = dayChangeThreshold(now);
+  if (th == null || (now.getHours() * 60 + now.getMinutes()) < th) return now;
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12);
+}
+// #775: מנין שטרות = השנה העברית פחות 3448
+function shtarotYear(hebYear){ return hebYear - 3448; }
 function todayHebrew(){
-  const now = new Date();
+  const now = effectiveNow();
   const raw = gregToHebDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
   const isLeap = isHebrewLeapYear(raw.year);
   return { dayLetters: numToHeb(raw.day), monthName: hebMonthNameOf(raw.month, isLeap), raw: raw };
@@ -664,19 +696,22 @@ async function publishUpcomingEventsInner(){
 
   // checkpoint כל 50 פריטים: ריצה שנקטעת (סגירת האפליקציה) לא מאבדת את מה
   // שכבר פורסם, וההשלמה למחרת מתחילה מאיפה שנעצרה במקום מאפס.
-  let sinceCheckpoint = 0;
+  let sinceCheckpoint = 0, failed = 0, lastErr = '';
+  // 6.22.1 (#754): אוצריא מחזירה לפעמים {success}, לפעמים {data:{success}} או {ok}; תשובה בלי שגיאה = הצליח
+  const okRes = (r) => !!r && r !== false && !(r.success === false || r.ok === false || (r.data && r.data.success === false) || r.error);
   for (const it of items){
     if (publishedSet.has(it.key)) continue;
     const res = await Otzaria.call('publishedData.upsert', {
       type: 'calendar.event', scope: 'global', key: it.key, payload: it.payload
-    }).catch(() => null);
-    if (res && res.success){
+    }).catch((e) => ({ error: (e && e.message) || String(e) }));
+    if (!okRes(res)){ failed++; lastErr = (res && (res.error && (res.error.message || res.error))) || lastErr; continue; }
+    {
       kept.push(it.key);
       if (++sinceCheckpoint >= 50){ sinceCheckpoint = 0; await saveState(false); }
     }
   }
-  await saveState(true);
-  return { total: kept.length };
+  await saveState(failed === 0);
+  return { total: kept.length, failed, error: String(lastErr || '') };
 }
 
 // 6.0.0 (#279) — ״החל כעת״ בהגדרות: בלי השהיית ההפעלה (20–30 שניות), ואם ריצת רקע

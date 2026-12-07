@@ -53,6 +53,10 @@
   };
 
   bodyEl.addEventListener('click', e => {
+    // 6.22.1 (#779): קישור לקטגוריה במדריך אחר — פותח את המדריך ובוחר את הקטגוריה
+    const gl = e.target.closest('[data-goto-guide]');
+    if (gl){ ov.classList.remove('open'); const chip = gl.dataset.gotoChip;
+      Promise.resolve(openGuide(gl.dataset.gotoGuide)).then(() => setTimeout(() => { const c = document.querySelector('#guideChips [data-chip="' + chip + '"]'); if (c) c.click(); }, 150)); return; }
     const b = e.target.closest('[data-cat-entry]');
     if (b){ const entry = (currentGuideData || []).find(x => x.name === b.dataset.catEntry); if (entry){ ov.classList.remove('open'); openEntryDetail(entry); } return; }
     const a = e.target.closest('a[data-ext]');
