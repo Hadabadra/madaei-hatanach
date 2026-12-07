@@ -1990,7 +1990,7 @@ const DATA = [
     "expanded": false
   },
   {
-    "name": "מדרגות שערי חולדה",
+    "name": "מדרגות שערי חולדה","img":"beithamikdash:מדרגות שערי חולדה","credit":"אבישי טייכר · CC BY 2.5 · ויקישיתוף",
     "cat": "archaeology",
     "aliases": [],
     "verses": [],
