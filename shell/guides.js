@@ -182,11 +182,17 @@ function dafOrder(d){
   const m = String(d || '').match(/^([א-ת]+)([.:])?/);
   return m ? gematriaValue(m[1]) * 2 + (m[2] === ':' ? 1 : 0) : 9999;
 }
+const DOR_ORDER = ['דור ראשון','דור שני','דור שלישי','דור רביעי','דור חמישי','דור שישי','דור שביעי','דור שמיני'];
+const CENTURY_ORDER = ['המאה החמישית','המאה השישית','המאה השביעית','המאה השמינית','המאה התשיעית','המאה העשירית','המאה האחת עשרה'];
 const GUIDE_ATTR_ROWS = [   // 6.2.0: dafs — ערך שנזכר בכמה דפים (חכמי המסכת)
   { key: 'daf', label: () => (currentGuideCat && currentGuideCat.unitKind) || 'דף', of: e => Array.isArray(e.dafs) && e.dafs.length ? e.dafs : (e.daf ? [e.daf] : []), sort: (a, b) => dafOrder(a) - dafOrder(b) },
   { key: 'tag', label: 'מאפיין', of: entryTagsOf, sort: (a, b) => a.localeCompare(b, 'he') },
   // 6.18.0 (#669) — בעמוד ספר מן החומש: סינון לפי פרשה
   { key: 'parasha', label: 'פרשה', of: e => Array.isArray(e.parashot) ? e.parashot : [], sort: (a, b) => (typeof PARASHOT !== 'undefined' ? PARASHOT.findIndex(p => p.name === a) - PARASHOT.findIndex(p => p.name === b) : 0) },
+  // #722 — תנאים ואמוראים: סינון לכל דור בנפרד (הצ׳יפים של הקטגוריות מחלקים רק לזוגות דורות)
+  { key: 'dor', label: 'דור', of: e => (e.dor && /^(tannaim|amoraim)/.test(e.cat || '') && DOR_ORDER.includes(e.dor)) ? [e.dor] : [], sort: (a, b) => DOR_ORDER.indexOf(a) - DOR_ORDER.indexOf(b) },
+  // #723 — סבוראים וגאונים: סינון לפי מאה (השדה dor מכיל ״המאה …״ בניסוחים שונים)
+  { key: 'century', label: 'מאה', of: e => { if (!/^(geonim|savoraim)$/.test(e.cat || '')) return []; const m = String(e.dor || '').match(/(החמישית|השישית|השביעית|השמינית|התשיעית|העשירית|האחת עשרה)/); return m ? ['המאה ' + m[1]] : []; }, sort: (a, b) => CENTURY_ORDER.indexOf(a) - CENTURY_ORDER.indexOf(b) },
   // 6.11.0 (#556) — בעמוד מסכת: נזכר במשנה / בבבלי / בירושלמי
   { key: 'book', label: 'נזכר ב', of: e => Array.isArray(e.inBooks) ? e.inBooks : [], sort: (a, b) => ['משנה', 'בבלי', 'ירושלמי'].indexOf(a) - ['משנה', 'בבלי', 'ירושלמי'].indexOf(b) },
 ];
@@ -342,7 +348,7 @@ function setGuideFiltersOpen(open){
   if (tb) tb.addEventListener('click', () => {
     if (typeof openTemplePlugin !== 'function') return;
     const midot = currentGuideCat && currentGuideCat.id === 'masechet:מידות';
-    openTemplePlugin(midot ? { bookId: 89, currentRef: 'מידות, א, א' } : null);
+    openTemplePlugin(midot ? { bookId: 89, ref: 'מידות, א, א', currentRef: 'מידות, א, א' } : null);
   });
   const mb = document.getElementById('guideMarotBtn');
   if (mb) mb.addEventListener('click', () => { if (typeof openMarotTorah === 'function') openMarotTorah(currentGuideCat); }); }

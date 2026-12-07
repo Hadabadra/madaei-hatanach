@@ -178,14 +178,45 @@ async function openGevulotHaaretz(query){
 const TEMPLE_PLUGIN_ID = 'com.beit-hamikdash.rishon-3d-model';
 const TEMPLE_BOOKS = [
   { re: /^(?:משנה\s+)?מי?דות\s+([א-ת]{1,3})\s*,\s*([א-ת]{1,3})\s*$/, house: 'sheni', label: 'בית שני', bookId: 89, title: 'מידות' },
+  { re: /^(?:משנה תורה\s*,?\s*)?הלכות בית הבחירה\s*,?\s*([א-ת]{1,3})\s*,\s*([א-ת]{1,3})\s*$/, house: 'sheni', label: 'בית שני', bookId: 337, title: 'משנה תורה, הלכות בית הבחירה' },
   { re: /^מלכים א\s+([א-ת]{1,3})\s*,\s*([א-ת]{1,3})\s*$/, house: 'rishon', label: 'בית ראשון', bookId: 10, title: 'מלכים א' },
   { re: /^דברי הימים ב\s+([א-ת]{1,3})\s*,\s*([א-ת]{1,3})\s*$/, house: 'rishon', label: 'בית ראשון', bookId: 39, title: 'דברי הימים ב' },
 ];
+// #724 — התוסף קורא את המקום מ-ref (ו-bookId); currentRef נשאר לתאימות לאחור
+function templeParam(bookId, ref){ return { bookId: bookId, ref: ref, currentRef: ref }; }
+// #724 — כלי המקדש: המקום המדויק של כל כלי (לפי הטבלה שנמסרה ממפתח התוסף)
+const TEMPLE_VESSEL_SPOTS = [
+  { re: /^ים הנחושת|^הים\b/, spots: [['rishon', 'ים הנחושת', 10, 'מלכים א, ז, כג']] },
+  { re: /המכונות|הכיורות/, spots: [['rishon', 'המכונות והכיורות', 10, 'מלכים א, ז, כז']] },
+  { re: /יכין ובועז/, spots: [['rishon', 'יכין ובועז', 10, 'מלכים א, ז, טו']] },
+  { re: /^כלי הזהב שבהיכל/, spots: [['rishon', 'כלי הבית', 10, 'מלכים א, ז, מח']] },
+  { re: /^ארון הברית/, spots: [['rishon', 'הארון ובדיו', 10, 'מלכים א, ח, א']] },
+  { re: /^מזבח הנחושת/, spots: [['rishon', 'מזבח הנחושת', 39, 'דברי הימים ב, ד, א']] },
+  { re: /^הפרוכת/, not: /בית שני/, spots: [['rishon', 'הפרוכת', 39, 'דברי הימים ב, ג, יד']] },
+  { re: /^המנורה/, spots: [['rishon', 'מנורות בית ראשון', 39, 'דברי הימים ב, ד, ז'], ['sheni', 'המנורה', 337, 'משנה תורה, הלכות בית הבחירה, ג, א']] },
+  { re: /שולחן/, not: /משכן/, spots: [['rishon', 'השולחנות', 39, 'דברי הימים ב, ד, ח'], ['sheni', 'שולחן לחם הפנים', 337, 'משנה תורה, הלכות בית הבחירה, ג, יב']] },
+  { re: /^מזבח (?:הזהב|הקטורת)/, not: /משכן/, spots: [['sheni', 'מזבח הזהב', 337, 'משנה תורה, הלכות בית הבחירה, ג, יז']] },
+  { re: /^הכיור$/, spots: [['sheni', 'הכיור', 337, 'משנה תורה, הלכות בית הבחירה, ג, יח']] },
+  { re: /^מזבח החיצון/, spots: [['sheni', 'המזבח החיצון', 337, 'משנה תורה, הלכות בית הבחירה, ב, א']] },
+];
+function templeVesselSpots(name){
+  const n = String(name || '').trim();
+  const out = [];
+  TEMPLE_VESSEL_SPOTS.forEach(r => {
+    if (!r.re.test(n) || (r.not && r.not.test(n))) return;
+    r.spots.forEach(sp => {
+      if (/בית שני/.test(n) && sp[0] === 'rishon') return;
+      if (/בית ראשון/.test(n) && sp[0] === 'sheni') return;
+      out.push({ house: sp[0], label: sp[1], ref: sp[3], param: templeParam(sp[2], sp[3]) });
+    });
+  });
+  return out;
+}
 function templeSpotOfRef(ref){
   const t = String(ref || '').replace(/[\u0591-\u05C7׳״'"]/g, '').replace(/\s+/g, ' ').trim();
   for (const b of TEMPLE_BOOKS){
     const m = t.match(b.re);
-    if (m) return { house: b.house, label: b.label, ref: t, param: { bookId: b.bookId, currentRef: b.title + ', ' + m[1] + ', ' + m[2] } };
+    if (m) return { house: b.house, label: b.label, ref: t, param: templeParam(b.bookId, b.title + ', ' + m[1] + ', ' + m[2]) };
   }
   return null;
 }
@@ -196,10 +227,12 @@ function templeSpotsOf(entry, catId){
   const list = Array.isArray(entry.templeRefs) ? entry.templeRefs
     : catId === 'beithamikdash' || (catId === 'domem' && entry.cat === 'vessels') ? [...(entry.verses || []), ...(entry.midrash || []), ...(entry.makorot || [])].map(x => x && (x.ref || x.source)) : [];
   const seen = {}, out = [];
+  const vessel = (catId === 'beithamikdash' || (catId === 'domem' && entry.cat === 'vessels')) ? templeVesselSpots(entry.name) : [];
+  vessel.forEach(sp => { seen[sp.house] = 1; out.push(sp); });
   list.forEach(r => { const sp = templeSpotOfRef(r); if (sp && !seen[sp.house]){ seen[sp.house] = 1; out.push(sp); } });
   // #582: כלי המקדש בדומם — גם בלי מראה מקום מזוהה, כפתור שפותח את התוסף
   if (!out.length && catId === 'domem' && entry.cat === 'vessels') out.push({ house: '', label: 'כלי המקדש', ref: entry.name, param: null });
-  return out.sort((a, b) => a.house === 'rishon' ? -1 : b.house === 'rishon' ? 1 : 0);
+  return out.sort((a, b) => (a.house === 'rishon' ? 0 : 1) - (b.house === 'rishon' ? 0 : 1));
 }
 function openTemplePlugin(param){
   const p = Object.assign({ source: PLUGIN_DISPLAY_NAME }, param || {});
