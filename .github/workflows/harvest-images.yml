@@ -1,0 +1,38 @@
+# העתיקו את הקובץ הזה ל-.github/workflows/harvest-images.yml (#750).
+# הרצה: Actions ← "הורדת תמונות חסרות" ← Run workflow ← בוחרים מדריך וענף.
+# מריץ את tools/images/harvest-openverse.py משרתי GitHub (שאינם חסומים ע״י ויקימדיה/Openverse),
+# ודוחף את התמונות לענף שנבחר. דף בדיקה: _עבודה/out/images-<מדריך>.html
+name: הורדת תמונות חסרות
+on:
+  workflow_dispatch:
+    inputs:
+      guide:
+        description: 'מדריך (animal / flora / domem / beithamikdash / archaeology)'
+        required: true
+        default: 'animal'
+      branch:
+        description: 'ענף לעבודה'
+        required: true
+        default: 'work/images'
+permissions:
+  contents: write
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - run: python3 tools/images/harvest-openverse.py "${{ inputs.guide }}" "tools/images/${{ inputs.guide }}-queries.json"
+      - name: commit
+        run: |
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          git add guides/${{ inputs.guide }}/data _עבודה/out || true
+          git diff --cached --quiet || git commit -m "תמונות חסרות ל-${{ inputs.guide }} מוויקישיתוף (Openverse) (#750)"
+          git push origin HEAD:${{ inputs.branch }}
