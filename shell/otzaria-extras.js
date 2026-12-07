@@ -89,7 +89,7 @@ function wireMentionsSearch(container, entry){
   box.innerHTML = `<button type="button" class="panel-btn secondary otz-mentions-all">🔎 היכן עוד מוזכר "${esc(name)}" בספרייה</button> <button type="button" class="panel-btn secondary otz-mentions-bavli" title="חיפוש בתלמוד הבבלי בלבד">רק בבלי</button> <button type="button" class="panel-btn secondary otz-open-search">פתיחה בחיפוש של אוצריא ↗</button><div class="otz-mentions-list"></div>`;
   // 4.2.0 — reader.openSearchTab: מעבר למסך החיפוש המלא עם השם, לעריכה לפני ההרצה
   box.querySelector('.otz-open-search').addEventListener('click', () => {
-    Otzaria.call('reader.openSearchTab', { query: name, autoSearch: false }).catch(() => {});
+    Otzaria.call('reader.openSearchTab', { query: String(name || '').trim(), autoSearch: true })   // #740: עם autoSearch:false אוצריא פתחה חיפוש ריק — ״לא כתבת מה לחפש״.catch(() => {});
   });
   // 6.5.0 — הערך של החכם בסדר הדורות (sdIndex = מספר השורה בספר, ר' _עבודה/scripts/sd-links-65.js)
   if (entry && typeof entry.sdIndex === 'number'){

@@ -784,9 +784,15 @@ function wireEntryDetail(container, entry, onEdit){
 // תוספות שמגיעות אחרי הרינדור (ביוגרפיה, ״היכן עוד מוזכר״, גימטריה) נוספות לסוף
 // הכרטיס — מזיזים את בלוק המקורות חזרה לסוף בכל פעם, כך שהוא תמיד אחרון.
 function keepSourcesLast(container){
+  // 6.20.0 (#736): הסדר בסוף הכרטיס — המקורות, ״פרטים שאינם במדריך״, ואחריהם, הכי בסוף, כל כפתורי
+  // החיפוש והקישור (חיפוש בספרייה, ״היכן עוד מוזכר״, קישורים לתוספים).
+  const TAIL = ':scope > .entry-sources, :scope > .missing-box, :scope > .otz-mentions, :scope > .mentions-where, :scope > .otz-actions';
+  const rank = el => el.matches('.entry-sources') ? 0 : el.matches('.missing-box') ? 1 : el.matches('.otz-actions') ? 3 : 2;
   const fix = () => {
-    const srcEl = container.querySelector(':scope > .entry-sources');
-    if (srcEl && container.lastElementChild !== srcEl) container.appendChild(srcEl);
+    const tail = [...container.querySelectorAll(TAIL)].sort((a, b) => rank(a) - rank(b));
+    const cur = [...container.children].slice(-tail.length);
+    if (tail.length && tail.every((el, i) => cur[i] === el)) return;
+    tail.forEach(el => container.appendChild(el));
   };
   fix();
   if (container.__srcObserver || typeof MutationObserver === 'undefined') return;
