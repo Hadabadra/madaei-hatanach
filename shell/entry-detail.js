@@ -452,8 +452,29 @@ function renderEntryDetailHTML(entry, catIdOverride){
     if (learn.length) html += `<div class="field-label">רבותיו ותלמידיו</div><div class="rel-list">${learn.map(item).join('')}</div>`;
     if (entry.yeshiva) html += `<div class="field-label">מקום לימוד (ישיבה)</div><p>${esc(entry.yeshiva)}</p>`;
   }
+  // #749/#733: חיבוריו של חכם (גאונים וסבוראים)
+  if (Array.isArray(entry.works) && entry.works.length) html += `<div class="field-label">חיבוריו</div><ul class="works-list">${entry.works.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`;
   // #680: מקום קבורה לחכמי התלמוד
   if (entry.burial) html += `<div class="field-label">מקום קבורה</div><p>${esc(entry.burial)}</p>`;
+  // #750: מקומות קבורה — כל שיטה עם מקור לחיץ, מפה קטנה, קישור למפות ולתמונות המקום (guides/_shared/burials.js)
+  const burials = (window.BURIALS || {})[catId + ':' + entry.name];
+  if (Array.isArray(burials) && burials.length && !disambig){
+    html += `<div class="field-label">מקום הקבורה${burials.length > 1 ? ' — ' + burials.length + ' שיטות' : ''}</div>`;
+    burials.forEach(b => {
+      const parsed = b.source && typeof parseAnyRef === 'function' ? parseAnyRef(b.source) : null;
+      html += `<div class="method-block burial-block"><span class="conf-tag">${esc(b.kind || 'מסורת')}</span><p><strong>${esc(b.place)}</strong>`
+        + (b.source ? ` <span class="rel-src${parsed ? ' clickable tribe-ref' : ''}"${parsed ? ` data-tbook="${esc(parsed.bookId)}" data-tref="${esc(parsed.ref)}"` : ''}>(${esc(b.source)})</span>` : '') + `</p>`;
+      if (Array.isArray(b.geo) && b.geo.length >= 2){
+        const z = b.geo[2] || 12, mapsUrl = `https://www.google.com/maps?q=${b.geo[0]},${b.geo[1]}`;
+        html += `<div class="offline-map" data-geo="${b.geo[0]},${b.geo[1]},${Math.min(z, 9)}" data-cat="places"></div>`
+          + `<p class="muted" style="font-size:.85em">המיקום מקורב.</p><p style="display:flex;gap:12px;flex-wrap:wrap;">`
+          + `<a href="${mapsUrl}" data-external-link="${mapsUrl}" data-requires-net>📍 פתח במפות גוגל ↗</a>`;
+        if (b.en){ const cu = 'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(b.en); html += `<a href="${cu}" data-external-link="${cu}" data-requires-net>📷 תמונות המקום והמצבה ↗</a>`; }
+        html += `</p>`;
+      }
+      html += `</div>`;
+    });
+  }
   // 6.18.0 (#681): כרטיס קבוצה — רשימת חברי הקבוצה, כל אחד קישור לכרטיס שלו
   if (Array.isArray(entry.members) && entry.members.length){
     const data = dataCache[catId] || [];

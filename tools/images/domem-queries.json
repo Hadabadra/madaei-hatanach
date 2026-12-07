@@ -1,0 +1,386 @@
+{
+ "_הסבר": "שאילתות לדומם — רק חפצים שזיהויים מוסכם, בצילום של חפץ (מוזיאון/ממצא). בכוונה לא: אבני החושן ואבנים שזיהוין במחלוקת, צבעים, תכשיטים ובגדים (שלא יופיעו אנשים בתמונה), מידות, ופריטים בלי זיהוי ודאי (#750). כלי נגינה ונאד — בלי, כי בתמונות שלהם מופיעים לרוב אנשים.",
+ "כסף": {
+  "q": "native silver mineral",
+  "must": [
+   "silver"
+  ]
+ },
+ "ברזל": {
+  "q": "iron ore hematite",
+  "must": [
+   "iron",
+   "hematite"
+  ]
+ },
+ "עופרת": {
+  "q": "galena lead ore",
+  "must": [
+   "galena",
+   "lead"
+  ]
+ },
+ "מלח": {
+  "q": "halite crystals Dead Sea",
+  "must": [
+   "halite",
+   "salt"
+  ]
+ },
+ "גופרית": {
+  "q": "native sulfur crystals",
+  "must": [
+   "sulfur",
+   "sulphur"
+  ]
+ },
+ "חמר וזפת": {
+  "q": "bitumen Dead Sea asphalt",
+  "must": [
+   "bitumen",
+   "asphalt"
+  ]
+ },
+ "זכוכית": {
+  "q": "Roman glass vessel",
+  "must": [
+   "glass"
+  ]
+ },
+ "נתר": {
+  "q": "natron mineral",
+  "must": [
+   "natron"
+  ]
+ },
+ "שקל": {
+  "q": "Tyrian shekel coin",
+  "must": [
+   "shekel"
+  ]
+ },
+ "פרוטה": {
+  "q": "Hasmonean prutah coin",
+  "must": [
+   "prutah",
+   "prutot"
+  ]
+ },
+ "דינר (חז״ל)": {
+  "q": "Roman denarius silver coin",
+  "must": [
+   "denarius"
+  ]
+ },
+ "סלע (חז״ל)": {
+  "q": "tetradrachm Tyre coin",
+  "must": [
+   "tetradrachm"
+  ]
+ },
+ "פונדיון": {
+  "q": "dupondius Roman coin",
+  "must": [
+   "dupondius"
+  ]
+ },
+ "איסר": {
+  "q": "Roman as coin bronze",
+  "must": [
+   "as "
+  ]
+ },
+ "פיגיון": {
+  "q": "ancient bronze dagger",
+  "must": [
+   "dagger"
+  ]
+ },
+ "חץ": {
+  "q": "ancient arrowhead bronze",
+  "must": [
+   "arrowhead"
+  ]
+ },
+ "חנית": {
+  "q": "ancient spearhead",
+  "must": [
+   "spear"
+  ]
+ },
+ "קשת": {
+  "q": "composite bow ancient",
+  "must": [
+   "bow"
+  ]
+ },
+ "כידון": {
+  "q": "ancient javelin head",
+  "must": [
+   "javelin"
+  ]
+ },
+ "שריון": {
+  "q": "scale armour ancient",
+  "must": [
+   "scale armour",
+   "scale armor"
+  ]
+ },
+ "כובע נחושת": {
+  "q": "ancient bronze helmet",
+  "must": [
+   "helmet"
+  ]
+ },
+ "רומח": {
+  "q": "ancient lance spear head",
+  "must": [
+   "spear",
+   "lance"
+  ]
+ },
+ "חלבנה": {
+  "q": "Ferula gummosa galbanum",
+  "must": [
+   "galbanum",
+   "ferula"
+  ]
+ },
+ "לוט (בושם)": {
+  "q": "labdanum resin Cistus",
+  "must": [
+   "labdanum",
+   "cistus"
+  ]
+ },
+ "נר": {
+  "q": "ancient oil lamp Herodian",
+  "must": [
+   "oil lamp",
+   "lamp"
+  ]
+ },
+ "פנס": {
+  "q": "Roman lantern bronze",
+  "must": [
+   "lantern"
+  ]
+ },
+ "נפה": {
+  "q": "sieve traditional",
+  "must": [
+   "sieve"
+  ]
+ },
+ "רכב": {
+  "q": "quern stone ancient",
+  "must": [
+   "quern"
+  ]
+ },
+ "דיו": {
+  "q": "Roman inkwell",
+  "must": [
+   "inkwell",
+   "ink"
+  ]
+ },
+ "קסת": {
+  "q": "ancient inkwell",
+  "must": [
+   "inkwell"
+  ]
+ },
+ "קולמוס": {
+  "q": "reed pen calamus",
+  "must": [
+   "reed pen",
+   "calamus"
+  ]
+ },
+ "חרט": {
+  "q": "Roman stylus writing",
+  "must": [
+   "stylus"
+  ]
+ },
+ "שמש": {
+  "q": "Sun photosphere",
+  "must": [
+   "sun"
+  ]
+ },
+ "סיר": {
+  "q": "ancient cooking pot pottery",
+  "must": [
+   "cooking pot"
+  ]
+ },
+ "קדירה": {
+  "q": "ancient cooking pot pottery",
+  "must": [
+   "cooking pot"
+  ]
+ },
+ "תנור של חרס": {
+  "q": "tabun oven traditional",
+  "must": [
+   "tabun"
+  ]
+ },
+ "יורה": {
+  "q": "ancient bronze cauldron",
+  "must": [
+   "cauldron"
+  ]
+ },
+ "מחבת": {
+  "q": "Roman frying pan bronze",
+  "must": [
+   "pan"
+  ]
+ },
+ "צלוחית": {
+  "q": "Roman glass flask",
+  "must": [
+   "flask"
+  ]
+ },
+ "כלכלה": {
+  "q": "woven basket traditional",
+  "must": [
+   "basket"
+  ]
+ },
+ "גיגית": {
+  "q": "wooden tub",
+  "must": [
+   "tub"
+  ]
+ },
+ "מחרשה": {
+  "q": "ard plough ancient",
+  "must": [
+   "ard",
+   "plough",
+   "plow"
+  ]
+ },
+ "קרדום": {
+  "q": "ancient bronze axe head",
+  "must": [
+   "axe"
+  ]
+ },
+ "חרמש ומגל": {
+  "q": "ancient sickle",
+  "must": [
+   "sickle"
+  ]
+ },
+ "מסמר": {
+  "q": "Roman iron nails",
+  "must": [
+   "nail"
+  ]
+ },
+ "מקדח": {
+  "q": "bow drill",
+  "must": [
+   "drill"
+  ]
+ },
+ "תער": {
+  "q": "ancient bronze razor",
+  "must": [
+   "razor"
+  ]
+ },
+ "קלשון": {
+  "q": "wooden pitchfork winnowing",
+  "must": [
+   "fork"
+  ]
+ },
+ "דרבן": {
+  "q": "ox goad",
+  "must": [
+   "goad"
+  ]
+ },
+ "מורג": {
+  "q": "threshing board",
+  "must": [
+   "threshing"
+  ]
+ },
+ "מגרה": {
+  "q": "Roman saw tool",
+  "must": [
+   "saw"
+  ]
+ },
+ "כף המאזניים": {
+  "q": "ancient balance scale",
+  "must": [
+   "balance",
+   "scale"
+  ]
+ },
+ "אנך": {
+  "q": "plumb bob",
+  "must": [
+   "plumb"
+  ]
+ },
+ "מַרְצֵעַ": {
+  "q": "awl tool",
+  "must": [
+   "awl"
+  ]
+ },
+ "מפוח": {
+  "q": "blacksmith bellows",
+  "must": [
+   "bellows"
+  ]
+ },
+ "סכין": {
+  "q": "ancient knife iron",
+  "must": [
+   "knife"
+  ]
+ },
+ "פלך": {
+  "q": "spindle whorl",
+  "must": [
+   "spindle"
+  ]
+ },
+ "כד": {
+  "q": "ancient pottery jug",
+  "must": [
+   "jug"
+  ]
+ },
+ "צנצנת": {
+  "q": "ancient pottery jar",
+  "must": [
+   "jar"
+  ]
+ },
+ "קערה": {
+  "q": "ancient pottery bowl",
+  "must": [
+   "bowl"
+  ]
+ },
+ "גביע": {
+  "q": "ancient goblet",
+  "must": [
+   "goblet",
+   "cup"
+  ]
+ }
+}

@@ -302,3 +302,13 @@
 [data-look="2027"] #homeSearch:focus { border-color: var(--color-primary); outline: none; }
 [data-look="2027"]:not([data-look-style]) .card { background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface)); box-shadow: none; }
 [data-look="2027"]:not([data-look-style]) .card:hover { background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface)); box-shadow: var(--elev-1); }
+
+/* ---- 6.22.0 (#748): סינון בצד נחתך משמאל — הצ'יפים ברוחב 100% עם ריפוד חרגו מעמודת ה-15em,
+   וה-overflow של העמודה חתך אותם בצד שמאל (RTL). עכשיו הרוחב כולל את הריפוד, ואף פריט לא חורג. ---- */
+[data-look="2027"] body.filters-side #guideFilters,
+[data-look="2027"] body.filters-side #guideFilters * { box-sizing: border-box; min-width: 0; max-width: 100%; }
+[data-look="2027"] body.filters-side #guideFilters { overflow-x: hidden; }
+[data-look="2027"] body.filters-side #guideFilters .chip { overflow-wrap: anywhere; }
+@media (min-width: 52em) {
+  [data-look="2027"] body.filters-side #guideView.open:not(:has(#guideFilters.collapsed)) { grid-template-columns: minmax(0, 15em) minmax(0, 1fr); }
+}

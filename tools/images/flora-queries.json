@@ -1,0 +1,447 @@
+{
+ "_הסבר": "שאילתות לצומח לפי השם המדעי שכבר מופיע בנתוני הערך (methods/academic). must = שם הסוג. ערך בלי שם מדעי בנתונים — בכוונה לא כאן (#750). ערך שכל זיהוייו ״לא אומת״ — בלי תמונה בכוונה.",
+ "חרוב": {
+  "q": "Ceratonia siliqua",
+  "must": [
+   "ceratonia"
+  ]
+ },
+ "חיטה": {
+  "q": "Triticum aestivum",
+  "must": [
+   "triticum"
+  ]
+ },
+ "שעורה": {
+  "q": "Hordeum vulgare",
+  "must": [
+   "hordeum"
+  ]
+ },
+ "גפן": {
+  "q": "Vitis vinifera",
+  "must": [
+   "vitis"
+  ]
+ },
+ "תאנה": {
+  "q": "Ficus carica",
+  "must": [
+   "ficus"
+  ]
+ },
+ "רימון": {
+  "q": "Punica granatum",
+  "must": [
+   "punica"
+  ]
+ },
+ "זית": {
+  "q": "Olea europaea",
+  "must": [
+   "olea"
+  ]
+ },
+ "תמר": {
+  "q": "Phoenix dactylifera",
+  "must": [
+   "phoenix"
+  ]
+ },
+ "שקד": {
+  "q": "Prunus dulcis",
+  "must": [
+   "prunus"
+  ]
+ },
+ "אגוז": {
+  "q": "Juglans regia",
+  "must": [
+   "juglans"
+  ]
+ },
+ "שקמה": {
+  "q": "Ficus sycomorus",
+  "must": [
+   "ficus"
+  ]
+ },
+ "אתרוג": {
+  "q": "Citrus medica",
+  "must": [
+   "citrus"
+  ]
+ },
+ "לוז": {
+  "q": "Corylus avellana",
+  "must": [
+   "corylus"
+  ]
+ },
+ "כוסמת": {
+  "q": "Triticum spelta",
+  "must": [
+   "triticum"
+  ]
+ },
+ "פשתה": {
+  "q": "Linum usitatissimum",
+  "must": [
+   "linum"
+  ]
+ },
+ "עדשה": {
+  "q": "Lens culinaris",
+  "must": [
+   "lens"
+  ]
+ },
+ "פול": {
+  "q": "Vicia faba",
+  "must": [
+   "vicia"
+  ]
+ },
+ "דוחן": {
+  "q": "Panicum miliaceum",
+  "must": [
+   "panicum"
+  ]
+ },
+ "ארז": {
+  "q": "Cedrus libani",
+  "must": [
+   "cedrus"
+  ]
+ },
+ "ברוש": {
+  "q": "Cupressus sempervirens",
+  "must": [
+   "cupressus"
+  ]
+ },
+ "אלה": {
+  "q": "Pistacia atlantica",
+  "must": [
+   "pistacia"
+  ]
+ },
+ "הדס": {
+  "q": "Myrtus communis",
+  "must": [
+   "myrtus"
+  ]
+ },
+ "אלמוג": {
+  "q": "Pterocarpus santalinus",
+  "must": [
+   "pterocarpus"
+  ]
+ },
+ "מור": {
+  "q": "Commiphora myrrha",
+  "must": [
+   "commiphora"
+  ]
+ },
+ "נרד": {
+  "q": "Nardostachys jatamansi",
+  "must": [
+   "nardostachys"
+  ]
+ },
+ "כרכום": {
+  "q": "Crocus sativus",
+  "must": [
+   "crocus"
+  ]
+ },
+ "שושנה": {
+  "q": "Lilium candidum",
+  "must": [
+   "lilium"
+  ]
+ },
+ "דודאים": {
+  "q": "Mandragora officinarum",
+  "must": [
+   "mandragora"
+  ]
+ },
+ "גמא": {
+  "q": "Cyperus papyrus",
+  "must": [
+   "cyperus"
+  ]
+ },
+ "מלוח": {
+  "q": "Atriplex halimus",
+  "must": [
+   "atriplex"
+  ]
+ },
+ "אבטיח": {
+  "q": "Citrullus lanatus",
+  "must": [
+   "citrullus"
+  ]
+ },
+ "קישוא": {
+  "q": "Cucumis melo var",
+  "must": [
+   "cucumis"
+  ]
+ },
+ "חציר": {
+  "q": "Allium porrum",
+  "must": [
+   "allium"
+  ]
+ },
+ "בצל": {
+  "q": "Allium cepa",
+  "must": [
+   "allium"
+  ]
+ },
+ "שום": {
+  "q": "Allium sativum",
+  "must": [
+   "allium"
+  ]
+ },
+ "כרוב": {
+  "q": "Brassica oleracea",
+  "must": [
+   "brassica"
+  ]
+ },
+ "תלתן": {
+  "q": "Trigonella foenum",
+  "must": [
+   "trigonella"
+  ]
+ },
+ "ליבנה": {
+  "q": "Populus alba",
+  "must": [
+   "populus"
+  ]
+ },
+ "ערמון": {
+  "q": "Platanus orientalis",
+  "must": [
+   "platanus"
+  ]
+ },
+ "צאלים": {
+  "q": "Ziziphus lotus",
+  "must": [
+   "ziziphus"
+  ]
+ },
+ "ערער": {
+  "q": "Juniperus phoenicea",
+  "must": [
+   "juniperus"
+  ]
+ },
+ "נטף": {
+  "q": "Styrax officinalis",
+  "must": [
+   "styrax"
+  ]
+ },
+ "חלבנה": {
+  "q": "Ferula galbaniflua",
+  "must": [
+   "ferula"
+  ]
+ },
+ "צרי": {
+  "q": "Commiphora gileadensis",
+  "must": [
+   "commiphora"
+  ]
+ },
+ "בטנים": {
+  "q": "Pistacia vera",
+  "must": [
+   "pistacia"
+  ]
+ },
+ "קימוש": {
+  "q": "Notobasis syriaca",
+  "must": [
+   "notobasis"
+  ]
+ },
+ "לענה": {
+  "q": "Artemisia judaica",
+  "must": [
+   "artemisia"
+  ]
+ },
+ "פקועות": {
+  "q": "Citrullus colocynthis",
+  "must": [
+   "citrullus"
+  ]
+ },
+ "כוסבר": {
+  "q": "Coriandrum sativum",
+  "must": [
+   "coriandrum"
+  ]
+ },
+ "שומשום": {
+  "q": "Sesamum indicum",
+  "must": [
+   "sesamum"
+  ]
+ },
+ "כרשינה": {
+  "q": "Vicia ervilia",
+  "must": [
+   "vicia"
+  ]
+ },
+ "כרישה": {
+  "q": "Allium ampeloprasum",
+  "must": [
+   "allium"
+  ]
+ },
+ "תרד": {
+  "q": "Beta vulgaris",
+  "must": [
+   "beta"
+  ]
+ },
+ "לפת": {
+  "q": "Brassica rapa",
+  "must": [
+   "brassica"
+  ]
+ },
+ "חזרת": {
+  "q": "Lactuca sativa",
+  "must": [
+   "lactuca"
+  ]
+ },
+ "אזוב": {
+  "q": "Origanum syriacum",
+  "must": [
+   "origanum"
+  ]
+ },
+ "סיאה": {
+  "q": "Satureja thymbra",
+  "must": [
+   "satureja"
+  ]
+ },
+ "קורנית": {
+  "q": "Micromeria fruticosa",
+  "must": [
+   "micromeria"
+  ]
+ },
+ "דלעת": {
+  "q": "Lagenaria siceraria",
+  "must": [
+   "lagenaria"
+  ]
+ },
+ "מלפפון": {
+  "q": "Cucumis sativus",
+  "must": [
+   "cucumis"
+  ]
+ },
+ "כמון": {
+  "q": "Cuminum cyminum",
+  "must": [
+   "cuminum"
+  ]
+ },
+ "קצח": {
+  "q": "Nigella sativa",
+  "must": [
+   "nigella"
+  ]
+ },
+ "שיפון": {
+  "q": "Secale cereale",
+  "must": [
+   "secale"
+  ]
+ },
+ "זונין": {
+  "q": "Lolium temulentum",
+  "must": [
+   "lolium"
+  ]
+ },
+ "שעועית": {
+  "q": "Phaseolus vulgaris",
+  "must": [
+   "phaseolus"
+  ]
+ },
+ "צנון": {
+  "q": "Raphanus sativus",
+  "must": [
+   "raphanus"
+  ]
+ },
+ "נפוס": {
+  "q": "Brassica napus",
+  "must": [
+   "brassica"
+  ]
+ },
+ "לפסן": {
+  "q": "Sinapis arvensis",
+  "must": [
+   "sinapis"
+  ]
+ },
+ "פיגם": {
+  "q": "Ruta chalepensis",
+  "must": [
+   "ruta"
+  ]
+ },
+ "חצוב": {
+  "q": "Drimia maritima",
+  "must": [
+   "drimia"
+  ]
+ },
+ "סלק": {
+  "q": "Beta vulgaris",
+  "must": [
+   "beta"
+  ]
+ },
+ "חלגלוגית": {
+  "q": "Portulaca oleracea",
+  "must": [
+   "portulaca"
+  ]
+ },
+ "עוזרד": {
+  "q": "Crataegus azarolus",
+  "must": [
+   "crataegus"
+  ]
+ },
+ "צלף": {
+  "q": "Capparis spinosa",
+  "must": [
+   "capparis"
+  ]
+ }
+}
