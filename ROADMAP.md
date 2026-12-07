@@ -24,6 +24,14 @@
 
 *כל שורה = פנייה ב-GitHub. לחיצה פותחת אותה. הפירוט המלא של כל נושא נמצא בסבבים שלמטה.*
 
+### 🆕 מדיווחי 06/12/2026 — נדחה להמשך
+
+* ציטוטי מקורות לחיצים שנפתחים בספרייה [#711](https://github.com/Hadabadra/madaei-hatanach/issues/711).
+* להקדים את ״זיהוי מודרני״ להסבר בכרטיס [#712](https://github.com/Hadabadra/madaei-hatanach/issues/712).
+* כרטיס אחד המשויך לכמה מדריכים (לוטם/לוט/צרי בצומח ובדומם) במקום כרטיסים מקבילים [#717](https://github.com/Hadabadra/madaei-hatanach/issues/717) [#719](https://github.com/Hadabadra/madaei-hatanach/issues/719).
+* ״גדי״ — מחלוקת אם גדי הוא גם כבש וגם עז או רק עז (אבן עזרא שמות כג, יט) — דורש ערך בבעלי חיים [#721](https://github.com/Hadabadra/madaei-hatanach/issues/721).
+
+
 ### 🐛 באגים ואימות על מכשיר
 * [#42 — אימות על מכשיר אמיתי: לחיצה ימנית, כפתור הסרגל, ו-reader.getCurrentState](https://github.com/Hadabadra/madaei-hatanach/issues/42)
 
@@ -39,7 +47,7 @@
 * כפתור הסרגל ״זיהוי״ — לזהות את הטקסט המסומן גם כשהסימון מתבטל לפני שהאירוע מגיע ([#301](https://github.com/Hadabadra/madaei-hatanach/issues/301))
 * הערות אישיות מהמפרשים על שמעון, משה ויהושע — לבדוק מול הספרייה ולשלב ([#298](https://github.com/Hadabadra/madaei-hatanach/issues/298))
 * קישור otzaria:// שפותח כרטיס מוורד או מדפדפן, בהמשך ל-#173 ([#177](https://github.com/Hadabadra/madaei-hatanach/issues/177))
-* מפת המקומות על הבסיס המשותף Mikvaot/shared — שלב 8: החלפת Leaflet רק אחרי בדיקה באוצריא ([#258](https://github.com/Hadabadra/madaei-hatanach/issues/258))
+* מפת המקומות — הסרת Leaflet לגמרי (המשך שלב 8, [#258](https://github.com/Hadabadra/madaei-hatanach/issues/258)): מ-6.19.0 המפה המשותפת היא ברירת המחדל, ו-Leaflet נשאר רק ב״מפה קלאסית״. נשאר: שכבת לוויין ואריחי OSM מקומיים במפה המשותפת (Hadabadra/Mikvaot shared/map-core), ומפת המסע שבכרטיסי האישים על MapUI עם קווים.
 * עינים למקרא+: מפת האופליין מטושטשת מאז WebP q75 — לחזור לאריחי PNG ([#126](https://github.com/Hadabadra/madaei-hatanach/issues/126), דורש אישור)
 * [#77](https://github.com/Hadabadra/madaei-hatanach/issues/77) — ״שבעים המילים הבודדות״ לרס״ג: שאיבה מלאה של ערכי הספר (נכנס רק ״חלמות״; הספר אינו בעותק הספרייה שבגיטהאב, רק בספריית אוצריא 37)
 
@@ -54,7 +62,7 @@
 * [#517](https://github.com/Hadabadra/madaei-hatanach/issues/517) — זיהוי (בוטני / זואולוגי / מיקום) לכל הערכים שנוספו בסריקה האוטומטית ומסומנים "לא אומת" (צומח, בע״ח, דומם, מקומות): היום יש להם רק השם והמקור בחז״ל. ב-6.11.0 ([#540](https://github.com/Hadabadra/madaei-hatanach/issues/540)) נוסף "זיהוי מודרני" לכל 292 הפריטים בצומח, בע״ח ודומם (מסומן "לא אומת"). נשאר: מקומות שנוספו בסריקה, ומקור לכל זיהוי.
 * [#514](https://github.com/Hadabadra/madaei-hatanach/issues/514) — ערך היום ביומן אוצריא: תיאור וקישור לספרייה. התוסף כבר שולח ליומן את התיאור והמקור (שדה `description`), אבל היומן של אוצריא מציג רק את הכותרת ואת שם התוסף. לבדוק ב-SDK של אוצריא אם יש שדה תיאור/קישור שהיומן מציג, ואם אין — לבקש מצוות אוצריא.
 
-### 💬 מדיווחי משתמשים (6.18.2, 06/12/2026)
+### 💬 מדיווחי משתמשים (6.19.2, 06/12/2026)
 
 * **גאונים וסבוראים — הרחבה מספרות המחקר** ([#723](https://github.com/Hadabadra/madaei-hatanach/issues/723)): להוסיף ראשי ישיבות, דורות וקשרי משפחה נוספים, בדיקה מול מקורות לפני כל ערך (השדה `relations` כבר קיים).
 * **כרטיסים בתוך מדריכים מוטמעים בהיסטוריית הניווט** ([#720](https://github.com/Hadabadra/madaei-hatanach/issues/720)): כרטיס שנפתח בתוך מסגרת של מדריך (לא מהמעטפת) עדיין לא נרשם.
@@ -105,12 +113,10 @@
 ### בקשות משתמשים 02/12/2026 (ממתינות להחלטת בעלת הפרויקט)
 * **אלה בן בעשא והושע בן אלה, מלכי ישראל, אין להם כרטיס במדריך האישים** ([#606](https://github.com/Hadabadra/madaei-hatanach/issues/606)). כשיתווספו, צריך להוסיף את המזהים שלהם ל-KINGS_I ב-shell/guides.js.
 * **אנשים מהתלמוד: הורים, בני זוג וילדים, רבותיו, תלמידיו וחבריו, ועץ** ([#598](https://github.com/Hadabadra/madaei-hatanach/issues/598), [#602](https://github.com/Hadabadra/madaei-hatanach/issues/602)): במדריך אנשים מהתלמוד אין היום שדות כאלה. הקשרים כתובים רק בתוך טקסט ההסבר (״תלמידם של רב ושל שמואל״), וחילוץ אוטומטי מהטקסט יטעה בשמות כפולים (רב יהודה, רבה). צריך מקור מובנה — למשל אינדקס האמוראים של ״יד מלאכי״ או מאגר שמות החכמים — ואחריו אפשר להשתמש בעמוד עץ המשפחה הקיים (6.13.0). **אושר (06/12/2026):** מותר להשתמש בתוכן ״ביוגרפיות״ שבאוצריא ובתוסף ״ביוגרפיות״ (המחבר אישר).
-* **מפה אחת לכל התוספים ממפות ישראל בקוד פתוח** ([#570](https://github.com/Hadabadra/madaei-hatanach/issues/570)): קיימות כבר המפה המשותפת (Hadabadra/Mikvaot shared/) וקובצי מפת ישראל מ-OpenStreetMap ([map-files](https://github.com/Hadabadra/Mikvaot/releases/tag/map-files)); נשאר: החלפת מפת Leaflet של עינים למקרא במפה המשותפת (שלב 8 ב-PLAN-3.0) — אחרי בדיקה באוצריא.
 
 ### 📌 נשאר מבקשות 06/12/2026 ([#667](https://github.com/Hadabadra/madaei-hatanach/issues/667))
 * **תמונות לכל הכרטיסים ותמונות קברים** ([#679](https://github.com/Hadabadra/madaei-hatanach/issues/679), [#680](https://github.com/Hadabadra/madaei-hatanach/issues/680)): ויקישיתוף חוסמת את השרתים של Claude (429). הדרך: להריץ את `_עבודה/scripts/harvest-images-v5.js` בענן (GitHub Actions) או במחשב — הוספת workflow דורשת אישור. במדריך האישים עדיין אין קובץ תמונות (`people-data-images.js`) — צריך להקים אותו לפני תמונות קברים.
 * **מטבעות ומשקלי כסף וזהב לפי תוספות בכורות נ.** ד״ה דמזדבנא ([#665](https://github.com/Hadabadra/madaei-hatanach/issues/665)): להוסיף לכרטיסי המטבעות מתוך הספרייה (דורש קריאה בספריית אוצריא).
-* **החלפת מפת המקומות במפה המשותפת האמיתית** ([#570](https://github.com/Hadabadra/madaei-hatanach/issues/570), [#661](https://github.com/Hadabadra/madaei-hatanach/issues/661)): ״מפה מאוחדת״ כבר פותחת את המפה המשותפת עם קובצי מפת ישראל; נשאר להפוך אותה לברירת המחדל במקום Leaflet (שלב 8), אחרי בדיקה באוצריא.
 * **עוד גאונים וסבוראים וקשרים בין חכמים** ([#684](https://github.com/Hadabadra/madaei-hatanach/issues/684), [#685](https://github.com/Hadabadra/madaei-hatanach/issues/685)): נכנסו 20 סבוראים וגאונים ו-44 קשרים מפורשים; ההמשך — לפי אגרת רב שרירא, סדר הדורות ו״ביוגרפיות״ (המחבר אישר), כל קשר עם מראה מקום.
 
 ### 🔗 קישור לתוספים אחרים מהחנות — הקישור עצמו בוצע (6.14.0–6.15.0); כאן רק מה שתלוי במפתחי התוספים האחרים

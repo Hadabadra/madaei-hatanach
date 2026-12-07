@@ -408,15 +408,15 @@
       let x = 0, y = 0, la = 0, lo = 0; for (const [, pt, p] of arr) { x += p[0]; y += p[1]; la += pt.lat; lo += pt.lon; }
       const n = arr.length; x /= n; y /= n;
       const gl = [...new Set(arr.map(a => a[0].glyph || '•'))].slice(0, 2).join('');
-      pts += `<g data-cluster="${(la / n).toFixed(6)},${(lo / n).toFixed(6)}" style="cursor:zoom-in"><title>${n} נקודות — לחיצה מקרבת</title><circle cx="${f(x)}" cy="${f(y)}" r="${n > 9 ? 13 : 11}" fill="var(--color-primary)" fill-opacity=".9" stroke="var(--color-surface)" stroke-width="2"/>`
-        + `<text x="${f(x)}" y="${f(y + 4)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--color-on-primary, #fff)">${n}${gl.length < 3 ? '' : ''}</text></g>`;
+      pts += `<g data-cluster="${(la / n).toFixed(6)},${(lo / n).toFixed(6)}" style="cursor:zoom-in"><title>${n} נקודות — לחיצה מקרבת</title><circle cx="${f(x)}" cy="${f(y)}" r="${n > 9 ? 9 : 7.5}" fill="var(--color-primary)" fill-opacity=".9" stroke="var(--color-surface)" stroke-width="1.5"/>`
+        + `<text x="${f(x)}" y="${f(y + 3)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--color-on-primary, #fff)">${n}${gl.length < 3 ? '' : ''}</text></g>`;
     }
     for (const [layer, pt, p] of solo) {
       {
         const hl = o.hl != null && String(o.hl) === String(pt.id);
-        pts += `<g data-layer="${esc(layer.id)}" data-id="${esc(pt.id || '')}"><title>${esc(pt.label || layer.id)}</title>${hl ? `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="15" fill="none" stroke="var(--color-primary)" stroke-width="3"/>` : ''}<circle cx="${f(p[0])}" cy="${f(p[1])}" r="9" fill="var(--color-primary)" stroke="var(--color-surface)" stroke-width="2"/>`
-          + `<text x="${f(p[0])}" y="${f(p[1] + 4)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--color-on-primary, #fff)">${esc(layer.glyph || '•')}</text></g>`;
-        if (v.zoom >= 2 && pt.label) pts += `<text x="${f(p[0])}" y="${f(p[1] + 22)}" text-anchor="middle" font-size="10" fill="var(--color-primary)" paint-order="stroke" stroke="var(--color-surface)" stroke-width="3">${esc(pt.label)}</text>`;
+        // נעץ קטן שהחוד שלו בנקודה — לא מסתיר את המפה (gvulot-eruv#33)
+        pts += `<g data-layer="${esc(layer.id)}" data-id="${esc(pt.id || '')}" transform="translate(${f(p[0])} ${f(p[1])})"><title>${esc(pt.label || layer.id)}</title>${hl ? `<circle cy="-9" r="9" fill="none" stroke="var(--color-primary)" stroke-width="2.5"/>` : ''}<path d="M0 0C-1.2-3.4-5-5.6-5-9a5 5 0 0 1 10 0c0 3.4-3.8 5.6-5 9z" fill="var(--color-primary)" stroke="var(--color-surface)" stroke-width="1.3"/><circle cy="-9" r="1.9" fill="var(--color-surface)"/></g>`;
+        if (v.zoom >= 2 && pt.label) pts += `<text x="${f(p[0])}" y="${f(p[1] + 11)}" text-anchor="middle" font-size="10" fill="var(--color-primary)" paint-order="stroke" stroke="var(--color-surface)" stroke-width="3">${esc(pt.label)}</text>`;
       }
     }
     let syn = '', me = '';

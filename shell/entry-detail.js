@@ -844,6 +844,7 @@ async function focusMainMap(lat, lng, zoom, name){
   }
   setTimeout(() => {
     const el = document.getElementById('worldMap');
+    if (window.eyesUnifiedFocus && window.eyesUnifiedFocus(lat, lng)) return;   // המפה המשותפת מוצגת (map-unified.js)
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     if (typeof worldMap === 'undefined' || !worldMap) return;
     const z = Math.min(zoom || 8, (typeof MAP_MAX_ZOOM !== 'undefined' ? MAP_MAX_ZOOM : 12));

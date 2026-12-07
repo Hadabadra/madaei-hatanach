@@ -395,7 +395,7 @@ function renderGuideChips(){
   // שהמשתמש בדיוק סינן — זו הייתה ההתנהגות שדווחה כתקלה.
   const jumpBtn = document.getElementById('jumpToMapChip');
   if (jumpBtn) jumpBtn.addEventListener('click', () => {
-    const el = document.getElementById('worldMap');
+    const el = document.querySelector('.eyes-uni-inline:not([hidden])') || document.getElementById('worldMap');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 }

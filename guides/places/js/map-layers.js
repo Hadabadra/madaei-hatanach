@@ -98,6 +98,7 @@
   function openMapRequest(){
     let r = null; try { r = JSON.parse(sessionStorage.getItem('eyes-open-map') || 'null'); sessionStorage.removeItem('eyes-open-map'); } catch(e){}
     if (!r || !isFinite(r.lat) || !isFinite(r.lon)) return;
+    if (window.eyesUnifiedCenter && window.eyesUnifiedCenter(r.lat, r.lon)) return;   // 6.19.0: המפה המשותפת מוצגת
     worldMap.setView([r.lat, r.lon], Math.max(worldMap.getZoom(), 9));
     const sec = document.getElementById('mapSection'); if (sec) sec.scrollIntoView({ block:'start' });
     L.circleMarker([r.lat, r.lon], { radius: 9, color: 'var(--color-primary, #1a73e8)', weight: 3, fillOpacity: .15 }).addTo(worldMap).bindTooltip('המקום מהמפה של התוסף השני').openTooltip();
