@@ -567,8 +567,9 @@ function renderGuideGrid(filterText){
   guideGrid.innerHTML = html;
   updateGuideFiltersSummary();
   let cardI = 0;
-  Array.from(guideGrid.children).forEach(card => {
-    if (!card.classList.contains('entry-card')) return;
+  // 6.19.1: הכרטיסים יושבים גם בתוך עוטף קטגוריה (#674), לכן querySelectorAll ולא children —
+  // אחרת במצב ״הכל״ (מקובץ לפי קטגוריה) אף כרטיס לא נפתח.
+  guideGrid.querySelectorAll('.entry-card').forEach(card => {
     const entry = flatIdx[cardI++];
     card.addEventListener('click', () => openEntryDetail(entry));
   });
