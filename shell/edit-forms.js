@@ -88,19 +88,30 @@ function openGenericEditForm(entry, catIdOverride){
   const midrashText = (entry.midrash || []).map(m => midrashSource(m) + ' | ' + midrashNote(m) + (m.link ? ' | ' + m.link : '')).join('\n');
   const academicText = (entry.academic || []).map(a => (typeof a === 'string') ? a : (a.citation||a.note||a.text||a.ref||'')).join('\n');
 
+  // #737: כרטיס זיהוי (שם משותף) — רק השם, הסבר קצר והכרטיסים המקושרים. שאר השדות (מקורות, משפחה,
+  // קישורים לספרייה) שייכים לכרטיסים עצמם, ולכן מוסתרים כאן ונשמרים כמו שהם.
+  const disForm = (typeof isDisambigEntry === 'function') && isDisambigEntry(entry);
+  const disIntro = disForm && typeof disambigIntro === 'function' ? disambigIntro(entry) : '';
+  const disList = disForm ? ((Array.isArray(entry.disambig) && entry.disambig.length) ? entry.disambig.map(id => { const t = (typeof findPersonById === 'function') && findPersonById(id); return t ? t.name : id; }) : (typeof disambigVariants === 'function' ? disambigVariants(entry) : [])) : [];
+  const disHtml = disForm ? `
+    <div class="field-label">הסבר קצר</div>
+    <textarea data-dis="intro" class="f-textarea" style="min-height:56px">${esc(disIntro)}</textarea>
+    <div class="field-label">הכרטיסים המקושרים <span class="mini-hint">(שורה לכל כרטיס — השם המדויק של הכרטיס, למשל ״יובב בן יקטן״)</span></div>
+    <textarea data-dis="list" class="f-textarea" style="min-height:90px">${esc(disList.join('\n'))}</textarea>` : '';
   entryModalInner.innerHTML = `
     <h2>עריכת כרטיס: ${esc(entry.name)}</h2>
     <div class="entry-sub">כל השדות פתוחים לעריכה — כולל שדות חסרים. השינויים נשמרים במכשיר זה בלבד, אלא אם תישלח הצעה למפתח.</div>
 
     <div class="field-label">שם הערך</div>
     <input type="text" data-fld="name" value="${esc(entry.name||'')}" class="f-input">
+    ${disForm ? disHtml + '<div hidden>' : ''}
     <div class="field-label">כינויים נוספים <span class="mini-hint">(מופרד בפסיקים)</span></div>
     <input type="text" data-fld="aliases" value="${esc((entry.aliases||[]).join(', '))}" class="f-input">
 
     ${(catsCache[catId] || []).length ? `
     <div class="field-label">תת-קטגוריה</div>
-    <select data-fld="cat" class="f-input">${entry.cat ? '' : '<option value="" selected disabled>— בחרו תת-קטגוריה —</option>'}${(catsCache[catId]||[]).map(c =>
-      `<option value="${esc(c.id)}"${c.id === entry.cat ? ' selected' : ''}>${esc(c.label)}</option>`).join('')}</select>
+    <select data-fld="cat" class="f-input">${(entry.cat && !entry.__isNew) ? '' : '<option value="" selected disabled>— בחרו תת-קטגוריה —</option>'}${(catsCache[catId]||[]).map(c =>
+      `<option value="${esc(c.id)}"${(c.id === entry.cat && !entry.__isNew) ? ' selected' : ''}>${esc(c.label)}</option>`).join('')}</select>
     ` : ''}
 
     ${base.map(inputFor).join('')}
@@ -127,6 +138,7 @@ function openGenericEditForm(entry, catIdOverride){
       <button class="nf-btn secondary" id="addFieldBtn" type="button">＋ הוספת קטגוריה</button>
     </div>
 
+    ${disForm ? '</div>' : ''}
     <div class="field-label">הסבר למפתח <span class="mini-hint">(לא חובה · מה שיניתם, מה מחקתם ולמה, מקור או הערה — נשלח עם ההצעה ולא נשמר בכרטיס)</span></div>
     <textarea id="genEditNote" class="f-textarea" style="min-height:56px" placeholder="למשל: הוספתי את הכינוי לפי רש״י על…"></textarea>
 
@@ -197,7 +209,7 @@ function openGenericEditForm(entry, catIdOverride){
     entryModalInner.querySelectorAll('[data-fsrc]').forEach(el => { const v = el.value.trim(); if (v) out.fsrc[el.dataset.fsrc] = v; });
     // #704: בכרטיס חדש אין ברירת מחדל לתת-קטגוריה — חובה לבחור (אחרת הכול נפל לקטגוריה הראשונה)
     const catSel = entryModalInner.querySelector('select[data-fld="cat"]');
-    if (catSel && !catSel.value){ catSel.focus(); catSel.classList.add('f-missing'); window.alert('בחרו תת-קטגוריה לכרטיס לפני השמירה או השליחה.'); throw new Error('cat-missing'); }
+    if (catSel && !catSel.value && !disForm){ catSel.focus(); catSel.classList.add('f-missing'); window.alert('בחרו תת-קטגוריה לכרטיס לפני השמירה או השליחה.'); throw new Error('cat-missing'); }
     entryModalInner.querySelectorAll('[data-fld]').forEach(el => {
       const k = el.dataset.fld;
       const raw = el.value.trim();
@@ -210,10 +222,24 @@ function openGenericEditForm(entry, catIdOverride){
     entryModalInner.querySelectorAll('[data-multi]').forEach(el => {
       out.multi[el.dataset.multi] = parseMulti(el.dataset.multi, el.value);
     });
+    if (disForm){
+      const intro = (entryModalInner.querySelector('[data-dis="intro"]')||{}).value || '';
+      const list = ((entryModalInner.querySelector('[data-dis="list"]')||{}).value || '').split('\n').map(x => x.trim()).filter(Boolean);
+      out.dis = { intro: intro.trim(), list };
+      delete out.fields.note;   // ההערה נבנית מחדש מההסבר ומהרשימה
+    }
     return out;
   }
 
   function apply(c){
+    if (c.dis){
+      entry.note = (c.dis.intro ? c.dis.intro.replace(/[.\s]+$/, '') + '. ' : '') + 'האישים עצמם: ' + c.dis.list.join(' · ');
+      // שמות ← מזהים (מדויק גם לשמות זהים); כשלא כל השמות נמצאו — הרשימה שבהערה היא הקובעת
+      const ids = c.dis.list.map(n => { const t = (typeof findPersonEntry === 'function') && findPersonEntry(n); return t && t !== entry ? t.id : null; });
+      if (ids.length && ids.every(Boolean)) entry.disambig = ids; else delete entry.disambig;
+      if (!Array.isArray(entry.roles) || entry.roles.indexOf('שם משותף') === -1) entry.roles = ['שם משותף'];
+    }
+    delete entry.__isNew;
     Object.keys(c.fields).forEach(k => {
       if (k === 'name' || k === 'aliases' || k === 'customImage') entry[k] = c.fields[k];
       else writeField(entry, k, c.fields[k]);
@@ -371,8 +397,8 @@ function openGenericProposeForm(prefillName){
       window.alert('כבר קיים ערך בשם "' + name + '" במדריך ' + cat.label + '. לעריכתו — פתחו אותו ולחצו על ✏️.');
       return;
     }
-    const firstCat = (catsCache[catId] || [])[0];
-    const entry = { name: name, aliases: [], cat: firstCat ? firstCat.id : undefined, __origName: name };
+    // #742: כרטיס חדש — בלי תת-קטגוריה מוכנה מראש; הטופס מציג ״— בחרו תת-קטגוריה —״ ולא שומר בלי בחירה
+    const entry = { name: name, aliases: [], __origName: name, __isNew: true };
     const dis = document.getElementById('genNfDisambig');
     if (catId === 'people' && dis && dis.checked){
       // אותו מבנה כמו ערכי ההבחנה הקיימים: התפקיד "שם משותף" והרשימה אחרי "האישים עצמם:" (ר' disambigVariants)
