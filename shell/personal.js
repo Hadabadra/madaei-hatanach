@@ -497,8 +497,14 @@ async function reportDebugLog(entry){
 function reportRouteStatus(r){
   if (!r || !r.ok) return { icon: '❌', cls: 'fail', label: 'לא נשלח — נשמר במכשיר ויישלח שוב' };
   const v = String(r.via || '');
-  if (/webapp|fetch|iframe/.test(v)) return { icon: '✅', cls: 'git', label: 'נשלח בפועל לגיט' + (/otzaria/.test(v) ? ' + הועבר לאוצריא' : '') };
-  if (/otzaria/.test(v)) return { icon: '📤', cls: 'otz', label: 'הועבר לאוצריא — יישלח כשאוצריא מחוברת לרשת, או ייאסף ע״י תוכנת הגמ״ח' };
+  const relay = /webapp|fetch|iframe/.test(v);
+  // #743: אוצריא מחזירה 'sent' (יצא דרך הרשת מהמחשב הזה) או 'queued' (בתור — יוצא כשיש רשת, או נאסף ע״י הגמ״ח),
+  // כמו בהגדרות אוצריא. איסוף הגמ״ח עצמו אינו מדווח לתוסף, ולכן ׳בתור׳ נשאר עד שהפנייה מופיעה בגיט.
+  const otzSent = /otzaria[^)]*\(sent\)/.test(v), otzQueued = /otzaria[^)]*\(queued\)/.test(v);
+  if (relay) return { icon: '✅', cls: 'git', label: 'נשלח דרך הרשת ישירות לגיט' + (otzSent ? ' + דרך אוצריא' : otzQueued ? ' + בתור באוצריא' : '') };
+  if (otzSent) return { icon: '✅', cls: 'git', label: 'נשלח דרך הרשת מאוצריא' };
+  if (otzQueued) return { icon: '📤', cls: 'otz', label: 'בתור באוצריא — יישלח כשתהיה רשת, או ייאסף ע״י תוכנת הגמ״ח' };
+  if (/otzaria/.test(v)) return { icon: '📤', cls: 'otz', label: 'הועבר לאוצריא' };
   return { icon: '✅', cls: 'git', label: 'נשלח' };
 }
 // קישור ל-Issue: הממסר שולח בלי לקבל תשובה (no-cors), ולכן מספר ה-Issue אינו ידוע לתוסף —
@@ -812,8 +818,6 @@ function buildReportPanel(){
     + '<h2>✉️ הודעה למפתח</h2>'
     + '<p class="panel-hint">ההודעה נשלחת ישירות מתוך התוסף — בלי מייל ובלי לצאת לדפדפן. '
     +   'אם אין כרגע חיבור לרשת, היא נשמרת במכשיר ונשלחת לבד בפתיחה הבאה.</p>'
-    + '<p class="panel-hint report-phone">☎️ אין מחשב מחובר? אפשר לדווח גם בטלפון: <b dir="ltr">077-222-75-45</b>, שלוחה <b>1</b> — '
-    +   'משאירים הודעה קולית (שם התוסף, מה הבעיה ומספר לחזרה), והיא עוברת לגיט כמו כל דיווח.</p>'
     + '<select id="reportKind" aria-label="סוג ההודעה">'
     +   REPORT_KINDS.map(k => '<option value="' + esc(k.id) + '">' + esc(k.label) + '</option>').join('')
     + '</select>'

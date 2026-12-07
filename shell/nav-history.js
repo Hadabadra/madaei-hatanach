@@ -20,11 +20,21 @@
   wrap('openMasechetPage', (name) => { guideMeta = { t: 'mas', name: String(name || '') }; });
   wrap('openExternalGuide', (path, title) => { frameMeta = { t: 'ext', path: String(path || ''), title: String(title || '') }; });
   wrap('openCustomHtmlPage', (name) => { frameMeta = { t: 'custom', name: String(name || '') }; });
+  // #720 — גם כרטיס ערך שנפתח נרשם (כרטיס = מצב מעל המסך שמתחתיו)
+  let cardMeta = null;
+  wrap('openEntryDetail', (entry) => {
+    try { const c = typeof catIdOfEntry === 'function' ? catIdOfEntry(entry) : null; const i = c ? dataCache[c].indexOf(entry) : -1; cardMeta = i >= 0 ? { cat: c, i } : null; } catch (e){ cardMeta = null; }
+  });
   wrap('openFamilyTreePage', (entry, src) => { treeMeta = (!src && entry && entry.id) ? { t: 'tree', id: entry.id } : null; });
 
   const isOpen = id => { const e = document.getElementById(id); return !!(e && e.classList.contains('open')); };
   // המסך הנוכחי, מהשכבה העליונה ומטה
   function current(){
+    const base = baseScreen();
+    if (base && cardMeta && isOpen('entryOverlay')) return { ...base, card: { ...cardMeta } };
+    return base;
+  }
+  function baseScreen(){
     if (isOpen('ftPage')) return treeMeta ? { ...treeMeta } : null;
     if (isOpen('frameWrap')) return frameMeta ? { ...frameMeta } : null;
     if (isOpen('guideView')) return guideMeta ? { ...guideMeta } : null;
@@ -54,12 +64,14 @@
     H.restoring = true;
     try {
       hideAll();
+      const e0 = document.getElementById('entryOverlay'); if (e0) e0.classList.remove('open');
       if (s.t === 'talmud') openTalmudView();
       else if (s.t === 'guide'){ guideMeta = s; openGuide.__orig(s.id, null); }
       else if (s.t === 'mas'){ guideMeta = s; openMasechetPage.__orig(s.name); }
       else if (s.t === 'ext'){ frameMeta = s; openExternalGuide.__orig(s.path, s.title); }
       else if (s.t === 'custom'){ frameMeta = s; openCustomHtmlPage.__orig(s.name); }
       else if (s.t === 'tree'){ const p = typeof ftPerson === 'function' && ftPerson(s.id); if (p){ treeMeta = s; openFamilyTreePage.__orig(p); } }
+      if (s.card){ cardMeta = s.card; const en = dataCache[s.card.cat] && dataCache[s.card.cat][s.card.i]; if (en && typeof openEntryDetail === 'function') openEntryDetail.__orig(en); }
     } catch (e){ /* מסך שנעלם (למשל דף אישי שנמחק) — נשארים בדף הבית */ }
     setTimeout(() => { H.restoring = false; paint(); }, 150);
   }
@@ -69,7 +81,7 @@
   }
   window.navHistoryBack = () => go(-1);
   window.navHistoryForward = () => go(1);
-  window.__navState = () => ({ idx: H.idx, list: H.list.map(s => s.t + (s.id ? ':' + s.id : '')) });
+  window.__navState = () => ({ idx: H.idx, list: H.list.map(s => s.t + (s.id ? ':' + s.id : '') + (s.card ? '+card:' + s.card.cat + ':' + s.card.i : '')) });
 
   // ---- כפתורים: בתחילת כל סרגל (בצד ימין), בעיצוב כפתורי הסרגל הקיימים ----
   const BARS = ['.topbar', '#frameBar', '#guideViewBar', '#talmudViewBar', '#ftPage .ftp-bar'];
@@ -88,7 +100,7 @@
   BARS.forEach(sel => addButtons(document.querySelector(sel)));
 
   let tm = null;
-  const WATCH = new Set(['ftPage', 'frameWrap', 'guideView', 'talmudView', 'landing']);
+  const WATCH = new Set(['entryOverlay', 'ftPage', 'frameWrap', 'guideView', 'talmudView', 'landing']);
   new MutationObserver(muts => {
     if (muts.some(m => m.type === 'childList')){ const ftb = document.querySelector('#ftPage .ftp-bar'); if (ftb) addButtons(ftb); }
     if (!muts.some(m => m.type === 'attributes' && WATCH.has(m.target.id))) return;

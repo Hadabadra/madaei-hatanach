@@ -462,6 +462,14 @@ function renderEntryDetailHTML(entry, catIdOverride){
       return t ? `<a href="#" class="xlink group-member" data-goto-cat="${esc(catId)}" data-goto-entry="${esc(t.name)}">${esc(n)}</a>` : `<span class="group-member">${esc(n)}</span>`;
     }).join('') + `</div>`;
   }
+  // 6.20.0 (#741): ״ראו גם״ — קישור לכרטיס באותו מדריך או במדריך אחר (למשל לוט הבושם בדומם ⇄ לוטם בצומח)
+  if (Array.isArray(entry.seeAlso) && entry.seeAlso.length){
+    html += `<div class="field-label">ראו גם</div><div class="group-members">` + entry.seeAlso.map(x => {
+      const g = x.guide || catId, cat = (typeof CATEGORIES !== 'undefined') ? CATEGORIES.find(c => c.id === g) : null;
+      const lbl = esc(x.name) + (g !== catId && cat ? ` <span class="mini-hint">(${esc(cat.label)})</span>` : '');
+      return `<a href="#" class="xlink group-member" data-goto-cat="${esc(g)}" data-goto-entry="${esc(x.name)}">${lbl}</a>`;
+    }).join('') + `</div>`;
+  }
   // 6.18.0 (#654): תיבה ייעודית לשיטות ולמחלוקת — כשיש כמה דעות על אותו פרט
   if (Array.isArray(entry.opinions) && entry.opinions.length && !disambig){
     html += `<div class="field-label">שיטות ומחלוקת</div><div class="opinions-box">` + entry.opinions.map(o => {
@@ -784,9 +792,15 @@ function wireEntryDetail(container, entry, onEdit){
 // תוספות שמגיעות אחרי הרינדור (ביוגרפיה, ״היכן עוד מוזכר״, גימטריה) נוספות לסוף
 // הכרטיס — מזיזים את בלוק המקורות חזרה לסוף בכל פעם, כך שהוא תמיד אחרון.
 function keepSourcesLast(container){
+  // 6.20.0 (#736): הסדר בסוף הכרטיס — המקורות, ״פרטים שאינם במדריך״, ואחריהם, הכי בסוף, כל כפתורי
+  // החיפוש והקישור (חיפוש בספרייה, ״היכן עוד מוזכר״, קישורים לתוספים).
+  const TAIL = ':scope > .entry-sources, :scope > .missing-box, :scope > .otz-mentions, :scope > .mentions-where, :scope > .otz-actions';
+  const rank = el => el.matches('.entry-sources') ? 0 : el.matches('.missing-box') ? 1 : el.matches('.otz-actions') ? 3 : 2;
   const fix = () => {
-    const srcEl = container.querySelector(':scope > .entry-sources');
-    if (srcEl && container.lastElementChild !== srcEl) container.appendChild(srcEl);
+    const tail = [...container.querySelectorAll(TAIL)].sort((a, b) => rank(a) - rank(b));
+    const cur = [...container.children].slice(-tail.length);
+    if (tail.length && tail.every((el, i) => cur[i] === el)) return;
+    tail.forEach(el => container.appendChild(el));
   };
   fix();
   if (container.__srcObserver || typeof MutationObserver === 'undefined') return;
