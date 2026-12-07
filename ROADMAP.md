@@ -24,6 +24,14 @@
 
 *כל שורה = פנייה ב-GitHub. לחיצה פותחת אותה. הפירוט המלא של כל נושא נמצא בסבבים שלמטה.*
 
+### 🆕 מדיווחי 06/12/2026 — נדחה להמשך
+
+* ציטוטי מקורות לחיצים שנפתחים בספרייה [#711](https://github.com/Hadabadra/madaei-hatanach/issues/711).
+* להקדים את ״זיהוי מודרני״ להסבר בכרטיס [#712](https://github.com/Hadabadra/madaei-hatanach/issues/712).
+* כרטיס אחד המשויך לכמה מדריכים (לוטם/לוט/צרי בצומח ובדומם) במקום כרטיסים מקבילים [#717](https://github.com/Hadabadra/madaei-hatanach/issues/717) [#719](https://github.com/Hadabadra/madaei-hatanach/issues/719).
+* ״גדי״ — מחלוקת אם גדי הוא גם כבש וגם עז או רק עז (אבן עזרא שמות כג, יט) — דורש ערך בבעלי חיים [#721](https://github.com/Hadabadra/madaei-hatanach/issues/721).
+
+
 ### 🐛 באגים ואימות על מכשיר
 * [#42 — אימות על מכשיר אמיתי: לחיצה ימנית, כפתור הסרגל, ו-reader.getCurrentState](https://github.com/Hadabadra/madaei-hatanach/issues/42)
 

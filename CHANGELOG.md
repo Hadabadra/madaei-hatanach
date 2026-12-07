@@ -2,6 +2,17 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.18.1 — תיקוני תוכן מדיווחי משתמשים
+
+**תיקוני קטגוריות ומקורות בדומם, בצומח ובאישים**
+
+* **בגדים:** טלית, סודר, חלוק, מעפורת וסדין עברו מ״בגדי כהונה״ ל״בגדים ומנעלים״ — בבגדי כהונה נשארו רק ארבעת בגדי ההדיוט ושמונת בגדי הכהן הגדול [#708](https://github.com/Hadabadra/madaei-hatanach/issues/708).
+* **קיסטון** עבר ל״כלי קיבול ונוזלים״ [#709](https://github.com/Hadabadra/madaei-hatanach/issues/709); **פולר** עבר ל״מטבעות״ והזיהוי תוקן ממקל למטבע, לפי מתנות כהונה [#710](https://github.com/Hadabadra/madaei-hatanach/issues/710).
+* **נכאת, לוט (בושם), לוטם וצרי:** נוספו דברי רש״י והרמב״ם בחלק הזיהוי ובמקורות [#714](https://github.com/Hadabadra/madaei-hatanach/issues/714) [#715](https://github.com/Hadabadra/madaei-hatanach/issues/715) [#716](https://github.com/Hadabadra/madaei-hatanach/issues/716); לוט (בושם) עבר ל״סממנים וקטורת״; לוטם עבר בצומח ל״בשמים וקטורת״ ונוספו לו הפסוקים והכינוי ״לט״ [#717](https://github.com/Hadabadra/madaei-hatanach/issues/717) [#718](https://github.com/Hadabadra/madaei-hatanach/issues/718); נוסף כרטיס ״צרי״ בדומם המפנה לערך בצומח [#719](https://github.com/Hadabadra/madaei-hatanach/issues/719).
+* **פוטי פרע:** נוסף האב (אחירם) והתפקיד (כהן און) לפי ספר הישר, ונוספה הערה שיש דעות בחז״ל שהוא פוטיפר [#713](https://github.com/Hadabadra/madaei-hatanach/issues/713).
+* **יובב:** הכרטיס פוצל — יובב בן יקטן, ו״יובב בן זרח״ מלך אדום מבצרה (בראשית לו, לג), עם רש״י [#727](https://github.com/Hadabadra/madaei-hatanach/issues/727).
+* **פורני:** כבר מסווג כ״כלי בישול ואפייה״, ובכרטיס חדש חובה לבחור תת-קטגוריה (מ-6.18.0) [#707](https://github.com/Hadabadra/madaei-hatanach/issues/707).
+
 ## 6.18.0 — כ״ו בכסלו תשפ״ז (06/12/2026)
 
 **עמודי ספרי התנ״ך, אנשי התלמוד והגאונים, מראה חדש ודיווחי משתמשים**
