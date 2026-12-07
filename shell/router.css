@@ -2325,3 +2325,17 @@ body.entry-in-guide .side-nav .entry-tool-btn { padding: .15em .35em; line-heigh
 }
 .hb-navbtn:hover:not(:disabled) { background: var(--color-surface-container-high); }
 .hb-navbtn:disabled { opacity: .4; cursor: default; }
+
+/* 6.21.0 (#755, #756): הסבר מקיף על קטגוריה */
+.cat-about-box { max-width: 46em; }
+.cat-about-body h3 { font-size: 1.02em; margin: 1em 0 .35em; color: var(--color-primary); }
+.cat-about-body h4 { font-size: .95em; margin: .4em 0 .2em; }
+.cat-about-body p, .cat-about-body li { line-height: 1.65; }
+.cat-about-body ul, .cat-about-body ol { padding-inline-start: 1.4em; margin: .3em 0; }
+.cat-about-blurb { font-weight: 600; }
+.cat-about-links { display: flex; flex-wrap: wrap; gap: .35em; }
+.cat-about-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
+.cat-about-cols ol { font-size: .92em; }
+.sec-info { background: none; border: none; color: var(--color-primary); cursor: pointer; font-size: 1em; padding: 0 .3em; border-radius: var(--radius-sm); }
+.sec-info:hover { background: var(--color-primary-subtle); }
+.cat-about-body .muted { opacity: .75; font-size: .9em; }

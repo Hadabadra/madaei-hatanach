@@ -374,12 +374,15 @@ function renderGuideChips(){
       const n = counted.filter(e => e.cat === c.id).length;
       return `<button class="chip${activeGuideChips.has(c.id)?' active':''}" data-chip="${esc(c.id)}">${esc(c.label)} (${n})</button>`;
     }).join('');
+  // 6.21.0 (#755): כשנבחרה קטגוריה אחת — צ׳יפ להסבר עליה
+  if (activeGuideChips.size === 1){ const only = [...activeGuideChips][0]; guideChips.insertAdjacentHTML('beforeend', `<button class="chip chip-info" data-cat-info="${esc(only)}" title="הסבר מקיף על הקטגוריה">ⓘ על הקטגוריה</button>`); }
   // במקומות: כפתור קפיצה ישירה למפה שבסוף הרשימה
   if (currentGuideCat && currentGuideCat.id === 'places'){
     guideChips.insertAdjacentHTML('beforeend', '<button class="chip chip-map" id="jumpToMapChip" title="למפה" aria-label="למפה">🗺️</button>');
   }
   guideChips.querySelectorAll('.chip').forEach(btn => {
     if (btn.id === 'jumpToMapChip') return;
+    if (btn.dataset.catInfo){ btn.addEventListener('click', () => openCatAbout(btn.dataset.catInfo)); return; }
     btn.addEventListener('click', () => {
       // 'הכל' מנקה; קטגוריה מתווספת/מוסרת, כך שאפשר לבחור כמה יחד.
       const id = btn.dataset.chip;
@@ -542,7 +545,7 @@ function renderGuideGrid(filterText){
       const items = list.filter(e => e.cat === c.id);
       if (!items.length) return;
       const isC = collapsed.has(c.id);
-      html += `<div class="entry-section-head sec-toggle${isC ? ' collapsed' : ''}" data-sec="${esc(c.id)}" role="button" tabindex="0" aria-expanded="${!isC}" title="לחיצה: ${isC ? 'הרחבה' : 'כיווץ לשם בלבד'}"><span class="sec-chevron" aria-hidden="true">${isC ? '◂' : '▾'}</span><span class="entry-section-num">${esc(c.num||'')}</span><h3>${esc(c.label)}</h3><span class="sec-count">${items.length}</span>${firstHead ? `<button type="button" class="sec-all" data-sec-all="1">${collapsed.size ? 'הרחבת הכל' : 'כיווץ הכל'}</button>` : ''}</div>`;
+      html += `<div class="entry-section-head sec-toggle${isC ? ' collapsed' : ''}" data-sec="${esc(c.id)}" role="button" tabindex="0" aria-expanded="${!isC}" title="לחיצה: ${isC ? 'הרחבה' : 'כיווץ לשם בלבד'}"><span class="sec-chevron" aria-hidden="true">${isC ? '◂' : '▾'}</span><span class="entry-section-num">${esc(c.num||'')}</span><h3>${esc(c.label)}</h3><button type="button" class="sec-info" data-cat-info="${esc(c.id)}" title="הסבר על הקטגוריה" aria-label="הסבר על הקטגוריה ${esc(c.label)}">ⓘ</button><span class="sec-count">${items.length}</span>${firstHead ? `<button type="button" class="sec-all" data-sec-all="1">${collapsed.size ? 'הרחבת הכל' : 'כיווץ הכל'}</button>` : ''}</div>`;
       firstHead = false;
       html += `<div class="entry-section-body${isC ? ' collapsed' : ''}" data-sec-body="${esc(c.id)}">`;
       items.forEach(entry => { html += entryCardHTML(entry); flatIdx.push(entry); });
@@ -664,6 +667,9 @@ function guideCollapsedKey(){ return 'mh_collapsed_' + ((currentGuideCat && curr
 function guideCollapsedSet(){ try { return new Set(JSON.parse(localStorage.getItem(guideCollapsedKey()) || '[]')); } catch(e){ return new Set(); } }
 function guideCollapsedSave(set){ try { localStorage.setItem(guideCollapsedKey(), JSON.stringify([...set])); } catch(e){} }
 guideGrid.addEventListener('click', ev => {
+  // 6.21.0 (#755): ⓘ בכותרת הקטגוריה — הסבר מקיף, בלי לכווץ
+  const info = ev.target.closest('[data-cat-info]');
+  if (info){ ev.stopPropagation(); if (typeof openCatAbout === 'function') openCatAbout(info.dataset.catInfo); return; }
   const all = ev.target.closest('[data-sec-all]');
   if (all){
     ev.stopPropagation();

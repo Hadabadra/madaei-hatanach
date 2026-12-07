@@ -1,0 +1,15 @@
+{
+  "_הסבר": "שאילתות מדויקות ל-Openverse (מקור: ויקישיתוף בלבד, רישיון חופשי). must = מילה שחייבת להופיע בכותרת התמונה. ערכים בלי זיהוי ודאי או יצורי אגדה — בכוונה לא כאן (#750).",
+  "פסיון": {"q": "Phasianus colchicus", "must": ["phasianus", "pheasant"]},
+  "שליו": {"q": "Coturnix coturnix", "must": ["coturnix", "quail"]},
+  "טווס": {"q": "Pavo cristatus", "must": ["pavo", "peacock", "peafowl"]},
+  "סרטן": {"q": "Potamon potamios", "must": ["potamon"]},
+  "גמלניתא": {"q": "Mantis religiosa", "must": ["mantis"]},
+  "חיפושתא": {"q": "Coleoptera beetle", "must": ["beetle", "coleoptera"]},
+  "כנימה": {"q": "Aphid colony", "must": ["aphid", "aphis"]},
+  "קפוף": {"q": "Athene noctua", "must": ["athene", "little owl"]},
+  "טרית": {"q": "Sardina pilchardus", "must": ["sardin"]},
+  "שיבוטא": {"q": "Arabibarbus grypus", "must": ["grypus", "shabout", "arabibarbus"]},
+  "יבחוש": {"q": "Culicidae larvae", "must": ["larva"]},
+  "זבוגי": {"q": "Musca domestica", "must": ["musca", "housefly", "house fly"]}
+}
