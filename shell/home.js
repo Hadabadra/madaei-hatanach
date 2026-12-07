@@ -703,7 +703,7 @@ function renderDailyEventBody(){
   const today = sel ? eventsForDate(sel) : eventsForToday();
   let html = sel
     ? `<p class="panel-hint">לפי התאריך שנבחר ביומן של אוצריא: ${esc(t.dayLetters)}' ${esc(t.monthName)} ${esc(hebYearStr(t.raw.year))} (${esc(sel.toLocaleDateString('he-IL'))}) · <a href="#" id="dailyBackToToday">חזרה להיום</a></p>`
-    : `<p class="panel-hint">היום ${esc(t.dayLetters)}' ${esc(t.monthName)} ${esc(hebYearStr(t.raw.year))} (${esc(gregDateStr())})</p>`;
+    : `<p class="panel-hint">היום ${esc(t.dayLetters)}' ${esc(t.monthName)} ${esc(hebYearStr(t.raw.year))} (${esc(gregDateStr())}) · שנת ${shtarotYear(t.raw.year)} למנין שטרות</p>`;
   if (today.length){
     html += '<div class="field-label">מאורעות התנ״ך והתלמוד היום</div>' + today.map(ev => dateEventRow(ev, t.monthName)).join('');
   } else {
@@ -744,10 +744,8 @@ function renderDailyEventBody(){
       + items.map(ev => dateEventRow(ev, month)).join('') + '</details>';
   });
   html += '<p class="mini-note" style="margin-top:14px;" data-i18n="dailyEventsNote">'
-    + 'הרשימה התחילה על בסיס תוסף ״ביוגרפיות״ מאת Yair Daniel, ונוספה עליה '
-    + '<b>מסכת בכורות</b> לטובת לומדי הדף היומי. חלק מהרשומות ממקורות נוספים '
-    + '(ר׳ מקור בכל רשומה).<br>'
-    + 'אי״ה בסבב התוכן ייכנסו כל התאריכים שבתנ״ך, במשנה ובתלמוד. '
+    // 6.22.1 (#777): ההערה הישנה הוסרה; נשאר קרדיט קצר בלבד
+    + 'המקור — בכל רשומה. חלק מהרשימה מבוסס על תוסף ״ביוגרפיות״ מאת Yair Daniel.<br>'
     + 'מצאתם תאריך שאינו כאן? אפשר להוסיף אותו בעצמכם (＋ למעלה), או '
     + '<a href="#" id="dailyEventReportLink">לשלוח לנו דיווח</a> ונוסיף אותו לכולם.'
     + '</p>';
@@ -779,6 +777,7 @@ function renderDailyEventBody(){
 if (dailyEventLabel){
   const t = todayHebrew();
   dailyEventLabel.textContent = 'ערך היום — ' + t.dayLetters + "' " + t.monthName + ' ' + hebYearStr(t.raw.year) + ' (' + gregDateStr() + ')';
+  dailyEventLabel.title = 'שנת ' + shtarotYear(t.raw.year) + ' למנין שטרות';
 }
 // טיימר בית המקדש - מועתק כלשונו מ-guides/beithamikdash/view.html:1024 (רק ה-DOM
 // updates זהים; שם רץ תמיד, כאן רק כשהפאנל פתוח - אין טעם ב-setInterval ברקע).

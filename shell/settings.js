@@ -12,7 +12,7 @@ const PREFS_KEY = 'madaei_hatanach_ui_prefs_v1';
 // pubEvents/pubChurban/pubAhead/pubBack — פרסום ליומן של אוצריא. ברירות המחדל
 // 4.16.1: כבויות כברירת מחדל (בקשת בעלת הפרויקט — יש למי שזה מפריע); מפעילים בהגדרות.
 const DEFAULT_PREFS = { look: '2027', theme: 'otzaria', font: 'otzaria', scale: 100, density: 'normal', cardImg: true, entrySide: true, filtersSide: false, filtersClosed: false, resultsPopup: true, divineName: 'he',
-  pubEvents: false, pubChurban: false, pubAhead: 365, pubBack: 7, shemMode: 'hyphen', shemScope: 'all', shemAggr: true };
+  dayChange: 'midnight', dayChangeAt: '20:00', pubEvents: false, pubChurban: false, pubAhead: 365, pubBack: 7, shemMode: 'hyphen', shemScope: 'all', shemAggr: true };
 let uiPrefs = Object.assign({}, DEFAULT_PREFS);
 let otzariaTheme = null; // ה-theme האחרון שהתקבל מאוצריא (boot / theme.changed)
 
@@ -411,8 +411,11 @@ function wireSettings(){
     if (btn) btn.disabled = true;
     try {
       try { await storageSetJson(PUBLISH_LAST_RUN_KEY, null); } catch(e){}
+      // 6.22.1 (#754): ״החל כעת״ מפרסם הכול מחדש — גם מה שהתוסף חשב שכבר פורסם (אחרי איפוס היומן באוצריא זה נעלם ממנו)
+      try { if (typeof PUBLISHED_KEYS_KEY !== 'undefined') await storageSetJson(PUBLISHED_KEYS_KEY, null); } catch(e){}
       const r = (typeof publishUpcomingEventsNow === 'function') ? await publishUpcomingEventsNow()
         : (typeof publishUpcomingEvents === 'function' ? await publishUpcomingEvents() : null);
+      if (el && r && r.failed && !r.total){ el.textContent = 'הפרסום ליומן נכשל' + (r.error ? ': ' + r.error : '') + ' — אפשר לדווח מהתוסף'; return; }
       if (el) el.textContent = (r && typeof r.total === 'number')
         ? (r.total ? 'היומן עודכן ✓ — ' + r.total + ' מאורעות מופיעים ביומן של אוצריא בתאריכים שלהם (אם היומן פתוח — סגרו ופתחו אותו)'
                    : 'היומן עודכן — אין מאורעות לפרסם לפי ההגדרות שנבחרו')
@@ -426,6 +429,15 @@ function wireSettings(){
       setTimeout(() => { const e2 = pubStatus(); if (e2 && e2.textContent !== 'מעדכן את היומן…') e2.textContent = ''; }, 9000);
     }
   };
+  // 6.22.1 (#776): מתי מתחלף ״ערך היום״
+  const dcSel = document.querySelector('#setDayChange select'), dcAt = document.getElementById('setDayChangeAt');
+  if (dcSel){
+    dcSel.value = uiPrefs.dayChange || 'midnight';
+    if (dcAt){ dcAt.value = uiPrefs.dayChangeAt || '20:00'; dcAt.style.display = dcSel.value === 'manual' ? '' : 'none'; }
+    const redraw = () => { try { if (typeof renderDailyEventBody === 'function') renderDailyEventBody(); } catch(e){} };
+    dcSel.addEventListener('change', () => { setPref('dayChange', dcSel.value); if (dcAt) dcAt.style.display = dcSel.value === 'manual' ? '' : 'none'; redraw(); });
+    if (dcAt) dcAt.addEventListener('change', () => { if (/^\d{1,2}:\d{2}$/.test(dcAt.value)){ setPref('dayChangeAt', dcAt.value); redraw(); } });
+  }
   const applyBtn = document.getElementById('setPubApplyBtn');
   if (applyBtn) applyBtn.addEventListener('click', republishCalendar);
   const peW = document.getElementById('setPubEvents');
