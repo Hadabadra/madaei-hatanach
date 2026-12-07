@@ -310,6 +310,12 @@
       };
     };
     if (T('tiles')) { fmt = 'MBTiles'; lookup = await mk('tiles', 'zoom_level', 'tile_column', 'tile_row', 'tile_data'); }
+    if (!lookup && T('tiles_shallow') && T('tiles_data')) {   // MBTiles של Planetiler: tiles הוא VIEW, tiles_shallow בלי rowid
+      fmt = 'MBTiles';
+      const sh = T('tiles_shallow'), SC = cols(sh.sql).map(c => c.n), dt = T('tiles_data'), DC = cols(dt.sql).map(c => c.n);
+      const di = SC.indexOf('tile_data_id'), bi = DC.indexOf('tile_data');
+      lookup = async (z, x, y) => { const r = await byIndex(sh.root, [z, x, y]); if (!r || r[di] == null) return null; const row = await byRowid(dt.root, r[di]); return row && row[bi]; };
+    }
     if (!lookup && T('map') && T('images')) {   // MBTiles עם map + images
       fmt = 'MBTiles';
       const m = await mk('map', 'zoom_level', 'tile_column', 'tile_row', 'tile_id'), it = T('images'), IC = cols(it.sql), ix = idxFor('images', ['tile_id']) || autoIdx('images', ['tile_id']);
@@ -460,5 +466,5 @@
   /** מיקום מפות Windows (לזיהוי בלבד — הקבצים מוצפנים) */
   const WINDOWS_MAPS = ['C:\\ProgramData\\Maps', '%LOCALAPPDATA%\\Packages\\Microsoft.WindowsMaps_8wekyb3d8bbwe\\LocalState'];
 
-  return { VERSION: '1.1.0', EXTS, pick, reopen, openUrl, tilesSVG, vectorFromText, parseKML, parseGPX, parseCSV, topoToGeo, zxyToId, WINDOWS_MAPS, windowsHint };
+  return { VERSION: '1.2.0', EXTS, pick, reopen, openUrl, tilesSVG, vectorFromText, parseKML, parseGPX, parseCSV, topoToGeo, zxyToId, WINDOWS_MAPS, windowsHint };
 });

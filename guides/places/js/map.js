@@ -255,6 +255,8 @@ function buildMarkers(){
 }
 
 function currentVisibleIdxSet(){
+  // בעמוד הראשי (shell/guides.js) אין רשימת .category-section: DATA כבר מסונן, וכל הערכים בו מוצגים
+  if(!document.querySelector('.category-section')) return new Set(DATA.map((_, i)=>i));
   const set = new Set();
   document.querySelectorAll('.category-section:not(.hidden) .card:not(.hidden)').forEach(card=>{
     set.add(parseInt(card.dataset.idx));
