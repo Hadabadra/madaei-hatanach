@@ -52,7 +52,7 @@
   const nameOf = c => ((c.querySelector('.entry-card-name') || {}).textContent || '').trim();
   const applySeen = () => {
     const set = seen[catNow()] || [];
-    document.querySelectorAll('#guideGrid > .entry-card').forEach(c => c.classList.toggle('seen', set.indexOf(nameOf(c)) >= 0));
+    document.querySelectorAll('#guideGrid .entry-card').forEach(c => c.classList.toggle('seen', set.indexOf(nameOf(c)) >= 0));
   };
   const addSeen = c => {
     const cat = catNow(), n = nameOf(c); if (!cat || !n) return;
@@ -63,10 +63,10 @@
   const gridEl = document.getElementById('guideGrid');
   if (gridEl) new MutationObserver(applySeen).observe(gridEl, { childList: true });
 
-  const cards = () => Array.from(document.querySelectorAll('#guideGrid > .entry-card'))
+  const cards = () => Array.from(document.querySelectorAll('#guideGrid .entry-card'))
     .filter(c => c.getClientRects().length > 0);
   const mark = c => {
-    document.querySelectorAll('#guideGrid > .entry-card.side-active').forEach(x => x.classList.remove('side-active'));
+    document.querySelectorAll('#guideGrid .entry-card.side-active').forEach(x => x.classList.remove('side-active'));
     curCard = c || null;
     if (curCard) { addSeen(curCard); curCard.classList.add('side-active'); curCard.scrollIntoView({ block: 'nearest' }); }
   };
@@ -96,7 +96,7 @@
 
   // לחיצה על כרטיסייה במדריך: מצב צד, ולחיצה חוזרת סוגרת
   document.addEventListener('click', ev => {
-    const c = ev.target.closest && ev.target.closest('#guideGrid > .entry-card');
+    const c = ev.target.closest && ev.target.closest('#guideGrid .entry-card');
     if (!c) return;
     if (WIDE() && c === curCard && ov.classList.contains('open')) {
       ev.stopImmediatePropagation(); ov.classList.remove('open'); return;

@@ -87,7 +87,12 @@ function openEntryCardByName(name, tries){
   tries = tries || 0;
   const norm = t => String(t || '').replace(/[\u0591-\u05C7]/g, '').trim();
   const want = norm(name);
-  const cards = Array.from(document.querySelectorAll('#guideGrid > .entry-card'));
+  // 6.20.0 (#741): קודם לפי הנתונים — מדויק גם כשהכרטיס לא מוצג ברשת (סינון/חיפוש/גלילה)
+  const data = (typeof dataCache !== 'undefined' && typeof currentGuideCat !== 'undefined' && currentGuideCat) ? (dataCache[currentGuideCat.id] || []) : [];
+  const byData = data.find(e => norm(e.name) === want) || data.find(e => (e.aliases || []).some(a => norm(a) === want));
+  if (byData && typeof openEntryDetail === 'function') { openEntryDetail(byData); return; }
+  if (!data.length && tries < 20) { setTimeout(() => openEntryCardByName(name, tries + 1), 150); return; }
+  const cards = Array.from(document.querySelectorAll('#guideGrid .entry-card'));
   const hit = cards.find(c => { const h = c.querySelector('.entry-card-name'); return norm(h ? h.textContent : c.textContent.split('\n')[0]) === want; })
     || cards.find(c => norm(c.textContent).startsWith(want));
   if (hit) { hit.click(); return; }

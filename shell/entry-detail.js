@@ -462,6 +462,14 @@ function renderEntryDetailHTML(entry, catIdOverride){
       return t ? `<a href="#" class="xlink group-member" data-goto-cat="${esc(catId)}" data-goto-entry="${esc(t.name)}">${esc(n)}</a>` : `<span class="group-member">${esc(n)}</span>`;
     }).join('') + `</div>`;
   }
+  // 6.20.0 (#741): ״ראו גם״ — קישור לכרטיס באותו מדריך או במדריך אחר (למשל לוט הבושם בדומם ⇄ לוטם בצומח)
+  if (Array.isArray(entry.seeAlso) && entry.seeAlso.length){
+    html += `<div class="field-label">ראו גם</div><div class="group-members">` + entry.seeAlso.map(x => {
+      const g = x.guide || catId, cat = (typeof CATEGORIES !== 'undefined') ? CATEGORIES.find(c => c.id === g) : null;
+      const lbl = esc(x.name) + (g !== catId && cat ? ` <span class="mini-hint">(${esc(cat.label)})</span>` : '');
+      return `<a href="#" class="xlink group-member" data-goto-cat="${esc(g)}" data-goto-entry="${esc(x.name)}">${lbl}</a>`;
+    }).join('') + `</div>`;
+  }
   // 6.18.0 (#654): תיבה ייעודית לשיטות ולמחלוקת — כשיש כמה דעות על אותו פרט
   if (Array.isArray(entry.opinions) && entry.opinions.length && !disambig){
     html += `<div class="field-label">שיטות ומחלוקת</div><div class="opinions-box">` + entry.opinions.map(o => {
