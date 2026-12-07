@@ -2,6 +2,21 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.20.0 — כ״ז בכסלו תשפ״ז (07/12/2026)
+
+**תיקוני כרטיסים ועריכה, עבודת חיים אליעזר שלמה, היסטוריית כרטיסים**
+
+* **כפתורי החיפוש והקישור בסוף הכרטיס**, אחרי כל המקורות [#736](https://github.com/Hadabadra/madaei-hatanach/issues/736); ״פתיחה בחיפוש של אוצריא״ מעביר עכשיו את מילת החיפוש [#740](https://github.com/Hadabadra/madaei-hatanach/issues/740)
+* **עריכת כרטיס זיהוי:** רק הסבר קצר והכרטיסים המקושרים — בלי מקורות, משפחה וקישורים לספרייה [#737](https://github.com/Hadabadra/madaei-hatanach/issues/737)
+* **כרטיס חדש** נפתח עם ״— בחרו תת-קטגוריה —״ ולא בקטגוריה הראשונה [#742](https://github.com/Hadabadra/madaei-hatanach/issues/742)
+* **צרי, נכאת ולוט** בסממנים וקטורת בדומם, ותיבת ״ראו גם״ עם קישור בין לוט (בושם) ללוטם בצומח [#741](https://github.com/Hadabadra/madaei-hatanach/issues/741)
+* **היסטוריית הפניות:** ״נשלח דרך הרשת מאוצריא״ או ״בתור — יישלח כשתהיה רשת, או ייאסף ע״י הגמ״ח״ [#743](https://github.com/Hadabadra/madaei-hatanach/issues/743)
+* **חזרה וקדימה זוכרות גם כרטיסים** [#720](https://github.com/Hadabadra/madaei-hatanach/issues/720); **סינון לפי דור** לתנאים ולאמוראים [#722](https://github.com/Hadabadra/madaei-hatanach/issues/722) ולפי מאה לגאונים ולסבוראים [#723](https://github.com/Hadabadra/madaei-hatanach/issues/723); כפתורי **בית המקדש** פותחים במקום המדויק [#724](https://github.com/Hadabadra/madaei-hatanach/issues/724) — מאת חיים אליעזר שלמה
+* **תיקוני תוכן מדיווחי משתמשים** (חיים אליעזר שלמה): בגדי כהונה ובגדים רגילים, קיסטון, פולר, פוטי פרע, יובב בן זרח, נכאת/לוט/לוטם/צרי [#708](https://github.com/Hadabadra/madaei-hatanach/issues/708) [#709](https://github.com/Hadabadra/madaei-hatanach/issues/709) [#710](https://github.com/Hadabadra/madaei-hatanach/issues/710) [#713](https://github.com/Hadabadra/madaei-hatanach/issues/713) [#714](https://github.com/Hadabadra/madaei-hatanach/issues/714) [#717](https://github.com/Hadabadra/madaei-hatanach/issues/717) [#727](https://github.com/Hadabadra/madaei-hatanach/issues/727)
+* **הוסר זמנית מספר הדיווח בטלפון**, עד שהשלוחה תיבדק [#735](https://github.com/Hadabadra/madaei-hatanach/issues/735)
+
+_נארז ע״י: C_
+
 ## 6.19.1 — כ״ז בכסלו תשפ״ז (07/12/2026)
 
 **תיקון דחוף: כרטיסים לא נפתחו במצב ״הכל״**
