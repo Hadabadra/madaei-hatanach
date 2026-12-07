@@ -513,13 +513,39 @@ function reportIssueSearchUrl(r){
   const q = 'is:issue "' + String((r && r.title) || '').replace(/"/g, '').slice(0, 80) + '"';
   return REPORT_ISSUES_URL + '?q=' + encodeURIComponent(q);
 }
+// #752: מספר ה-Issue מתעדכן לבד — בכל פתיחה של ההיסטוריה, לפניות שנשלחו ועוד אין להן מספר, חיפוש לפי הכותרת
+// ב-api.github.com/search/issues (ב-allowlist). עד 8 פניות בכל פעם (מגבלת החיפוש בלי הזדהות). בלי רשת — מדלגים בשקט.
+const REPORT_ISSUES_SEARCH = 'https://api.github.com/search/issues?q=';
+function markRowIssue(body, i, r){
+  const el = body.querySelector('.rep-hist[data-ri="' + i + '"]'); if (!el || el.querySelector('.rep-issue-no')) return;
+  const sp = document.createElement('span'); sp.className = 'rep-issue-no'; sp.textContent = ' · #' + r.issue + (r.issueState === 'closed' ? ' (טופל)' : '');
+  el.appendChild(sp);
+}
+async function resolveReportIssues(log, rows, body){
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  const fetchJson = typeof coinFetchJson === 'function' ? coinFetchJson : (u => fetch(u).then(x => { if (!x.ok) throw new Error('http'); return x.json(); }));
+  let changed = false, tries = 0;
+  for (let i = 0; i < rows.length && tries < 8; i++){
+    const r = rows[i];
+    if (!r || !r.ok || !r.title || (r.issue && r.issueState === 'closed')) continue;
+    tries++;
+    try {
+      const q = 'repo:Hadabadra/madaei-hatanach is:issue in:title "' + String(r.title).replace(/"/g, '').slice(0, 80) + '"';
+      const res = await fetchJson(REPORT_ISSUES_SEARCH + encodeURIComponent(q) + '&per_page=1');
+      const it = res && res.items && res.items[0];
+      if (it && it.number && (it.number !== r.issue || it.state !== r.issueState)){ r.issue = it.number; r.issueState = it.state; changed = true; markRowIssue(body, i, r); }
+    } catch(e){ break; }
+  }
+  if (!changed) return;
+  try { if (hasOtzaria()) await storageSetJson(REPORT_DEBUG_KEY, log); else localStorage.setItem(REPORT_DEBUG_KEY, JSON.stringify(log)); } catch(e){}
+}
 function openReportHistoryItem(r){
   if (!r) return;
   const st = reportRouteStatus(r);
-  const url = reportIssueSearchUrl(r);
+  const url = r.issue ? REPORT_ISSUES_URL + '/' + r.issue : reportIssueSearchUrl(r);
   const html = '<div class="rep-hist-full"><p><b>' + esc(r.title || '') + '</b></p>'
     + '<p class="mini-note">' + esc(fmtDate(r.at)) + (r.kind ? ' · ' + esc(r.kind) : '') + '</p>'
-    + '<p><span class="rep-st rep-st-' + st.cls + '">' + st.icon + ' ' + esc(st.label) + '</span></p>'
+    + '<p><span class="rep-st rep-st-' + st.cls + '">' + st.icon + ' ' + esc(st.label) + '</span>' + (r.issue ? ' · פנייה #' + r.issue + (r.issueState === 'closed' ? ' — טופלה ונסגרה' : ' — פתוחה') : '') + '</p>'
     + (r.details ? '<pre class="rep-hist-body">' + esc(r.details) + '</pre>' : '<p class="mini-note">התוכן המלא לא נשמר בגרסאות שלפני 6.18.0.</p>')
     + (r.ok ? '<p><a href="' + esc(url) + '" data-external-link="' + esc(url) + '" data-requires-net>↗ הפנייה והתגובות עליה בגיט</a></p>' : '<p class="mini-note">' + esc(r.err || '') + '</p>')
     + '<p class="mini-note">לתשובה — הגיבו בגיט או שלחו פנייה חדשה מתוקנת מהתוסף. מייל חוזר אינו מגיע לגיט.</p></div>';
@@ -1436,6 +1462,8 @@ function appendReportDiagnostics(){
         + esc(r.title || '') + ' <span class="rep-st rep-st-' + st.cls + '">' + esc(st.label) + '</span></div>';
     }).join('');
     body.onclick = ev => { const el = ev.target.closest('.rep-hist'); if (el) openReportHistoryItem(rows[+el.dataset.ri]); };
+    rows.forEach((r, i) => { if (r.issue) markRowIssue(body, i, r); });
+    resolveReportIssues(log, rows, body);
   }).catch(()=>{ body.textContent = ''; });
 }
 
