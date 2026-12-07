@@ -452,6 +452,8 @@ function renderEntryDetailHTML(entry, catIdOverride){
     if (learn.length) html += `<div class="field-label">רבותיו ותלמידיו</div><div class="rel-list">${learn.map(item).join('')}</div>`;
     if (entry.yeshiva) html += `<div class="field-label">מקום לימוד (ישיבה)</div><p>${esc(entry.yeshiva)}</p>`;
   }
+  // #749/#733: חיבוריו של חכם (גאונים וסבוראים)
+  if (Array.isArray(entry.works) && entry.works.length) html += `<div class="field-label">חיבוריו</div><ul class="works-list">${entry.works.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`;
   // #680: מקום קבורה לחכמי התלמוד
   if (entry.burial) html += `<div class="field-label">מקום קבורה</div><p>${esc(entry.burial)}</p>`;
   // #750: מקומות קבורה — כל שיטה עם מקור לחיץ, מפה קטנה, קישור למפות ולתמונות המקום (guides/_shared/burials.js)
