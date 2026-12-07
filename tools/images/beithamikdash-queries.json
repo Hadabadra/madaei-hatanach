@@ -1,0 +1,120 @@
+{
+ "_הסבר": "שאילתות לבית המקדש — דגם ירושלים בימי בית שני (Holyland Model), דגם המשכן בתמנע וממצאי הר הבית. בלי ציורים מדומיינים, ובלי ערכים שאין להם תמונה מתאימה (#750).",
+ "הר הבית ומידותיו": {
+  "q": "Holyland Model Jerusalem Temple Mount",
+  "must": [
+   "holyland",
+   "model"
+  ]
+ },
+ "בית המקדש השני — הקמתו": {
+  "q": "Holyland Model Second Temple",
+  "must": [
+   "holyland",
+   "model"
+  ]
+ },
+ "הרחבת הורדוס למקדש — כפי שמתאר יוסף בן מתתיהו": {
+  "q": "Herod's Temple model Israel Museum",
+  "must": [
+   "temple",
+   "model"
+  ]
+ },
+ "עזרת נשים": {
+  "q": "Holyland Model Temple court",
+  "must": [
+   "holyland",
+   "model"
+  ]
+ },
+ "האולם (בית שני)": {
+  "q": "Holyland Model Temple sanctuary facade",
+  "must": [
+   "holyland",
+   "model"
+  ]
+ },
+ "המשכן": {
+  "q": "Tabernacle model Timna",
+  "must": [
+   "tabernacle"
+  ]
+ },
+ "משכן בגלגל": {
+  "q": "Tabernacle replica model",
+  "must": [
+   "tabernacle"
+  ]
+ },
+ "אבן בית התקיעה": {
+  "q": "Trumpeting Place inscription",
+  "must": [
+   "trumpeting"
+  ]
+ },
+ "קשת רובינסון והמדרגה המונומנטלית": {
+  "q": "Robinson's Arch",
+  "must": [
+   "robinson"
+  ]
+ },
+ "שער וורן": {
+  "q": "Warren's Gate Western Wall tunnel",
+  "must": [
+   "warren"
+  ]
+ },
+ "כתובת ישעיהו מתחת לקשת רובינסון": {
+  "q": "Isaiah inscription Western Wall Robinson's Arch",
+  "must": [
+   "isaiah",
+   "inscription"
+  ]
+ },
+ "רצפת האבן המנוקדת (אופוס סקטילה)": {
+  "q": "opus sectile Temple Mount Sifting Project",
+  "must": [
+   "sectile"
+  ]
+ },
+ "מדרגות שערי חולדה": {
+  "q": "Southern Steps Hulda Gates",
+  "must": [
+   "hulda",
+   "southern steps"
+  ]
+ },
+ "כתובת האזהרה (הסורג)": {
+  "q": "Temple warning inscription",
+  "must": [
+   "warning inscription",
+   "temple warning"
+  ]
+ },
+ "גלוסקמת קייפא הכהן הגדול": {
+  "q": "Caiaphas ossuary",
+  "must": [
+   "caiaphas",
+   "ossuary"
+  ]
+ },
+ "דרך עולי הרגל ובריכת השילוח": {
+  "q": "Pool of Siloam stairs",
+  "must": [
+   "siloam"
+  ]
+ },
+ "הבית השרוף — עדות לחורבן": {
+  "q": "Burnt House Jerusalem",
+  "must": [
+   "burnt house"
+  ]
+ },
+ "גרפיטי המנורה מהרובע היהודי": {
+  "q": "menorah graffiti Jewish Quarter",
+  "must": [
+   "menorah"
+  ]
+ }
+}
