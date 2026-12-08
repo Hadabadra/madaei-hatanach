@@ -11,7 +11,7 @@ const SRC = 'סדר עולם זוטא, ט';
 const SRC10 = 'סדר עולם זוטא, י';
 const E = (name, o) => fixRole(Object.assign({ name, cat: 'nesiut', aliases: [], role: 'ריש גלותא', place: 'בבל', mentions: 0, inMishnah: false, src: o.src || SRC }, o));
 const fixRole = (c) => (c.role.includes(" — ") ? c : Object.assign(c, { role: c.role + " — " + c.dor.split(" — ")[0] }));
-const card = (expl, quote, ref) => ({ methods: [{ explanation: expl + ' ([#809](https://github.com/Hadabadra/madaei-hatanach/issues/809))' }], midrash: [{ ref: ref || SRC, text: quote }] });
+const card = (expl, quote, ref) => ({ methods: [{ explanation: expl }], midrash: [{ ref: ref || SRC, text: quote }] });
 
 const CARDS = [
   E('שכניה ריש גלותא', { dor: 'סוף ימי הבית השני', ...card('ראש הגולה בבבל, מבית דוד, אחרי שמעיה. בימיו חרב הבית השני.', 'ושכיב שמעיה ועמד אחריו שכניה וחכמים דברוהו') }),

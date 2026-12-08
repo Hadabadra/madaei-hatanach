@@ -3,7 +3,7 @@
 // השנים באגרת לשטרות; למניינם ≈ שטרות − 311. כל כרטיס עם הקטע עצמו. הרצה חוזרת בטוחה.
 const fs = require('fs'); const F = 'guides/amoraim/data/amoraim-data.js'; let src = fs.readFileSync(F, 'utf8');
 const SRC = 'אגרת רב שרירא גאון';
-const L = ' ([#809](https://github.com/Hadabadra/madaei-hatanach/issues/809))';
+const L = '';   // #806: בלי קישור ל-Issue בכרטיס
 const C = (name, role, dor, expl, quote, aliases) => ({ name, cat: 'nesiut', aliases: aliases || [], role, dor, place: 'בבל', mentions: 0, inMishnah: false, methods: [{ explanation: expl + L }], midrash: [{ ref: SRC, text: quote }], src: SRC });
 const CARDS = [
   C('הונא בר נתן ריש גלותא', 'ריש גלותא — תקופת האמוראים', 'תקופת האמוראים — דור שישי', 'ראש הגולה בימי רב אשי. הוא, ואחריו מרימר ומר זוטרא, ״כלהו היו כייפין ליה לר׳ אשי״, וקבעו את ה״ריגלא״ (כינוס) שלהם במתא מחסיא.', 'והונא בר נתן דהוה ריש גלותא בהנהו יומי ומרימר ומר זוטרא דהוו בתריה כלהו היו כייפין ליה לר\' אשי'),

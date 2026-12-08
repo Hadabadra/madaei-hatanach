@@ -9,7 +9,7 @@ vm.runInContext(s + ';this.__D=DATA;', ctx);
 const D = ctx.__D;
 const known = new Set(); D.forEach(d => { known.add(d.name); (d.aliases || []).forEach(a => known.add(a)); });
 const CENT = { 5: 'החמישית', 6: 'השישית', 7: 'השביעית', 8: 'השמינית', 9: 'התשיעית', 10: 'העשירית', 11: 'האחת עשרה' };
-const ISSUE = '[#749](https://github.com/Hadabadra/madaei-hatanach/issues/749)';
+const ISSUE = '';   // #806: בלי קישור ל-Issue בכרטיסי הגאונים
 const ce = se => se - 311;
 // שנים משוערות לפי סדר האגרת, לשיוך למאה כשאין שנה מפורשת
 const GUESS_CE = { 112: 600, 113: 640, 114: 700, 115: 740, 116: 770, 117: 785, 119: 720, 120: 790, 127: 815, 128: 850, 129: 905, 130: 935, 133: 965, 111: 520, 110: 500 };
