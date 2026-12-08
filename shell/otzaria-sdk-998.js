@@ -186,18 +186,18 @@ const TEMPLE_BOOKS = [
 function templeParam(bookId, ref){ return { bookId: bookId, ref: ref, currentRef: ref }; }
 // #724 — כלי המקדש: המקום המדויק של כל כלי (לפי הטבלה שנמסרה ממפתח התוסף)
 const TEMPLE_VESSEL_SPOTS = [
-  { re: /^ים הנחושת|^הים\b/, spots: [['rishon', 'ים הנחושת', 10, 'מלכים א, ז, כג']] },
+  { re: /^ים הנחושת|^ה?ים\b/, spots: [['rishon', 'ים הנחושת', 10, 'מלכים א, ז, כג']] },
   { re: /המכונות|הכיורות/, spots: [['rishon', 'המכונות והכיורות', 10, 'מלכים א, ז, כז']] },
   { re: /יכין ובועז/, spots: [['rishon', 'יכין ובועז', 10, 'מלכים א, ז, טו']] },
-  { re: /^כלי הזהב שבהיכל/, spots: [['rishon', 'כלי הבית', 10, 'מלכים א, ז, מח']] },
-  { re: /^ארון הברית/, spots: [['rishon', 'הארון ובדיו', 10, 'מלכים א, ח, א']] },
-  { re: /^מזבח הנחושת/, spots: [['rishon', 'מזבח הנחושת', 39, 'דברי הימים ב, ד, א']] },
-  { re: /^הפרוכת/, not: /בית שני/, spots: [['rishon', 'הפרוכת', 39, 'דברי הימים ב, ג, יד']] },
-  { re: /^המנורה/, spots: [['rishon', 'מנורות בית ראשון', 39, 'דברי הימים ב, ד, ז'], ['sheni', 'המנורה', 337, 'משנה תורה, הלכות בית הבחירה, ג, א']] },
+  { re: /^ה?כלי הזהב שבהיכל/, spots: [['rishon', 'כלי הבית', 10, 'מלכים א, ז, מח']] },
+  { re: /^ה?ארון הברית/, spots: [['rishon', 'הארון ובדיו', 10, 'מלכים א, ח, א']] },
+  { re: /^ה?מזבח הנחושת/, spots: [['rishon', 'מזבח הנחושת', 39, 'דברי הימים ב, ד, א']] },
+  { re: /^ה?פרוכת/, not: /בית שני/, spots: [['rishon', 'הפרוכת', 39, 'דברי הימים ב, ג, יד']] },
+  { re: /^ה?מנורה/, spots: [['rishon', 'מנורות בית ראשון', 39, 'דברי הימים ב, ד, ז'], ['sheni', 'המנורה', 337, 'משנה תורה, הלכות בית הבחירה, ג, א']] },
   { re: /שולחן/, not: /משכן/, spots: [['rishon', 'השולחנות', 39, 'דברי הימים ב, ד, ח'], ['sheni', 'שולחן לחם הפנים', 337, 'משנה תורה, הלכות בית הבחירה, ג, יב']] },
-  { re: /^מזבח (?:הזהב|הקטורת)/, not: /משכן/, spots: [['sheni', 'מזבח הזהב', 337, 'משנה תורה, הלכות בית הבחירה, ג, יז']] },
-  { re: /^הכיור$/, spots: [['sheni', 'הכיור', 337, 'משנה תורה, הלכות בית הבחירה, ג, יח']] },
-  { re: /^מזבח החיצון/, spots: [['sheni', 'המזבח החיצון', 337, 'משנה תורה, הלכות בית הבחירה, ב, א']] },
+  { re: /^ה?מזבח (?:הזהב|הקטורת)/, not: /משכן/, spots: [['sheni', 'מזבח הזהב', 337, 'משנה תורה, הלכות בית הבחירה, ג, יז']] },
+  { re: /^ה?כיור$/, spots: [['sheni', 'הכיור', 337, 'משנה תורה, הלכות בית הבחירה, ג, יח']] },
+  { re: /^ה?מזבח החיצון/, spots: [['sheni', 'המזבח החיצון', 337, 'משנה תורה, הלכות בית הבחירה, ב, א']] },
 ];
 function templeVesselSpots(name){
   const n = String(name || '').trim();
@@ -230,8 +230,10 @@ function templeSpotsOf(entry, catId){
   const vessel = (catId === 'beithamikdash' || (catId === 'domem' && entry.cat === 'vessels')) ? templeVesselSpots(entry.name) : [];
   vessel.forEach(sp => { seen[sp.house] = 1; out.push(sp); });
   list.forEach(r => { const sp = templeSpotOfRef(r); if (sp && !seen[sp.house]){ seen[sp.house] = 1; out.push(sp); } });
-  // #582: כלי המקדש בדומם — גם בלי מראה מקום מזוהה, כפתור שפותח את התוסף
-  if (!out.length && catId === 'domem' && entry.cat === 'vessels') out.push({ house: '', label: 'כלי המקדש', ref: entry.name, param: null });
+  // #582: כלי המקדש בדומם — גם בלי מראה מקום מזוהה, כפתור שפותח את התוסף.
+  // 08/12/2026: עם שם הכלי — ״בית המקדש״ (מ-4.8.6) מחפש את המקום לפי השם ({place}) ופותח את הבית המתאים;
+  // בלי param נפתח רק מסך הבחירה שלו (כך היה ב״מנורה״, שהשורה שלה בטבלה חיפשה ״המנורה״)
+  if (!out.length && catId === 'domem' && entry.cat === 'vessels') out.push({ house: '', label: 'כלי המקדש', ref: entry.name, param: { place: String(entry.name).replace(/\s*\(.*\)$/, '') } });
   return out.sort((a, b) => (a.house === 'rishon' ? 0 : 1) - (b.house === 'rishon' ? 0 : 1));
 }
 function openTemplePlugin(param){
