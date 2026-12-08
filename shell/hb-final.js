@@ -87,13 +87,14 @@
     if (cfg.paused === false) return '';
     var l = cfg.links || {};
     var links = [];
+    if (l.star) links.push('<a href="#" data-url="' + esc(l.star) + '">\u2b50 ' + esc(l.starLabel || 'כוכב למפתח בגיטהאב') + '</a>');
     if (l.store) links.push('<a href="#" data-url="' + esc(l.store) + '">\u2b50 לדירוג התוסף בחנות</a>');
     if (l.join) links.push('<a href="#" data-url="' + esc(l.join) + '">מעוניינים לעזור בפיתוח?</a>');
     if (l.github) links.push('<a href="#" data-url="' + esc(l.github) + '">קוד המקור</a>');
     var msg = cfg.pauseMessage ||
       'שמחתי לעזור לכלל ולהעמיד את התוסף לרשות הציבור (Hadabadra). פרשתי מהמשך הפיתוח כיוון שהוא גזל מזמן הלימוד, ' +
       'ותודה מיוחדת לחיים שנרתם להמשיך ולתחזק. מי שחפץ לסייע — יבורך, מצורפים הקישורים.';
-    return '<div class="hbf-note hbf-pause"><b>הפיתוח מושהה 🙏</b><br>' + esc(msg) +
+    return '<div class="hbf-note hbf-pause"><b>' + esc(cfg.pauseTitle || 'הפיתוח מושהה 🙏') + '</b><br>' + esc(msg) +
       (links.length ? '<div class="hbf-pause-links">' + links.join(' · ') + '</div>' : '') + '</div>';
   }
   function buttonsHl() {
@@ -162,12 +163,16 @@
       var items = cfg.items || [];
       var card = document.createElement('section'); card.className = 'hbf-card';
       Promise.all(items.map(function (i) { return sget('hb.hide.' + i.id); })).then(function (vals) {
-        card.innerHTML = '<h3>כפתורים באוצריא</h3>' +
+        card.innerHTML = pauseHtml() + '<h3>כפתורים באוצריא</h3>' +
           (items.length ? '<p>אפשר לאשר את ההרשאות ולבחור רק חלק מהכפתורים. מתג דלוק — הכפתור מוצג; כיבוי מסתיר אותו מיד.</p>' + rowsHtml(items, vals) +
             (cfg.notToggleable ? '<p><small>' + esc(cfg.notToggleable) + '</small></p>' : '')
             : '<p>התוסף לא מוסיף כפתורים מחוץ לדף שלו.</p>') +
           '<div class="hbf-acts"><button type="button" class="hbf-btn sec" data-a="w">מה חדש</button></div>';
-        card.querySelector('[data-a=w]').onclick = function () { HBFinal.showWhatsNew(null); };
+        // תוסף עם לשונית ״מה חדש״ משלו (cfg.whatsNewTab) — הכפתור פותח אותה, כדי שלא יהיו שתי רשימות שונות
+        card.querySelector('[data-a=w]').onclick = function () {
+          if (cfg.whatsNewTab && typeof window.openPersonalArea === 'function') { window.openPersonalArea(cfg.whatsNewTab); return; }
+          HBFinal.showWhatsNew(null);
+        };
         wireSwitches(card);
       });
       el.appendChild(card);

@@ -1,15 +1,380 @@
 {
-  "_הסבר": "שאילתות מדויקות ל-Openverse (מקור: ויקישיתוף בלבד, רישיון חופשי). must = מילה שחייבת להופיע בכותרת התמונה. ערכים בלי זיהוי ודאי או יצורי אגדה — בכוונה לא כאן (#750).",
-  "פסיון": {"q": "Phasianus colchicus", "must": ["phasianus", "pheasant"]},
-  "שליו": {"q": "Coturnix coturnix", "must": ["coturnix", "quail"]},
-  "טווס": {"q": "Pavo cristatus", "must": ["pavo", "peacock", "peafowl"]},
-  "סרטן": {"q": "Potamon potamios", "must": ["potamon"]},
-  "גמלניתא": {"q": "Mantis religiosa", "must": ["mantis"]},
-  "חיפושתא": {"q": "Coleoptera beetle", "must": ["beetle", "coleoptera"]},
-  "כנימה": {"q": "Aphid colony", "must": ["aphid", "aphis"]},
-  "קפוף": {"q": "Athene noctua", "must": ["athene", "little owl"]},
-  "טרית": {"q": "Sardina pilchardus", "must": ["sardin"]},
-  "שיבוטא": {"q": "Arabibarbus grypus", "must": ["grypus", "shabout", "arabibarbus"]},
-  "יבחוש": {"q": "Culicidae larvae", "must": ["larva"]},
-  "זבוגי": {"q": "Musca domestica", "must": ["musca", "housefly", "house fly"]}
+ "_הסבר": "שאילתות מדויקות ל-Openverse (מקור: ויקישיתוף בלבד, רישיון חופשי). must = מילה שחייבת להופיע בכותרת התמונה. ערכים בלי זיהוי ודאי או יצורי אגדה — בכוונה לא כאן (#750).",
+ "פסיון": {
+  "q": "Phasianus colchicus",
+  "must": [
+   "phasianus",
+   "pheasant"
+  ]
+ },
+ "שליו": {
+  "q": "Coturnix coturnix",
+  "must": [
+   "coturnix",
+   "quail"
+  ]
+ },
+ "טווס": {
+  "q": "Pavo cristatus",
+  "must": [
+   "pavo",
+   "peacock",
+   "peafowl"
+  ]
+ },
+ "סרטן": {
+  "q": "Potamon potamios",
+  "must": [
+   "potamon"
+  ]
+ },
+ "גמלניתא": {
+  "q": "Mantis religiosa",
+  "must": [
+   "mantis"
+  ]
+ },
+ "חיפושתא": {
+  "q": "Coleoptera beetle",
+  "must": [
+   "beetle",
+   "coleoptera"
+  ]
+ },
+ "כנימה": {
+  "q": "Aphid colony",
+  "must": [
+   "aphid",
+   "aphis"
+  ]
+ },
+ "קפוף": {
+  "q": "Athene noctua",
+  "must": [
+   "athene",
+   "little owl"
+  ]
+ },
+ "טרית": {
+  "q": "Sardina pilchardus",
+  "must": [
+   "sardin"
+  ]
+ },
+ "שיבוטא": {
+  "q": "Arabibarbus grypus",
+  "must": [
+   "grypus",
+   "shabout",
+   "arabibarbus"
+  ]
+ },
+ "יבחוש": {
+  "q": "Culicidae larvae",
+  "must": [
+   "larva"
+  ]
+ },
+ "זבוגי": {
+  "q": "Musca domestica",
+  "must": [
+   "musca",
+   "housefly",
+   "house fly"
+  ]
+ },
+ "שור": {
+  "q": "Bos taurus",
+  "must": [
+   "bos"
+  ]
+ },
+ "כבש (שה כבשים)": {
+  "q": "Ovis aries",
+  "must": [
+   "ovis"
+  ]
+ },
+ "עז (שה עזים)": {
+  "q": "Capra hircus",
+  "must": [
+   "capra"
+  ]
+ },
+ "איל": {
+  "q": "Cervus elaphus",
+  "must": [
+   "cervus"
+  ]
+ },
+ "צבי": {
+  "q": "Gazella gazella",
+  "must": [
+   "gazella"
+  ]
+ },
+ "יחמור": {
+  "q": "Dama mesopotamica",
+  "must": [
+   "dama"
+  ]
+ },
+ "אקו": {
+  "q": "Capra nubiana",
+  "must": [
+   "capra"
+  ]
+ },
+ "תאו": {
+  "q": "Bos primigenius",
+  "must": [
+   "bos"
+  ]
+ },
+ "זמר": {
+  "q": "Giraffa camelopardalis",
+  "must": [
+   "giraffa"
+  ]
+ },
+ "נמר": {
+  "q": "Panthera pardus",
+  "must": [
+   "panthera"
+  ]
+ },
+ "פרד": {
+  "q": "Equus mulus",
+  "must": [
+   "equus"
+  ]
+ },
+ "ראם": {
+  "q": "Bos primigenius",
+  "must": [
+   "bos"
+  ]
+ },
+ "איה": {
+  "q": "Milvus migrans",
+  "must": [
+   "milvus"
+  ]
+ },
+ "חולד": {
+  "q": "Talpidae",
+  "must": [
+   "talpidae"
+  ]
+ },
+ "עכבר": {
+  "q": "Mus musculus",
+  "must": [
+   "mus"
+  ]
+ },
+ "צב": {
+  "q": "Bufonidae",
+  "must": [
+   "bufonidae"
+  ]
+ },
+ "אנקה": {
+  "q": "Erinaceidae",
+  "must": [
+   "erinaceidae"
+  ]
+ },
+ "כח": {
+  "q": "Agamidae",
+  "must": [
+   "agamidae"
+  ]
+ },
+ "לטאה": {
+  "q": "Lacertidae",
+  "must": [
+   "lacertidae"
+  ]
+ },
+ "חומט": {
+  "q": "Gastropoda",
+  "must": [
+   "gastropoda"
+  ]
+ },
+ "תנשמת (שרץ)": {
+  "q": "Chamaeleonidae",
+  "must": [
+   "chamaeleonidae"
+  ]
+ },
+ "תנין": {
+  "q": "Crocodylus niloticus",
+  "must": [
+   "crocodylus"
+  ]
+ },
+ "בהמות": {
+  "q": "Hippopotamus amphibius",
+  "must": [
+   "hippopotamus"
+  ]
+ },
+ "חילזון (תכלת)": {
+  "q": "Hexaplex trunculus",
+  "must": [
+   "hexaplex"
+  ]
+ },
+ "יתוש": {
+  "q": "Culicidae",
+  "must": [
+   "culicidae"
+  ]
+ },
+ "צרעה": {
+  "q": "Vespa orientalis",
+  "must": [
+   "vespa"
+  ]
+ },
+ "תולעת שני": {
+  "q": "Kermes echinatus",
+  "must": [
+   "kermes"
+  ]
+ },
+ "קפוד": {
+  "q": "Erinaceidae",
+  "must": [
+   "erinaceidae"
+  ]
+ },
+ "יעל": {
+  "q": "Capra nubiana",
+  "must": [
+   "capra"
+  ]
+ },
+ "פרעוש": {
+  "q": "Siphonaptera",
+  "must": [
+   "siphonaptera"
+  ]
+ },
+ "צבוע": {
+  "q": "Hyaena hyaena",
+  "must": [
+   "hyaena"
+  ]
+ },
+ "פתן": {
+  "q": "Elapidae",
+  "must": [
+   "elapidae"
+  ]
+ },
+ "צפעוני": {
+  "q": "Vipera palaestinae",
+  "must": [
+   "vipera"
+  ]
+ },
+ "שממית": {
+  "q": "Gekkonidae",
+  "must": [
+   "gekkonidae"
+  ]
+ },
+ "עגור": {
+  "q": "Grus grus",
+  "must": [
+   "grus"
+  ]
+ },
+ "סנונית": {
+  "q": "Hirundo rustica",
+  "must": [
+   "hirundo"
+  ]
+ },
+ "זרזיר": {
+  "q": "Sturnus vulgaris",
+  "must": [
+   "sturnus"
+  ]
+ },
+ "צפרדע": {
+  "q": "Pelophylax bedriagae",
+  "must": [
+   "pelophylax"
+  ]
+ },
+ "שבלול": {
+  "q": "Cornu aspersum",
+  "must": [
+   "cornu"
+  ]
+ },
+ "חתול": {
+  "q": "Felis catus",
+  "must": [
+   "felis"
+  ]
+ },
+ "אפעה": {
+  "q": "Cerastes cerastes",
+  "must": [
+   "cerastes"
+  ]
+ },
+ "נמייה": {
+  "q": "Herpestes ichneumon",
+  "must": [
+   "herpestes"
+  ]
+ },
+ "כלב ים": {
+  "q": "Phocidae",
+  "must": [
+   "phocidae"
+  ]
+ },
+ "תוכי": {
+  "q": "Pavo cristatus",
+  "must": [
+   "pavo"
+  ]
+ },
+ "עורב": {
+  "q": "Corvus corax",
+  "must": [
+   "corvus"
+  ]
+ },
+ "דג": {
+  "q": "Actinopterygii",
+  "must": [
+   "actinopterygii"
+  ]
+ },
+ "עקרב": {
+  "q": "Leiurus quinquestriatus",
+  "must": [
+   "leiurus"
+  ]
+ },
+ "תרנגול (ותרנגולת)": {
+  "q": "Gallus gallus",
+  "must": [
+   "gallus"
+  ]
+ },
+ "פיל": {
+  "q": "Loxodonta",
+  "must": [
+   "loxodonta"
+  ]
+ }
 }

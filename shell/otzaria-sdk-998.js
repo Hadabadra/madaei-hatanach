@@ -186,6 +186,18 @@ const TEMPLE_BOOKS = [
 function templeParam(bookId, ref){ return { bookId: bookId, ref: ref, currentRef: ref }; }
 // #724 — כלי המקדש: המקום המדויק של כל כלי (לפי הטבלה שנמסרה ממפתח התוסף)
 const TEMPLE_VESSEL_SPOTS = [
+  { re: /^ים הנחושת|^הים(?:\s|$)/, spots: [['rishon', 'ים הנחושת', 10, 'מלכים א, ז, כג']] },
+  { re: /המכונות|הכיורות|^מכונה$/, spots: [['rishon', 'המכונות והכיורות', 10, 'מלכים א, ז, כז']] },
+  { re: /יכין ובועז/, spots: [['rishon', 'יכין ובועז', 10, 'מלכים א, ז, טו']] },
+  { re: /^כלי הזהב שבהיכל/, spots: [['rishon', 'כלי הבית', 10, 'מלכים א, ז, מח']] },
+  { re: /^ארון הברית/, spots: [['rishon', 'הארון ובדיו', 10, 'מלכים א, ח, א']] },
+  { re: /^מזבח הנחושת/, spots: [['rishon', 'מזבח הנחושת', 39, 'דברי הימים ב, ד, א']] },
+  { re: /^הפרוכת/, not: /בית שני/, spots: [['rishon', 'הפרוכת', 39, 'דברי הימים ב, ג, יד']] },
+  { re: /^ה?מנורה/, spots: [['rishon', 'מנורות בית ראשון', 39, 'דברי הימים ב, ד, ז'], ['sheni', 'המנורה', 337, 'משנה תורה, הלכות בית הבחירה, ג, א']] },
+  { re: /שולחן/, not: /משכן/, spots: [['rishon', 'השולחנות', 39, 'דברי הימים ב, ד, ח'], ['sheni', 'שולחן לחם הפנים', 337, 'משנה תורה, הלכות בית הבחירה, ג, יב']] },
+  { re: /^מזבח (?:הזהב|הקטורת)/, not: /משכן/, spots: [['sheni', 'מזבח הזהב', 337, 'משנה תורה, הלכות בית הבחירה, ג, יז']] },
+  { re: /^ה?כיור$|^כן \(כיור\)$/, spots: [['sheni', 'הכיור', 337, 'משנה תורה, הלכות בית הבחירה, ג, יח']] },
+  { re: /^מזבח החיצון/, spots: [['sheni', 'המזבח החיצון', 337, 'משנה תורה, הלכות בית הבחירה, ב, א']] },
   { re: /^ים הנחושת|^ה?ים\b/, spots: [['rishon', 'ים הנחושת', 10, 'מלכים א, ז, כג']] },
   { re: /המכונות|הכיורות/, spots: [['rishon', 'המכונות והכיורות', 10, 'מלכים א, ז, כז']] },
   { re: /יכין ובועז/, spots: [['rishon', 'יכין ובועז', 10, 'מלכים א, ז, טו']] },
@@ -276,7 +288,9 @@ async function wireEntryOtzariaActions(container, entry, catId){
   templeSpotsOf(entry, catId).forEach(sp => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'panel-btn secondary';
-    b.textContent = '🏛 ' + sp.label + ' — בתוסף ״בית המקדש״ ↗';
+    // #807: ״מעבר ל<הכלי> בבית המקדש״ — שיהיה ברור לאן הכפתור מוביל
+    const lbl = String(sp.label).replace(/^ה(?=[א-ת])/, '');
+    b.textContent = '🏛 מעבר ל' + lbl + (sp.house ? ' (' + (sp.house === 'rishon' ? 'בית ראשון' : 'בית שני') + ')' : '') + ' בתוסף ״בית המקדש״ ↗';
     b.title = 'פתיחת המודל התלת-ממדי במקום של ' + sp.ref;
     b.addEventListener('click', () => openTemplePlugin(sp.param));
     bar.appendChild(b);
@@ -477,12 +491,7 @@ function yevamosCaseOf(src, rootId){
   const nm = s => String(s || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'ללא שם';
   const sexOf = (id, hint) => { const g = (src.get(id) || {}).gender; return g === 'ז' || g === 'M' ? 'male' : g === 'נ' || g === 'F' ? 'female' : hint || null; };
   const people = [], relations = [], byId = new Map(); let skipped = 0;
-  const add = (it, x, y, hint) => {
-    if (!it || !it.id) return null;
-    if (byId.has(it.id)) return byId.get(it.id);
-    const sex = sexOf(it.id, hint); if (!sex){ skipped++; return null; }
-    const info = src.get(it.id) || {};
-    const p = { id: 'e' + people.length, name: nm(info.name || it.name), sex, status: 'alive',
+  const add = (it, x, y, xxxx) => {	    xx (!xx || !xx.xx) xxxxxx xxxx;	    xx (xxxx.xxx(xx.xx)) xxxxxx xxxx.xxx(xx.xx);	    xxxxx xxx = xxxxx(xx.xx, xxxx); xx (!xxx){ xxxxxxx++; xxxxxx xxxx; }	    xxxxx xxxx = xxx.xxx(xx.xx) || {};	    xxxxx x = { xx: 'x' + xxxxxx.length, name: nm(info.name || it.name), sex, status: 'alive',
       notes: ('מתוך ״' + PLUGIN_DISPLAY_NAME + '״' + (info.sub ? ' — ' + info.sub : '')).slice(0, 1000), x, y };
     people.push(p); byId.set(it.id, p); return p;
   };
@@ -498,17 +507,8 @@ function yevamosCaseOf(src, rootId){
   kids.forEach((k, i) => add(k, 600 + 180 * (i - (kids.length - 1) / 2), 650));
   const rel = (a, b, kind) => { if (a && b && a !== b && !relations.some(r => r.from === a.id && r.to === b.id && r.kind === kind)) relations.push({ from: a.id, to: b.id, kind }); };
   const children = [root].concat(sibs.map(s => byId.get(s.id)).filter(Boolean));
-  children.forEach(c => { if (fa && fa.sex === 'male') rel(fa, c, 'parent'); if (mo && mo.sex === 'female') rel(mo, c, 'parent'); });
-  if (fa && mo && fa.sex !== mo.sex) rel(fa, mo, 'marriage');
-  sps.forEach(s => { const b = byId.get(s.id); if (b && b.sex !== root.sex) rel(root, b, 'marriage'); });
-  kids.forEach(k => {
-    const c = byId.get(k.id); if (!c) return;
-    rel(root, c, 'parent');
-    const other = src.parents(k.id).map(x => x.id && byId.get(x.id)).find(o => o && o !== root && o.sex !== root.sex);
-    if (other) rel(other, c, 'parent');
-  });
-  // ילדים בלי הורה משותף מוכר ואחים בלי הורים — קו ״אחים״ כדי שלא יישארו מנותקים
-  if (!fa && !mo) children.slice(1).forEach(c => rel(root, c, 'sibling'));
+  children.forEach(c => { if (fa && fa.sex === 'male') rel(fa, c, 'xxxxxx'); xx (xx && xx.xxx === 'xxxxxx') xxx(xx, x, 'xxxxxx'); });	  xx (xx && xx && xx.xxx !== xx.xxx) xxx(xx, xx, 'xxxxxxxx');	  xxx.xxxxxxx(x => { xxxxx x = xxxx.xxx(x.xx); xx (x && x.xxx !== xxxx.xxx) xxx(xxxx, x, 'xxxxxxxx'); });	  xxxx.xxxxxxx(x => {	    xxxxx x = xxxx.xxx(x.xx); xx (!x) return;
+    rel(root, c, 'parent');	    xxxxx xxxxx = xxx.xxxxxxx(x.xx).xxx(x => x.xx && xxxx.xxx(x.xx)).xxxx(x => x && x !== xxxx && x.xxx !== xxxx.xxx);	    xx (xxxxx) xxx(xxxxx, x, 'xxxxxx');	  });	  // xxxxx xxx xxxx xxxxx xxxx xxxxx xxx xxxxx x xx xxxxxx xxx xxx xxxxxx xxxxxxx	  xx (!fa && !mo) children.slice(1).forEach(c => rel(root, c, 'sibling'));
   return { json: { schemaVersion: 2, cases: [{ id: 'eyes' + Date.now().toString(36), people, relations, view: { cx: 600, cy: 400, zoom: 0.8 } }], active: 0 },
            name: root.name, count: people.length, skipped };
 }
