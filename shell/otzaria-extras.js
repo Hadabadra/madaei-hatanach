@@ -334,6 +334,7 @@ function applyCalendarDate(d){
   const same = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
   dailySelectedDate = same ? null : d;
   if (typeof dailyEventBody !== 'undefined' && dailyEventBody && dailyEventBody.isConnected && dailyEventBody.offsetParent !== null) renderDailyEventBody();
+  else if (typeof refreshDatesPage === 'function') refreshDatesPage();   // 6.23.0 (#778)
 }
 (async function wireCalendarDate(){
   for (let i = 0; i < 50 && !otzOk(); i++) await new Promise(r => setTimeout(r, 200));

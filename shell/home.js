@@ -809,6 +809,8 @@ function updateTempleTimer(){
 }
 
 if (dailyEventCard) dailyEventCard.addEventListener('click', () => {
+  // 6.23.0 (#778): ערך היום נפתח כעמוד מדריך (shell/dates-page.js); החלונית נשארת רק כגיבוי
+  if (typeof openDatesPage === 'function') { openDatesPage(); return; }
   renderDailyEventBody();
   dailyEventOverlay.classList.add('open');
   updateTempleTimer();
