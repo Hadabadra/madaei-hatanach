@@ -77,7 +77,8 @@ function entryCardHTML(entry, idx){
   const roleDor = [entry.role, entry.dor].filter(Boolean).join(' · ');
   const sub = entry.tribe || entry.region || roleDor
     || (entry.methods && entry.methods[0] && entry.methods[0].confidence) || '';
-  const desc = entry.explanation || (entry.methods && entry.methods[0] && entry.methods[0].explanation) || entry.note || '';
+  let desc = entry.explanation || (entry.methods && entry.methods[0] && entry.methods[0].explanation) || entry.note || '';
+  if (typeof stripIssueNotes === 'function') desc = stripIssueNotes(desc);   // #891 — בלי ״לפי בקשה בגיט״ בתצוגה המקדימה
   const img = currentGuideCat ? lookupEntryImage(entry, currentGuideCat.id) : null;
   const wikiTitle = !img && entry.methods && entry.methods[0] && entry.methods[0].wiki;
   const imgSrc = img || entry.customImage;

@@ -463,8 +463,9 @@ function renderEntryDetailHTML(entry, catIdOverride){
     burials.forEach(b => {
       const parsed = b.source && typeof parseAnyRef === 'function' ? parseAnyRef(b.source) : null;
       // 6.26.0 (#876): שם המקום מקושר לכרטיס במדריך המקומות, והתמונה נלקחת משם (לא מוטבעת פעמיים)
-      let bHit = null; scanPlaceMatches(String(b.place || ''), h => { if (!bHit) bHit = h; });
-      const bImg = bHit ? lookupEntryImage(bHit, 'places') : null;
+      // 6.27.1 (#892): מקום בלי תמונה (מערת המכפלה) — התמונה מהמקום הבא בשם (חברון)
+      let bHit = null, imgHit = null; scanPlaceMatches(String(b.place || ''), h => { if (!bHit) bHit = h; if (!imgHit && lookupEntryImage(h, 'places')) imgHit = h; });
+      const bImg = imgHit ? lookupEntryImage(imgHit, 'places') : null;
       html += `<div class="method-block burial-block"><span class="conf-tag">${esc(b.kind || 'מסורת')}</span><p><strong>${placeLinkedText(b.place)}</strong>`
         + (b.source ? ` <span class="rel-src${parsed ? ' clickable tribe-ref' : ''}"${parsed ? ` data-tbook="${esc(parsed.bookId)}" data-tref="${esc(parsed.ref)}"` : ''}>(${esc(b.source)})</span>` : '') + `</p>`;
       if (Array.isArray(b.geo) && b.geo.length >= 2){
@@ -472,11 +473,12 @@ function renderEntryDetailHTML(entry, catIdOverride){
         html += `<div class="offline-map" data-geo="${b.geo[0]},${b.geo[1]},${Math.min(z, 9)}" data-cat="places"></div>`
           + `<p class="muted" style="font-size:.85em">המיקום מקורב.</p><p style="display:flex;gap:12px;flex-wrap:wrap;">`
           + (bHit ? `<a href="#" class="place-link" data-place="${esc(bHit.name)}">🗺️ ${esc(bHit.name)} במדריך המקומות</a>` : '')
+          + `<a href="#" class="burial-bigmap" data-lat="${b.geo[0]}" data-lon="${b.geo[1]}">🗺️ במפה הגדולה</a>`
           + `<a href="${mapsUrl}" data-external-link="${mapsUrl}" data-requires-net>📍 פתח במפות גוגל ↗</a>`;
         if (b.en){ const cu = 'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(b.en); html += `<a href="${cu}" data-external-link="${cu}" data-requires-net>📷 תמונות המקום והמצבה ↗</a>`; }
         html += `</p>`;
       }
-      if (bImg) html += `<figure class="burial-img"><img src="${bImg}" alt="${esc(bHit.name)}" loading="lazy"><figcaption class="muted">${esc(bHit.name)} — תמונה ממדריך המקומות${bHit.credit ? ' · ' + esc(bHit.credit) : ''}</figcaption></figure>`;
+      if (bImg) html += `<figure class="burial-img"><img src="${bImg}" alt="${esc(bHit.name)}" loading="lazy"><figcaption class="muted">${esc(imgHit.name)} — תמונה ממדריך המקומות${imgHit.credit ? ' · ' + esc(imgHit.credit) : ''}</figcaption></figure>`;
       else if (bHit && !guideImagesReady('places')) html += `<span class="burial-img-pending" hidden></span>`;
       html += `</div>`;
     });
@@ -668,17 +670,31 @@ function renderEntryDetailHTML(entry, catIdOverride){
   return maskDivineName(moveIssueRefsToEnd(html));
 }
 
-// 6.12.0 — הערות ״לפי דיווח בגיט״ (קישור ל-Issue בתוך הטקסט) עוברות לסוף הכרטיס, בשורה אחת לחיצה
+// 6.12.0 — הערות ״לפי דיווח בגיט״ (קישור ל-Issue בתוך הטקסט) עוברות לסוף הכרטיס, בשורה אחת לחיצה.
+// 6.27.1 (#891) — עובר כל המשפט (״השדות הושלמו לפי הצעת משתמש…״), לא רק הקישור; ובתצוגה המקדימה של
+// האריח המשפט לא מוצג בכלל (stripIssueNotes, shell/guides.js).
+const ISSUE_LINK_RE = /\[#(\d+)\]\((https:\/\/github\.com\/[^)\s"]+\/issues\/\d+)\)/;
+const ISSUE_SENT_RE = /[^.<>·]*?(?:\(?\[#\d+\]\(https:\/\/github\.com\/[^)\s"]+\/issues\/\d+\)\)?|\s\(#\d{2,4}\))[^.<>·]*\.?/g;
+function stripIssueNotes(text){
+  return String(text || '').replace(ISSUE_SENT_RE, '').replace(/\s{2,}/g, ' ').replace(/\s+([.,])/g, '$1').trim();
+}
 function moveIssueRefsToEnd(html){
-  const found = new Map();
+  const notes = [];
   const REPO = 'https://github.com/Hadabadra/madaei-hatanach/issues/';
-  let out = String(html)
-    .replace(/\s?\(?\[#(\d+)\]\((https:\/\/github\.com\/[^)\s"]+\/issues\/\d+)\)\)?/g, (m, n, url) => { found.set(n, url); return ''; })
-    .replace(/\s\(#(\d{2,4})\)/g, (m, n) => { if (!found.has(n)) found.set(n, REPO + n); return ''; });
-  if (!found.size) return html;
+  let out = String(html).replace(ISSUE_SENT_RE, sent => {
+    const ids = [];
+    let t = sent.replace(/\(?\[#(\d+)\]\((https:\/\/github\.com\/[^)\s"]+\/issues\/\d+)\)\)?/g, (m, n, url) => { ids.push([n, url]); return ''; })
+      .replace(/\s\(#(\d{2,4})\)/g, (m, n) => { ids.push([n, REPO + n]); return ''; });
+    t = t.replace(/\(\s*,?\s*\)/g, '').replace(/\s+([.,)])/g, '$1').replace(/[\s,(—-]+$/, '').replace(/^[\s.,]+/, '').trim();
+    t = t.replace(/\.$/, '');
+    notes.push({ t, ids });
+    return '';
+  });
+  if (!notes.length) return html;
   out = out.replace(/ ,/g, ',').replace(/ \./g, '.').replace(/\(\s*\)/g, '');
-  const links = [...found].map(([n, url]) => `<button type="button" class="issue-ref-link" data-external-link="${esc(url)}" data-requires-net="1" title="פתיחת הפנייה בגיטהאב">#${esc(n)}</button>`).join(' · ');
-  return out + `<div class="mini-note entry-issue-refs">🔗 לפי פנייה בגיטהאב: ${links}</div>`;
+  const btn = ([n, url]) => `<button type="button" class="issue-ref-link" data-external-link="${esc(url)}" data-requires-net="1" title="פתיחת הפנייה בגיטהאב">#${esc(n)}</button>`;
+  const rows = notes.map(x => (x.t ? x.t + ' ' : '') + x.ids.map(btn).join(' · '));
+  return out + `<div class="mini-note entry-issue-refs" style="font-size:0.8em;opacity:0.8;">🔗 הערות עריכה: ${[...new Set(rows)].join(' · ')}</div>`;
 }
 
 // מפה אופלין (Leaflet + Natural Earth, בלי אינטרנט) - נטענת פעם אחת ב-index.html
@@ -948,4 +964,13 @@ document.addEventListener('keydown', (ev) => {
   if (entryOverlay.classList.contains('open')) entryOverlay.classList.remove('open');
   else if (resultsOverlay.classList.contains('open')) resultsOverlay.classList.remove('open');
   else document.querySelectorAll('.panel-overlay.open').forEach(p => p.classList.remove('open'));
+});
+
+// 6.27.1 (#892) — ״במפה הגדולה״ בכרטיס קבורה: פותח את מפת המקומות במיקום (אותו מנגנון של open-map, shell/bridge.js)
+document.addEventListener('click', ev => {
+  const a = ev.target.closest && ev.target.closest('.burial-bigmap'); if (!a) return;
+  ev.preventDefault();
+  try { sessionStorage.setItem('eyes-open-map', JSON.stringify({ lat: +a.dataset.lat, lon: +a.dataset.lon, from: 'קבורה' })); } catch(e){}
+  if (typeof entryOverlay !== 'undefined') entryOverlay.classList.remove('open');
+  Promise.resolve(openGuide('places', null)).then(() => setTimeout(() => { try { const f = document.querySelector('iframe'); if (f && f.contentWindow && f.contentWindow.eyesOpenMap) f.contentWindow.eyesOpenMap(); } catch(e){} }, 700));
 });
