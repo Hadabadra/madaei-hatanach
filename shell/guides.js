@@ -111,6 +111,8 @@ function lazyLoadWikiThumbnails(container){
 // נשמר כ-Set ולא כמחרוזת כדי שאפשר יהיה לבחור כמה קטגוריות יחד.
 let activeGuideChips = new Set();
 function chipSelected(id){ return activeGuideChips.size === 0 || activeGuideChips.has(id); }
+// 6.26.0 (#873): ערך יכול להופיע גם בקטגוריה נוספת (xcats) — למשל מלך מואב בספר במדבר וגם ב״אומות העולם״
+function inGuideCat(e, id){ return e.cat === id || (Array.isArray(e.xcats) && e.xcats.includes(id)); }
 function chipsAreAll(){ return activeGuideChips.size === 0; }
 const guideChips = document.getElementById('guideChips');
 
@@ -371,7 +373,7 @@ function renderGuideChips(){
   const totalCount = counted.length;
   guideChips.innerHTML = `<button class="chip${chipsAreAll()?' active':''}" data-chip="all">הכל (${totalCount})</button>` +
     cats.map(c => {
-      const n = counted.filter(e => e.cat === c.id).length;
+      const n = counted.filter(e => inGuideCat(e, c.id)).length;
       return `<button class="chip${activeGuideChips.has(c.id)?' active':''}" data-chip="${esc(c.id)}">${esc(c.label)} (${n})</button>`;
     }).join('');
   // 6.21.0 (#755): כשנבחרה קטגוריה אחת — צ׳יפ להסבר עליה
@@ -518,7 +520,7 @@ function renderGuideGrid(filterText){
   renderGuideChips();
   const q = normalizeHeb(filterText || '').trim();
   let list = currentGuideData;
-  if (!chipsAreAll()) list = list.filter(e => activeGuideChips.has(e.cat));
+  if (!chipsAreAll()) list = list.filter(e => activeGuideChips.has(e.cat) || (e.xcats || []).some(x => activeGuideChips.has(x)));
   list = list.filter(matchesGuideFilters);
   if (q) list = list.filter(e => normalizeHeb(e.name + ' ' + (e.aliases || []).join(' ')).includes(q));
 
@@ -542,7 +544,7 @@ function renderGuideGrid(filterText){
     const collapsed = guideCollapsedSet();
     let firstHead = true;
     cats.forEach(c => {
-      const items = list.filter(e => e.cat === c.id);
+      const items = list.filter(e => inGuideCat(e, c.id));
       if (!items.length) return;
       const isC = collapsed.has(c.id);
       html += `<div class="entry-section-head sec-toggle${isC ? ' collapsed' : ''}" data-sec="${esc(c.id)}" role="button" tabindex="0" aria-expanded="${!isC}" title="לחיצה: ${isC ? 'הרחבה' : 'כיווץ לשם בלבד'}"><span class="sec-chevron" aria-hidden="true">${isC ? '◂' : '▾'}</span><span class="entry-section-num">${esc(c.num||'')}</span><h3>${esc(c.label)}</h3><button type="button" class="sec-info" data-cat-info="${esc(c.id)}" title="הסבר על הקטגוריה" aria-label="הסבר על הקטגוריה ${esc(c.label)}">ⓘ</button><span class="sec-count">${items.length}</span>${firstHead ? `<button type="button" class="sec-all" data-sec-all="1">${collapsed.size ? 'הרחבת הכל' : 'כיווץ הכל'}</button>` : ''}</div>`;
