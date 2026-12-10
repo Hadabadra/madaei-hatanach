@@ -59,6 +59,11 @@ function onReaderRefChanged(p){
     await writeOptFlag(READ_OPT_FOLLOW, false); await writeOptFlag(READ_OPT_AUTO, false); await writeOptFlag('mh_auto_off_617', true);
     const a = document.getElementById('optAuto'); if (a) a.checked = false;
   }
+  // 6.26.0 (#877) — הזיהוי בלחיצה/בסימון חוזר להיות פעיל כברירת מחדל, פעם אחת לכולם. ביטול: הגדרות ← ״בזמן קריאה בספר״.
+  if (!(await readOptFlag('mh_auto_on_626', false))){
+    await writeOptFlag(READ_OPT_AUTO, true); await writeOptFlag('mh_auto_on_626', true);
+    const a = document.getElementById('optAuto'); if (a) a.checked = true;
+  }
   // 6.17.0 — פעם אחת אחרי העדכון: שואלים איזה מראה רוצים (חדש / קלאסי); אפשר לשנות בהגדרות בכל עת
   if (!(await readOptFlag('mh_look_ask_617', false))){
     await writeOptFlag('mh_look_ask_617', true);

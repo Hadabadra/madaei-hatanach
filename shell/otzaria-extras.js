@@ -306,7 +306,7 @@ function setUnsaved(on, message){
   for (let i = 0; i < 50 && !otzOk(); i++) await new Promise(r => setTimeout(r, 200));
   if (!otzOk()){ const g = document.getElementById('setReadingGroup'); if (g) g.hidden = true; return; }
   h.checked = await readOptFlag(READ_OPT_HIGHLIGHT, true);
-  a.checked = await readOptFlag(READ_OPT_AUTO, false);
+  a.checked = await readOptFlag(READ_OPT_AUTO, true);
   b.checked = !(await readOptFlag(READ_OPT_HIDE_BTN, false));
   h.addEventListener('change', () => {
     writeOptFlag(READ_OPT_HIGHLIGHT, h.checked);
