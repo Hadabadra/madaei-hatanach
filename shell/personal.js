@@ -1346,12 +1346,20 @@ function renderPersonalEdits(){
           } },
         { label: '💾 הורדה', secondary: true, onClick: () => downloadEdits([e],
             'עריכה-' + ((e.rec.entry && e.rec.entry.name) || e.origName)) },
-        { label: 'שחזור למקור', secondary: true, onClick: async () => {
-            if (!(await uiConfirm('לשחזר את "' + e.origName + '" לגרסת המקור? העריכה שלכם תימחק.'))) return;
+        // #804 — כרטיס שהמשתמש הוסיף (ולא ערך) אין לו ״מקור״ לשחזר אליו: הכפתור מוחק אותו.
+        { label: e.rec.added ? '🗑 מחיקת הכרטיס' : 'שחזור למקור', secondary: true, onClick: async () => {
+            const nm = (e.rec.entry && e.rec.entry.name) || e.origName;
+            if (!(await uiConfirm(e.rec.added
+                ? 'למחוק את הכרטיס "' + nm + '" שהוספתם? הוא יימחק מהמכשיר.'
+                : 'לשחזר את "' + e.origName + '" לגרסת המקור? העריכה שלכם תימחק.'))) return;
             const cat = CATEGORIES.find(c => c.id === e.catId);
             const data = cat ? await loadGuideData(cat) : [];
             const entry = data.find(x => (x.__origName || x.name) === e.origName);
-            if (entry) restoreEntryToOriginal(e.catId, entry, e.origName);
+            if (entry && e.rec.added && entry.__added){
+              restoreEntryToOriginal(e.catId, entry, e.origName);
+              const ix = data.indexOf(entry); if (ix !== -1) data.splice(ix, 1);
+            }
+            else if (entry) restoreEntryToOriginal(e.catId, entry, e.origName);
             else {
               const stored = readStoredEdits(e.catId);
               delete stored[e.origName];
@@ -1396,6 +1404,26 @@ function appendOutboxStatus(){
     dl.textContent = '💾 הורדה לקובץ';
     dl.addEventListener('click', () => saveReportsToFile(list, 'דיווחים-ממתינים-עינים-למקרא'));
     box.appendChild(dl);
+    // #786 — דיווח שהתחרטתם עליו: מחיקה מהתור, אחד-אחד, כדי שלא יוצע לשליחה בכל פתיחה.
+    const ul = document.createElement('div');
+    ul.style.marginTop = '6px';
+    list.forEach(item => {
+      if (!item || !item.id) return;
+      const row = document.createElement('div');
+      row.textContent = '• ' + String(item.title || item.kind || 'דיווח').slice(0, 80) + ' ';
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'panel-btn secondary';
+      del.textContent = '🗑 מחיקה';
+      del.addEventListener('click', async () => {
+        if (!(await uiConfirm('למחוק את הדיווח הזה בלי לשלוח אותו?'))) return;
+        await removeFromOutbox(item.id);
+        renderPersonalBody();
+      });
+      row.appendChild(del);
+      ul.appendChild(row);
+    });
+    box.appendChild(ul);
   }).catch(()=>{ box.remove(); });
 }
 
