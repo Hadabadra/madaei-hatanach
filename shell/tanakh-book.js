@@ -20,6 +20,10 @@ const TB_GUIDES = [
   { id: 'tzomeach', guide: 'flora', label: 'צומח', blurb: 'אילנות, פירות, ירקות ותבואה שבספר.' },
   { id: 'kelim', guide: 'domem', label: 'כלים, אבנים ומטבעות', blurb: 'כלים, בגדים, אבנים, מטבעות ומידות שבספר.' },
   { id: 'mikdash', guide: 'beithamikdash', label: 'המשכן ובית המקדש', blurb: 'חלקי המשכן והמקדש וכליו.' },
+  { id: 'tkufot', guide: 'periods', label: 'תקופות', blurb: 'תקופות שמראי המקום שלהן בספר.' },   // #901
+  { id: 'yamim', guide: 'dates', label: 'ערך היום', blurb: 'תאריכים שמקורם בספר.' },
+  { id: 'tkufot', guide: 'periods', label: 'תקופות', blurb: 'תקופות שמראי המקום שלהן בספר.' },   // #901
+  { id: 'yamim', guide: 'dates', label: 'ערך היום', blurb: 'תאריכים שמקורם בספר.' },
 ];
 const TB_MENTION_NAME = b => b === 'תהלים' ? 'תהילים' : b;
 
@@ -70,6 +74,8 @@ async function openTanakhBookPage(name){
       link: { cat: guide, entry: entry.name }, unitKind: 'פרק',
       explanation: 'נזכר ב' + (tv.length ? ': ' : 'פרקים: ') + where + ' · ' + String(desc).replace(/<[^>]+>/g, '').slice(0, 160) });
   });
+  // #901 — תקופות וערך היום שמקורם בספר
+  if (typeof virtualRefEntries === 'function') virtualRefEntries(def.books, name).forEach(e => data.push(e));
   const order = id => TB_GUIDES.findIndex(c => c.id === id);
   data.sort((a, b) => order(a.cat) - order(b.cat) || b.dafs.length - a.dafs.length || a.name.localeCompare(b.name, 'he'));
   const used = new Set(data.map(e => e.cat));

@@ -208,7 +208,7 @@ document.addEventListener('click', ev => {
 // לחיצה על ״לערך המלא״ — פותחת את המדריך היעד ואת כרטיס הערך (כמו #173 openSection)
 document.addEventListener('click', ev => {
   const b = ev.target && ev.target.closest && ev.target.closest('[data-goto-cat]');
-  if (!b) return;
+  if (!b || /^(periods|dates)$/.test(b.dataset.gotoCat)) return;   // #901 — מטופל ב-shell/virtual-refs.js
   ev.preventDefault(); ev.stopPropagation();
   if (typeof openSection === 'function') openSection(b.dataset.gotoCat, null, b.dataset.gotoEntry);
   else if (typeof openGuide === 'function') openGuide(b.dataset.gotoCat, b.dataset.gotoEntry);
