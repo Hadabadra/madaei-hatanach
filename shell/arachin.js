@@ -100,6 +100,8 @@ function linkBoxHTML(entry){
     if (entry.erechTable) html += erechTableHTML();
     if (entry.sadehBox) html += sadehBoxHTML();
     if (entry.link) html += linkBoxHTML(entry);
+    // #811–#824 — מדריכים ייעודיים: see = כמה קישורים לערכים במדריכים אחרים, בלי להחליף את הכרטיס
+    if (Array.isArray(entry.see)) html += entry.see.map(l => linkBoxHTML({ link: l })).join('');
     if (Array.isArray(entry.tags) && entry.tags.length)
       html += '<p class="mini-note" style="margin-top:0.5em;">🏷️ ' + entry.tags.map(esc).join(' · ') + '</p>';
     return html;

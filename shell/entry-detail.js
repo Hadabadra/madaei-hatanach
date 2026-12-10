@@ -276,6 +276,7 @@ const GUIDE_FIELDS = {
   chullin: ['explanation','note','credit'],
   sukkah: ['explanation','note'],
   arachin: ['daf','explanation','note'],
+  kilayim: ['daf','explanation','note'],   // #813
   eruvin: ['daf','explanation','note'],   // #812
   shabbat: ['daf','explanation','note'],   // #811
   // אנשים מהתלמוד: אין שדות זיהוי/משפחה — רק תקופה, דור ומקום פעילות.

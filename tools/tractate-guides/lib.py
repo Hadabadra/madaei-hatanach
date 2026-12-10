@@ -151,6 +151,14 @@ try {{
 '''
 
 ERRORS = []
+_NAMES = {}
+def _exists(cat, name):
+    if cat not in _NAMES:
+        js = open(os.path.join(ROOT, 'guides', cat, 'data', cat + '-data.js'), encoding='utf8').read()
+        _NAMES[cat] = set(re.findall(r'"name": ?"([^"]+)"', js))
+    ok = name in _NAMES[cat]
+    if not ok: print('  ⚠ קישור לערך שאינו קיים הושמט: %s / %s' % (cat, name))
+    return ok
 
 def build(spec):
     gid = spec.ID
@@ -169,7 +177,9 @@ def build(spec):
                 ERRORS.append(e['name'] + ': ' + str(err))
         if e.get('dafs'): x['dafs'] = e['dafs']
         if e.get('unitKind') or getattr(spec, 'UNIT', None): x['unitKind'] = e.get('unitKind') or spec.UNIT
-        if e.get('see'): x['see'] = [{'cat': c, 'entry': n} for c, n in e['see']]
+        if e.get('see'):
+            x['see'] = [{'cat': c, 'entry': n} for c, n in e['see'] if _exists(c, n)]
+            if not x['see']: del x['see']
         if e.get('table'): x['table'] = e['table']
         if e.get('svg'):
             keys = []
