@@ -639,7 +639,7 @@ function renderEntryDetailHTML(entry, catIdOverride){
     entry.midrash.forEach((m,i) => {
       const msrc = midrashSource(m), note = midrashNote(m);
       if (!msrc && !note) return;   // בלי זה נוצרה תיבה ריקה לגמרי
-      const parsed = msrc ? parseMidrashRef(msrc) : null;
+      const parsed = msrc ? (parseMidrashRef(msrc) || (typeof parseHistoryRef === 'function' && parseHistoryRef(msrc))) : null;   // #917
       src += `<div class="src-item${parsed?' clickable':''}" data-mref="${i}">${msrc?`<div class="src-source">${esc(msrc)}${parsed?' <span class="open-hint">↗ פתח בספרייה</span>':''}</div>`:''}${note?`<div class="src-note">${esc(note)}</div>`:''}${m.link?`<a href="${esc(m.link)}" data-external-link="${esc(m.link)}" data-requires-net>קישור ↗</a>`:''}</div>`;
     });
   }
@@ -750,7 +750,7 @@ function wireEntryDetail(container, entry, onEdit){
   container.querySelectorAll('.src-item.clickable').forEach(el => {
     const i = parseInt(el.dataset.mref);
     const m = (entry.midrash || [])[i];
-    const parsed = m && parseMidrashRef(midrashSource(m));
+    const parsed = m && (parseMidrashRef(midrashSource(m)) || (typeof parseHistoryRef === 'function' && parseHistoryRef(midrashSource(m))));
     if (parsed) el.addEventListener('click', (ev) => {
       if (ev.target.closest('[data-external-link]')) return;
       openInReader(parsed.bookId, parsed.ref);
