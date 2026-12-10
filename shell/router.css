@@ -2350,3 +2350,8 @@ body.entry-in-guide .side-nav .entry-tool-btn { padding: .15em .35em; line-heigh
 #settingsPanel.in-personal { position: static; inset: auto; transform: none; opacity: 1; pointer-events: auto;
   width: auto; max-width: none; height: auto; max-height: none; box-shadow: none; z-index: auto; margin: 0 auto; }
 #settingsPanel.in-personal #settingsCloseBtn { display: none; }
+
+/* 6.26.0 (#876) — תמונת מקום הקבורה ממדריך המקומות */
+.burial-img { margin: .5em 0 0; }
+.burial-img img { max-width: 100%; border-radius: var(--radius-md); display: block; }
+.burial-img figcaption { font-size: .8em; margin-top: .25em; }
