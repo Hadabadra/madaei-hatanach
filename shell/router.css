@@ -708,14 +708,14 @@ html[dir="ltr"] body { direction: ltr; }
 }
 #guideView.open { display: flex; }
 #guideViewBar { flex-wrap: wrap; padding-block: 6px; }
-#guideBackBtn, #guideAddNewBtn, #guideIdentifyBtn, #guideFiltersToggle, #guidePrintBtn, #guideTimelineToggle, #guideTreeBtn, #guideTempleBtn, #guideMarotBtn, #talmudMarotBtn, #talmudMevootBtn {
+#guideBackBtn, #guideAddNewBtn, #guideIdentifyBtn, #guideFiltersToggle, #guidePrintBtn, #guideTimelineToggle, #guideTreeBtn, #guideTempleBtn, #guideMarotBtn, #talmudMarotBtn, #talmudMevootBtn, #talmudTemple3dBtn, #talmudHamchashotBtn {
   border: 1px solid var(--color-outline); background: var(--color-surface);
   border-radius: var(--radius-pill); padding: 6px 14px; cursor: pointer;
   font-family: var(--font-main); font-size: .86em; color: var(--color-on-surface);
   white-space: nowrap; transition: background .15s, border-color .15s;
 }
 #guideBackBtn:hover, #guideAddNewBtn:hover, #guidePrintBtn:hover,
-#guideIdentifyBtn:hover, #guideFiltersToggle:hover, #guideTimelineToggle:hover, #guideTreeBtn:hover, #guideTempleBtn:hover, #guideMarotBtn:hover, #talmudMarotBtn:hover, #talmudMevootBtn:hover { background: var(--color-hover); border-color: var(--color-primary); }
+#guideIdentifyBtn:hover, #guideFiltersToggle:hover, #guideTimelineToggle:hover, #guideTreeBtn:hover, #guideTempleBtn:hover, #guideMarotBtn:hover, #talmudMarotBtn:hover, #talmudMevootBtn:hover, #talmudTemple3dBtn:hover, #talmudHamchashotBtn:hover { background: var(--color-hover); border-color: var(--color-primary); }
 /* ״סינון פעיל״ / ״ציר זמן פעיל״ — הכפתור נצבע כדי שלא ישכחו מה מוצג מתחתיו */
 #guideFiltersToggle.on, #guideTimelineToggle.on {
   background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary);
@@ -2334,6 +2334,13 @@ body.entry-in-guide .side-nav .entry-tool-btn { padding: .15em .35em; line-heigh
 .cat-about-body ul, .cat-about-body ol { padding-inline-start: 1.4em; margin: .3em 0; }
 .cat-about-blurb { font-weight: 600; }
 .cat-about-links { display: flex; flex-wrap: wrap; gap: .35em; }
+/* #910 — כפתורי חלון ההסבר בעיצוב התוסף (לא מלבנים אפורים) */
+.cat-about-body button.chip, .cat-about-body button.lnk {
+  border: 1px solid var(--color-outline); background: var(--color-surface); color: var(--color-primary);
+  border-radius: var(--radius-pill); padding: .2em .8em; cursor: pointer; font-family: var(--font-main); font-size: .9em;
+}
+.cat-about-body button.lnk { border: none; background: none; padding: 0; text-decoration: underline; }
+.cat-about-body button.chip:hover { background: var(--color-hover); border-color: var(--color-primary); }
 .cat-about-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
 .cat-about-cols ol { font-size: .92em; }
 .sec-info { background: none; border: none; color: var(--color-primary); cursor: pointer; font-size: 1em; padding: 0 .3em; border-radius: var(--radius-sm); }

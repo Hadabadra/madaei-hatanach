@@ -151,6 +151,11 @@ function renderYearRow(){
     ev.preventDefault(); ev.stopPropagation();
     const p = periodForYear(+b.dataset.lifeMid); if (!p) return;
     if (typeof entryOverlay !== 'undefined') entryOverlay.classList.remove('open');
-    Promise.resolve(openPeriodsPage()).then(() => setTimeout(() => openPeriodCard({ __period: p }), 50));
+    // #905 — לפתוח גם את כרטיס התקופה (openPeriodCard לא היה קיים)
+    Promise.resolve(openPeriodsPage()).then(() => setTimeout(() => {
+      const list = (typeof dataCache !== 'undefined' && dataCache[PERIODS_PAGE_ID]) || [];
+      const e = list.find(x => x.__period === p || (x.__period && x.__period.name === p.name));
+      if (e && typeof openEntryDetail === 'function') openEntryDetail(e);
+    }, 120));
   }, true);
 })();

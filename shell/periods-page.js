@@ -44,6 +44,11 @@ const PERIODS = [
   { age: 'age:mitzrayim', name: 'כניסה לארץ וכיבוש', from: 2488, to: 2516, people: ['כניסה לארץ וכיבוש'],
     text: 'הכניסה לארץ בהנהגת יהושע, שבע שנות כיבוש ושבע שנות חלוקה, ועד מות יהושע.',
     src: 'סדר עולם רבה, פרקים יא–יב' },
+  // #906 — הזקנים שהאריכו ימים אחרי יהושע (יהושע כד, לא; שופטים ב, ז). בבלי שבת קה ע״ב: לא נספד יהושע כהלכה,
+  // ולכן נענשו. משך התקופה אינו מפורש; סדר עולם רבה (פרק יב) — כפי שמובא בסדר הדורות — לא אומת.
+  { age: 'age:bayit1', name: 'תקופת הזקנים', from: 2516, to: 2533, approx: true, people: [],
+    text: 'אחרי מות יהושע הנהיגו את ישראל ״הזקנים אשר האריכו ימים אחרי יהושע״ (יהושע כד, לא; שופטים ב, ז). בבבלי, שבת קה ע״ב: ״כל המתעצל בהספדו של חכם אינו מאריך ימים״ — ועל הזקנים שלא ספדו את יהושע כראוי נאמר שימים האריכו, ושנים לא האריכו. אורך התקופה אינו מפורש בכתוב — השנים כאן בקירוב, לא אומת.',
+    src: 'יהושע כד, לא; שופטים ב, ז; בבלי שבת קה ע״ב' },
   { age: 'age:bayit1', name: 'תקופת השופטים', from: 2516, to: 2871, approx: true, people: ['תקופת השופטים'],
     text: 'מאחרי מות יהושע והזקנים ועד מות עלי הכהן — ימי עתניאל, אהוד, דבורה, גדעון, יפתח, שמשון ושאר השופטים.',
     src: 'סדר עולם רבה, פרקים יב–יג' },
@@ -156,9 +161,26 @@ function periodEventsHTML(p){
       + ((e.links || []).length ? `<div class="mini-note">${e.links.map(link).join(' · ')}</div>` : '')
       + `</li>`).join('') + `</ol>`;
 }
+// #903 — שנים ליד כל אחד. שופטים: שנות ההנהגה לפי חשבון סדר עולם רבה (פרק יב) כפי שמסכמו ״סדר הדורות״ —
+// לא אומת מול כל המפרשים (יש חילוקים במניין שנות השעבוד). אחרים — שנות חייו מכרטיסו (lifeOf), כשאינן שנות התקופה.
+const JUDGE_YEARS = { 'עתניאל': [2516, 2556], 'אהוד': [2556, 2636], 'דבורה': [2636, 2676], 'ברק': [2636, 2676], 'גדעון': [2676, 2716],
+  'אבימלך': [2716, 2719], 'תולע': [2719, 2742], 'יאיר': [2742, 2764], 'יפתח': [2781, 2787], 'אבצן': [2787, 2794],
+  'אילון': [2794, 2804], 'אלון': [2794, 2804], 'עבדון': [2804, 2812], 'שמשון': [2811, 2831], 'עלי': [2831, 2871] };
+function memberYearsHTML(m){
+  const base = String(m.name).replace(/\s*\(.*?\)\s*/g, ' ').trim().split(/\s+/)[0].replace(/׳$/, '');
+  if (m.period === 'תקופת השופטים' && JUDGE_YEARS[base] && !/אבינועם|פורה|הראשי/.test(m.name)){
+    const [a, b] = JUDGE_YEARS[base];
+    return ` <span class="muted" title="שנות הנהגה לפי סדר עולם רבה (סיכום סדר הדורות) — לא אומת">(שפט ${esc(periodYearStr(a))}–${esc(periodYearStr(b))})</span>`;
+  }
+  const list = dataCache[m.cat] || [];
+  const e = list.find(x => x.name === m.name);
+  const L = e && typeof lifeOf === 'function' ? lifeOf(e, m.cat) : null;
+  if (!L || L.period) return '';
+  return ` <span class="muted" title="${esc(L.basis || '')}">(${L.approx ? 'בקירוב ' : ''}${esc(periodYearStr(L.from))}–${esc(periodYearStr(L.to))})</span>`;
+}
 function periodExtrasHTML(p){
-  const members = periodMembers(p);
-  const link = m => `<a href="#" class="xlink group-member" data-goto-cat="${esc(m.cat)}" data-goto-entry="${esc(m.name)}">${esc(m.name)}</a>`;
+  const members = periodMembers(p).map(m => Object.assign(m, { period: p.name }));
+  const link = m => `<a href="#" class="xlink group-member" data-goto-cat="${esc(m.cat)}" data-goto-entry="${esc(m.name)}">${esc(m.name)}</a>${memberYearsHTML(m)}`;
   let html = periodEventsHTML(p);
   if (members.length){
     const shown = members.slice(0, 300);
