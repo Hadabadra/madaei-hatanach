@@ -155,7 +155,9 @@ ERRORS = []
 _NAMES = {}
 def _exists(cat, name):
     if cat not in _NAMES:
-        js = open(os.path.join(ROOT, 'guides', cat, 'data', cat + '-data.js'), encoding='utf8').read()
+        d = os.path.join(ROOT, 'guides', cat, 'data')
+        fn = next((os.path.join(d, f) for f in (cat + '-data.js', cat + '.js') if os.path.exists(os.path.join(d, f))), None)
+        js = open(fn, encoding='utf8').read() if fn else ''
         _NAMES[cat] = set(re.findall(r'"name": ?"([^"]+)"', js))
     ok = name in _NAMES[cat]
     if not ok: print('  ⚠ קישור לערך שאינו קיים הושמט: %s / %s' % (cat, name))

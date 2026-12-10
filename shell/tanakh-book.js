@@ -83,10 +83,23 @@ function tbOrder(lbl, def){
   const bk = parts.join(' '); const bi = Math.max(0, def.books.indexOf(bk));
   return bi * 1000 + ch;
 }
+// #822–#824 — מדריכים ייעודיים לספרי תנ״ך (בנוסף לעמוד הספר): כרטיס נוסף ליד הספר
+const TANAKH_GUIDES = {
+  'יחזקאל': { guideId: 'yechezkel', label: 'יחזקאל מ–מח — מקדש העתיד' },   // #822
+};
 function tanakhBooksGridHtml(){
   return `<h3 class="masechet-seder-head">ספרי התנ״ך</h3><div class="cards masechtot-grid tanakh-books-grid">` +
-    TANAKH_24.map(t => `<div class="card" data-tanakh-book="${esc(t.name)}" role="button" tabindex="0"><img class="icon-img" src="icon/icon.png" alt=""><span class="label">${esc(t.name)}</span></div>`).join('') + `</div>`;
+    TANAKH_24.map(t => `<div class="card" data-tanakh-book="${esc(t.name)}" role="button" tabindex="0"><img class="icon-img" src="icon/icon.png" alt=""><span class="label">${esc(t.name)}</span></div>`
+      + (TANAKH_GUIDES[t.name] ? `<div class="card tool-has-content" data-tanakh-guide="${esc(TANAKH_GUIDES[t.name].guideId)}" role="button" tabindex="0"><span class="icon">${esc((CATEGORIES.find(c => c.id === TANAKH_GUIDES[t.name].guideId) || {}).icon || '📖')}</span><span class="label">${esc(TANAKH_GUIDES[t.name].label)}</span></div>` : '')).join('') + `</div>`;
 }
+document.addEventListener('click', ev => {
+  const g = ev.target.closest && ev.target.closest('[data-tanakh-guide]');
+  if (!g) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const fromTalmud = typeof talmudView !== 'undefined' && talmudView.classList.contains('open');
+  if (typeof closeTalmudView === 'function') closeTalmudView();
+  openGuide(g.dataset.tanakhGuide, null); window.__guideReturn = fromTalmud ? 'talmud' : null;
+}, true);
 document.addEventListener('click', ev => {
   const c = ev.target.closest && ev.target.closest('[data-tanakh-book]');
   if (c){ ev.preventDefault(); ev.stopPropagation(); openTanakhBookPage(c.dataset.tanakhBook); }
