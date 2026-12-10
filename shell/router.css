@@ -2339,3 +2339,9 @@ body.entry-in-guide .side-nav .entry-tool-btn { padding: .15em .35em; line-heigh
 .sec-info { background: none; border: none; color: var(--color-primary); cursor: pointer; font-size: 1em; padding: 0 .3em; border-radius: var(--radius-sm); }
 .sec-info:hover { background: var(--color-primary-subtle); }
 .cat-about-body .muted { opacity: .75; font-size: .9em; }
+/* 6.25.0 — ערך היום (#855): שני המניינים בולטים, כפתורים קומפקטיים בשורה אחת */
+.dp-years { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .4em 1.2em; margin: 0 0 .4em; font-size: 1.15em; }
+.dp-year b { font-size: 1.15em; color: var(--color-primary); }
+.dp-actions { display: flex; flex-wrap: wrap; gap: .3em; margin: .6em 0 .2em; }
+.dp-actions .nf-btn.secondary { min-block-size: 2em; padding: 0 .7em; font-size: .8em; font-weight: 500; background: transparent; border-color: var(--color-outline-variant); color: var(--color-on-surface); }
+.dp-actions .nf-btn.secondary:hover { background: var(--color-primary-subtle); }

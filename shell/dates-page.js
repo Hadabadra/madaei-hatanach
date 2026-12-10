@@ -85,18 +85,36 @@ function refreshDatesPage(){
   renderGuideGrid(guideSearchBox.value);
 }
 
+// #855.1 — שורת המקור והקרדיט בתחתית העמוד, לא בראשו
+function datesPageFooterHTML(){
+  return `<div class="dates-page-foot" style="grid-column:1/-1;margin-top:1.2em;">
+    <p class="mini-note" style="margin:0;">המקור — בכל רשומה. חלק מהרשימה מבוסס על תוסף ״ביוגרפיות״ מאת Yair Daniel. מצאתם תאריך שאינו כאן? אפשר להוסיף אותו בעצמכם (＋), או <a href="#" id="dpReport">לשלוח לנו דיווח</a> ונוסיף אותו לכולם.</p>
+  </div>`;
+}
+// תאריך לחיפוש בספרייה בכתיב המקובל: כ״ח כסלו, ח׳ טבת (״אדר א/ב״ → ״אדר״)
+function datesSearchQuery(day, month){
+  const d = String(day || '').replace(/['"׳״]/g, '');
+  const dd = d.length > 1 ? d.slice(0, -1) + '״' + d.slice(-1) : d + '׳';
+  return dd + ' ' + String(month || '').replace(/^מר(?=חשון)/, '').replace(/\s+[אב]['׳]?$/, '');
+}
+
 // ראש העמוד: התאריך, מנין שטרות, טיימר החורבן, וכפתורי הספרייה והתוספים המשלימים
 function datesPageHeaderHTML(){
   const { t, sel } = buildDatesPageData();
+  // #855.4 — שני מניינים בולטים: לבריאת העולם בצד אחד, למנין שטרות בצד השני (גדולים מטיימר החורבן)
   const dateLine = sel
-    ? `לפי התאריך שנבחר ביומן של אוצריא: ${esc(t.dayLetters)}' ${esc(t.monthName)} ${esc(hebYearStr(t.raw.year))} (${esc(sel.toLocaleDateString('he-IL'))}) · <a href="#" id="dpBackToToday">חזרה להיום</a>`
-    : `היום ${esc(t.dayLetters)}' ${esc(t.monthName)} ${esc(hebYearStr(t.raw.year))} (${esc(gregDateStr())}) · שנת ${shtarotYear(t.raw.year)} למנין שטרות`;
-  const q = `${t.dayLetters.length > 1 ? t.dayLetters.slice(0, -1) + '"' + t.dayLetters.slice(-1) : t.dayLetters + "'"} ${t.monthName.replace(/^מר/, '')}`;
+    ? `לפי התאריך שנבחר ביומן של אוצריא (${esc(sel.toLocaleDateString('he-IL'))}) · <a href="#" id="dpBackToToday">חזרה להיום</a>`
+    : `היום ${esc(gregDateStr())}`;
+  const years = `<div class="dp-years"><span class="dp-year"><b>${esc(t.dayLetters)}' ${esc(t.monthName)} ה׳${esc(hebYearStr(t.raw.year))}</b> לבריאת העולם</span>`
+    + `<span class="dp-year"><b>שנת ${shtarotYear(t.raw.year)}</b> למנין שטרות</span></div>`;
+  // #826 — גרשיים עבריים (״ ׳) ולא מירכאות: המירכאה קטעה את החיפוש אחרי האות הראשונה (״כ״ במקום ״כ״ח כסלו״)
+  const q = datesSearchQuery(t.dayLetters, t.monthName);
   const moed = typeof upcomingMoed === 'function' ? upcomingMoed(sel || new Date()) : null;
   return `<div class="dates-page-head" style="grid-column:1/-1;">
+    ${years}
     <p class="panel-hint" style="margin:0 0 0.5em;">${dateLine}</p>
     <div class="dp-timer-slot"></div>
-    <p style="display:flex;flex-wrap:wrap;gap:0.4em;margin:0.6em 0 0.2em;">
+    <p class="dp-actions">
       <button type="button" class="nf-btn secondary" id="dpSearchLib" data-q="${esc(q)}">🔎 חיפוש ״${esc(q)}״ בספרייה</button>
       <button type="button" class="nf-btn secondary" id="dpHilula" title="לוח ימי ההילולא של גדולי ישראל">🕯 ימי ההילולא — ״יומא דהילולא״ ↗</button>
       <button type="button" class="nf-btn secondary" id="dpKidush" title="איורים ללוח העברי: מופעי הירח, המולד ומהלך השמש">🌙 הלוח העברי — ״קידוש החודש״ ↗</button>
@@ -105,7 +123,6 @@ function datesPageHeaderHTML(){
       <button type="button" class="nf-btn secondary" id="dpPrintToday" title="הדפסת מאורעות היום">🖨️ היום</button>
       <button type="button" class="nf-btn secondary" id="dpPrintAll" title="הדפסת כל המאורעות לפי חודש">🖨️ הכל</button>
     </p>
-    <p class="mini-note" style="margin:0.3em 0 0;">המקור — בכל רשומה. חלק מהרשימה מבוסס על תוסף ״ביוגרפיות״ מאת Yair Daniel. מצאתם תאריך שאינו כאן? אפשר להוסיף אותו בעצמכם (＋), או <a href="#" id="dpReport">לשלוח לנו דיווח</a> ונוסיף אותו לכולם.</p>
   </div>`;
 }
 
@@ -135,7 +152,7 @@ function openDateEventCard(entry){
     + (evs.some(e => e.__custom) ? `<div class="edited-note">➕ חלק מהמאורעות כאן נוספו על ידכם ונשמרו במכשיר זה.</div>`
       : evs.some(e => e.__edited) ? `<div class="edited-note">✏️ חלק מהמאורעות כאן נערכו על ידכם. לשחזור — ✏️ ליד המאורע ואז ״שחזור״.</div>` : '')
     + evs.map(x => dateEventRow(x, x.month)).join('');
-  html += `<p style="margin-top:1em;"><button type="button" class="nf-btn secondary" id="dpCardSearch" data-q="${esc(ev.day + "' " + ev.month)}">🔎 חיפוש התאריך בספרייה</button></p>`;
+  html += `<p style="margin-top:1em;"><button type="button" class="nf-btn secondary" id="dpCardSearch" data-q="${esc(datesSearchQuery(ev.day, ev.month))}">🔎 חיפוש התאריך בספרייה</button></p>`;
   if (typeof setUnsaved === 'function') setUnsaved(false);
   entryModalInner.innerHTML = maskDivineName(html);
   wireDateEventLinks(entryModalInner);
@@ -156,6 +173,7 @@ function openDateEventCard(entry){
     _renderGuideGrid(filterText);
     if (!datesPageOpen()) return;
     guideGrid.insertAdjacentHTML('afterbegin', datesPageHeaderHTML());
+    guideGrid.insertAdjacentHTML('beforeend', datesPageFooterHTML());
     wireDatesPageHeader(guideGrid);
   };
   // 2. כרטיס: ערך תאריך נפתח בכרטיס התאריך (גם מניווט אחורה/קדימה ומסימניות)
@@ -173,4 +191,30 @@ function openDateEventCard(entry){
   // 4. הטיימר נעצר כשיוצאים מהעמוד
   const stopTimer = () => { if (templeTimerInterval && !datesPageOpen() && !dailyEventOverlay.classList.contains('open')) { clearInterval(templeTimerInterval); templeTimerInterval = null; } };
   if (typeof guideBackBtn !== 'undefined' && guideBackBtn) guideBackBtn.addEventListener('click', () => setTimeout(stopTimer, 0));
+})();
+
+// 6.25.0 (#855.3, #831) — הסבר על כל חודש ב-ⓘ של הקטגוריה: מקום השם בתנ״ך, השם הקדום, המזל ומה שבו.
+// השמות הנוכחיים — ״שמות החדשים עלו עמהם מבבל״ (ירושלמי ראש השנה א, ב); בתורה החודשים נקראים במספרם,
+// מניסן, ״החדש הזה לכם ראש חדשים״ (שמות יב, ב). סדר המזלות לחודשים — כמקובל.
+const MONTH_ABOUT = {
+  'ניסן': ['ראשון לחודשים — ״החדש הזה לכם ראש חדשים״ (שמות יב, ב).', '״חדש האביב״ (שמות יג, ד; דברים טז, א).', 'טלה', 'יציאת מצרים וחג הפסח; ראש השנה למלכים ולרגלים (משנה ראש השנה א, א).'],
+  'אייר': ['החודש השני.', '״חדש זו הוא החדש השני״ (מלכים א ו, א) — בו החל שלמה לבנות את הבית.', 'שור', 'ספירת העומר; פסח שני בי״ד בו.'],
+  'סיון': ['החודש השלישי.', '״בחדש השלישי הוא חדש סיון״ (אסתר ח, ט).', 'תאומים', 'מתן תורה וחג השבועות.'],
+  'תמוז': ['החודש הרביעי.', '״החדש הרביעי״ (ירמיהו לט, ב; זכריה ח, יט — ״צום הרביעי״).', 'סרטן', 'י״ז בתמוז — הובקעה העיר ונשתברו הלוחות (משנה תענית ד, ו).'],
+  'אב': ['החודש החמישי.', '״בחדש החמישי״ (מלכים ב כה, ח; ״צום החמישי״ — זכריה ח, יט).', 'אריה', 'תשעה באב — חורבן שני הבתים; ט״ו באב.'],
+  'אלול': ['החודש השישי.', '״בעשרים וחמשה לאלול״ (נחמיה ו, טו).', 'בתולה', 'חודש הרחמים והתשובה לפני הימים הנוראים; ראש השנה למעשר בהמה (משנה ראש השנה א, א).'],
+  'תשרי': ['החודש השביעי, ובו ראש השנה לשנים.', '״בירח האתנים בחג הוא החדש השביעי״ (מלכים א ח, ב).', 'מאזנים', 'ראש השנה, יום הכיפורים, סוכות ושמיני עצרת.'],
+  'חשון': ['החודש השמיני; נקרא גם מרחשון.', '״בירח בול הוא החדש השמיני״ (מלכים א ו, לח) — בו נשלם בניין הבית.', 'עקרב', 'בו התחיל המבול (בראשית ז, יא — לדעת רבי אליעזר, ראש השנה יא:).'],
+  'כסלו': ['החודש התשיעי.', '״בארבעה לחדש התשעי בכסלו״ (זכריה ז, א); ״בחדש כסלו״ (נחמיה א, א).', 'קשת', 'חנוכה מכ״ה בו.'],
+  'טבת': ['החודש העשירי.', '״בחדש העשירי הוא חדש טבת״ (אסתר ב, טז).', 'גדי', 'עשרה בטבת — סמך מלך בבל על ירושלים (מלכים ב כה, א).'],
+  'שבט': ['החודש האחד עשר.', '״לעשתי עשר חדש הוא חדש שבט״ (זכריה א, ז).', 'דלי', 'ט״ו בשבט — ראש השנה לאילן כדברי בית הלל (משנה ראש השנה א, א).'],
+  'אדר': ['החודש השנים עשר; בשנה מעוברת — אדר ראשון ואדר שני.', '״שנים עשר הוא חדש אדר״ (אסתר ג, ז).', 'דגים', 'פורים; ״משנכנס אדר מרבין בשמחה״ (תענית כט.).'],
+};
+(function(){
+  const C = window.CAT_ABOUT = window.CAT_ABOUT || {};
+  const general = '<p class="muted">שמות החודשים שבידינו — ״שמות החדשים עלו עמהם מבבל״ (ירושלמי ראש השנה א, ב); בתורה החודשים נקראים במספרם, מניסן.</p>';
+  Object.keys(MONTH_ABOUT).forEach(m => {
+    const [what, tanakh, mazal, inIt] = MONTH_ABOUT[m];
+    C['dates:m:' + m] = `<p>${esc(what)}</p><ul><li><b>השם בתנ״ך:</b> ${esc(tanakh)}</li><li><b>המזל:</b> ${esc(mazal)}</li><li><b>מה בו:</b> ${esc(inIt)}</li></ul>${general}`;
+  });
 })();
