@@ -19,6 +19,7 @@
   wrap('openGuide', (catId) => { if (typeof catId === 'string') guideMeta = { t: 'guide', id: catId }; });
   wrap('openMasechetPage', (name) => { guideMeta = { t: 'mas', name: String(name || '') }; });
   wrap('openDatesPage', () => { guideMeta = { t: 'dates' }; });   // 6.23.0 (#778)
+  wrap('openPeriodsPage', () => { guideMeta = { t: 'periods' }; });   // 6.25.0 — מדריך תקופות
   wrap('openExternalGuide', (path, title) => { frameMeta = { t: 'ext', path: String(path || ''), title: String(title || '') }; });
   wrap('openCustomHtmlPage', (name) => { frameMeta = { t: 'custom', name: String(name || '') }; });
   // #720 — גם כרטיס ערך שנפתח נרשם (כרטיס = מצב מעל המסך שמתחתיו)
@@ -70,6 +71,7 @@
       else if (s.t === 'guide'){ guideMeta = s; openGuide.__orig(s.id, null); }
       else if (s.t === 'mas'){ guideMeta = s; openMasechetPage.__orig(s.name); }
       else if (s.t === 'dates'){ guideMeta = s; openDatesPage.__orig(); }
+      else if (s.t === 'periods'){ guideMeta = s; openPeriodsPage.__orig(); }
       else if (s.t === 'ext'){ frameMeta = s; openExternalGuide.__orig(s.path, s.title); }
       else if (s.t === 'custom'){ frameMeta = s; openCustomHtmlPage.__orig(s.name); }
       else if (s.t === 'tree'){ const p = typeof ftPerson === 'function' && ftPerson(s.id); if (p){ treeMeta = s; openFamilyTreePage.__orig(p); } }
