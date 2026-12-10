@@ -18,6 +18,7 @@ const MASECHTOT_SEDARIM = SEDER_ORDER.map(seder => ({
 // שלושת כלי-העזר הומרו לכרטסת ילידית (מפרט 4.0, ד.1) — guideId פותח דרך
 // openGuide, בדיוק כמו domem/beithamikdash, במקום openExternalGuide (iframe).
 const MASECHET_TOOLS = {
+  'יומא': { title: 'יומא — עבודת יום הכיפורים', guideId: 'yoma' },   // #814 מדריך ייעודי
   'כלאים': { title: 'כלאים', guideId: 'kilayim' },   // #813 מדריך ייעודי
   'עירובין': { title: 'עירובין — תחומין וחצרות', guideId: 'eruvin' },   // #812 מדריך ייעודי
   'שבת': { title: 'שבת — ל״ט מלאכות', guideId: 'shabbat' },   // #811 מדריך ייעודי
