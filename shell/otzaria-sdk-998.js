@@ -134,11 +134,26 @@ async function installedPlugins(){
 const MAROT_TORAH_RE = /מראות\s*תורה|marot[\s-]*torah/i;
 const COMPANION_PATTERNS = { people: /אישים|ביוגרפיות|biograph/i, amoraim: /אישים|ביוגרפיות|biograph/i, places: /מקומות/, beithamikdash: MAROT_TORAH_RE };
 
-// 6.9.0 — ״מראות תורה״: מזהה התוסף אינו ידוע מראש, ולכן הוא נמצא לפי השם ברשימת התוספים המותקנים
+// 6.9.0 — ״מראות תורה״. 6.25.0 — לפי תיעוד המפתחים של התוסף (לשונית אודות ← מפתחים, פורום אוצריא 51968):
+// המזהה קבוע (io.github.yehudaplus.marot-torah) — מחפשים לפיו, ורק אם לא נמצא — לפי השם (תאימות לאחור)
+const MAROT_TORAH_ID = 'io.github.yehudaplus.marot-torah';
 async function marotTorahPlugin(){
   if (!otzOk()) return null;
-  return (await installedPlugins()).find(p => p && p.enabled !== false
-    && OWN_PLUGIN_IDS.indexOf(p.pluginId) === -1 && MAROT_TORAH_RE.test(String(p.name || '') + ' ' + String(p.pluginId || ''))) || null;
+  const list = (await installedPlugins()).filter(p => p && p.enabled !== false && OWN_PLUGIN_IDS.indexOf(p.pluginId) === -1);
+  return list.find(p => p.pluginId === MAROT_TORAH_ID)
+      || list.find(p => MAROT_TORAH_RE.test(String(p.name || '') + ' ' + String(p.pluginId || ''))) || null;
+}
+// 6.25.0 — ״שלחו את המקום שהלומד נמצא בו בפועל — המשנה או העמוד — ולא רק את המסכת״ (תיעוד מראות תורה).
+// אם בקורא פתוחה משנה או גמרא של המסכת המבוקשת (או, בכפתור הכללי, של כל מסכת) — שולחים את המקום המדויק.
+async function marotReaderLoc(mName){
+  if (typeof currentReaderBook !== 'function') return null;
+  const b = await currentReaderBook().catch(() => null);
+  if (!b || !b.bookId || b.type !== 'text' || !b.title || b.title === b.bookId) return null;
+  const book = String(b.bookId).trim();
+  const m = book.replace(/^משנה\s+/, '');
+  const known = typeof MASECHTOT_SEDARIM !== 'undefined' && MASECHTOT_SEDARIM.some(s => s.list.indexOf(m) !== -1);
+  if (!known || (mName && m !== mName)) return null;
+  return { bookId: book, currentRef: String(b.title) };
 }
 async function openMarotTorah(cat){
   const p = await marotTorahPlugin();
@@ -148,12 +163,15 @@ async function openMarotTorah(cat){
   }
   // 6.11.0 (#532) — כל מסכת: מראות תורה נפתח על המסכת (בבלי כשיש, אחרת משנה), בתחילתה.
   // cat יכול להיות גם שם מסכת פשוט (מכרטיסי ״ציורים וכלי עזר״), או ריק — פתיחה כללית.
+  // 6.25.0 — לפי התיעוד: bookId+currentRef בלי query (query רק כשאין מקום); המקום מהקורא כשהוא באותה מסכת.
   const mName = typeof cat === 'string' ? cat : (cat && /^masechet:/.test(cat.id) ? cat.id.slice(9) : '');
+  const src = { source: PLUGIN_DISPLAY_NAME };
+  const here = (cat && cat.id === 'beithamikdash') ? null : await marotReaderLoc(mName);
   const hasBavli = mName && typeof BAVLI_DAPIM !== 'undefined' && BAVLI_DAPIM.some(m => m.name === mName);
-  const param = mName ? (hasBavli ? { query: 'מסכת ' + mName, bookId: mName, currentRef: mName + ' ב.', source: PLUGIN_DISPLAY_NAME }
-                                  : { query: 'מסכת ' + mName, bookId: 'משנה ' + mName, currentRef: mName + ', א, א', source: PLUGIN_DISPLAY_NAME })
-            : cat && cat.id === 'beithamikdash' ? { query: 'בית המקדש', source: PLUGIN_DISPLAY_NAME }
-            : { source: PLUGIN_DISPLAY_NAME };
+  const param = here ? Object.assign(here, src)
+            : mName ? Object.assign(hasBavli ? { bookId: mName, currentRef: mName + ' ב.' } : { bookId: 'משנה ' + mName, currentRef: mName + ', א, א' }, src)
+            : cat && cat.id === 'beithamikdash' ? Object.assign({ query: 'בית המקדש' }, src)
+            : src;
   Otzaria.call('plugin.openOther', { pluginId: p.pluginId, param: param })
     .catch(() => Otzaria.call('ui.showError', { message: 'לא ניתן לפתוח את "' + p.name + '" כרגע.' }).catch(() => {}));
 }
@@ -449,7 +467,7 @@ const STORE_PLUGINS = {
   hilula:  { id: 'com.otzaria-community.hilula-calendar', name: 'יומא דהילולא', store: '6a5110052dbf0d7bcb08ab8e' },
   moadim:  { id: 'com.otzaria.moadei-yisrael', name: 'מועדי ישראל', store: '6abb760983e20a456bbcdf76' },
   kivun:   { id: 'com.shiachrina.kivuntefila', name: 'כיוון תפילה', store: '6ac80057bd083fcc18562fa0' },
-  marot:   { id: 'io.github.yehudaplus.marot-torah', name: 'מראות תורה', store: '6b05ad174b9f41b9c7e75922' },
+  marot:   { id: 'io.github.yehudaplus.marot-torah', name: 'מראות תורה', store: '6b05ad174b9f41b9c7e71a9c' },
   gevulot: { id: 'com.natanel26.gvulot-haaretz', name: 'גבולות הארץ', store: '6a73df35f839853ad1437266' },
   temple:  { id: 'com.beit-hamikdash.rishon-3d-model', name: 'בית המקדש', store: '6ae7d6d59f8b919ec601bb14' },
   leshon:  { id: 'milon-klei-kodesh', name: 'לשון הקודש', store: '6ade7923afc55cf35f057cf1' },
@@ -491,7 +509,12 @@ function yevamosCaseOf(src, rootId){
   const nm = s => String(s || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'ללא שם';
   const sexOf = (id, hint) => { const g = (src.get(id) || {}).gender; return g === 'ז' || g === 'M' ? 'male' : g === 'נ' || g === 'F' ? 'female' : hint || null; };
   const people = [], relations = [], byId = new Map(); let skipped = 0;
-  const add = (it, x, y, xxxx) => {	    xx (!xx || !xx.xx) xxxxxx xxxx;	    xx (xxxx.xxx(xx.xx)) xxxxxx xxxx.xxx(xx.xx);	    xxxxx xxx = xxxxx(xx.xx, xxxx); xx (!xxx){ xxxxxxx++; xxxxxx xxxx; }	    xxxxx xxxx = xxx.xxx(xx.xx) || {};	    xxxxx x = { xx: 'x' + xxxxxx.length, name: nm(info.name || it.name), sex, status: 'alive',
+  const add = (it, x, y, hint) => {
+    if (!it || !it.id) return null;
+    if (byId.has(it.id)) return byId.get(it.id);
+    const sex = sexOf(it.id, hint); if (!sex){ skipped++; return null; }
+    const info = src.get(it.id) || {};
+    const p = { id: 'e' + people.length, name: nm(info.name || it.name), sex, status: 'alive',
       notes: ('מתוך ״' + PLUGIN_DISPLAY_NAME + '״' + (info.sub ? ' — ' + info.sub : '')).slice(0, 1000), x, y };
     people.push(p); byId.set(it.id, p); return p;
   };
@@ -507,8 +530,17 @@ function yevamosCaseOf(src, rootId){
   kids.forEach((k, i) => add(k, 600 + 180 * (i - (kids.length - 1) / 2), 650));
   const rel = (a, b, kind) => { if (a && b && a !== b && !relations.some(r => r.from === a.id && r.to === b.id && r.kind === kind)) relations.push({ from: a.id, to: b.id, kind }); };
   const children = [root].concat(sibs.map(s => byId.get(s.id)).filter(Boolean));
-  children.forEach(c => { if (fa && fa.sex === 'male') rel(fa, c, 'xxxxxx'); xx (xx && xx.xxx === 'xxxxxx') xxx(xx, x, 'xxxxxx'); });	  xx (xx && xx && xx.xxx !== xx.xxx) xxx(xx, xx, 'xxxxxxxx');	  xxx.xxxxxxx(x => { xxxxx x = xxxx.xxx(x.xx); xx (x && x.xxx !== xxxx.xxx) xxx(xxxx, x, 'xxxxxxxx'); });	  xxxx.xxxxxxx(x => {	    xxxxx x = xxxx.xxx(x.xx); xx (!x) return;
-    rel(root, c, 'parent');	    xxxxx xxxxx = xxx.xxxxxxx(x.xx).xxx(x => x.xx && xxxx.xxx(x.xx)).xxxx(x => x && x !== xxxx && x.xxx !== xxxx.xxx);	    xx (xxxxx) xxx(xxxxx, x, 'xxxxxx');	  });	  // xxxxx xxx xxxx xxxxx xxxx xxxxx xxx xxxxx x xx xxxxxx xxx xxx xxxxxx xxxxxxx	  xx (!fa && !mo) children.slice(1).forEach(c => rel(root, c, 'sibling'));
+  children.forEach(c => { if (fa && fa.sex === 'male') rel(fa, c, 'parent'); if (mo && mo.sex === 'female') rel(mo, c, 'parent'); });
+  if (fa && mo && fa.sex !== mo.sex) rel(fa, mo, 'marriage');
+  sps.forEach(s => { const b = byId.get(s.id); if (b && b.sex !== root.sex) rel(root, b, 'marriage'); });
+  kids.forEach(k => {
+    const c = byId.get(k.id); if (!c) return;
+    rel(root, c, 'parent');
+    const other = src.parents(k.id).map(x => x.id && byId.get(x.id)).find(o => o && o !== root && o.sex !== root.sex);
+    if (other) rel(other, c, 'parent');
+  });
+  // ילדים בלי הורה משותף מוכר ואחים בלי הורים — קו ״אחים״ כדי שלא יישארו מנותקים
+  if (!fa && !mo) children.slice(1).forEach(c => rel(root, c, 'sibling'));
   return { json: { schemaVersion: 2, cases: [{ id: 'eyes' + Date.now().toString(36), people, relations, view: { cx: 600, cy: 400, zoom: 0.8 } }], active: 0 },
            name: root.name, count: people.length, skipped };
 }
