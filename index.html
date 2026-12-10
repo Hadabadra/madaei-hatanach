@@ -48,6 +48,8 @@
        תישאר תוכן בלבד. -->
   <aside id="sideRail">
     <div class="card" id="personalCard"><img class="icon-img" src="icon/cats/personal.png" alt="" onerror="this.outerHTML='&lt;span class=\'icon\'&gt;🗂️&lt;/span&gt;'"><span class="label">האזור האישי שלי</span></div>
+    <!-- 6.27.0 (#884): ״ציורים וכלי עזר״ עבר לסרגל הצד, כדי ששורת ״לימוד״ לא תישבר -->
+    <div class="card" id="talmudCard"><img class="icon-img" src="icon/cats/talmud-tools.png" alt="" onerror="this.outerHTML='&lt;span class=\'icon\'&gt;📚&lt;/span&gt;'"><span class="label">ציורים וכלי עזר</span></div>
     <div class="card" id="bookChooserCard"><img class="icon-img" src="icon/cats/study.png" alt="" onerror="this.outerHTML='&lt;span class=\'icon\'&gt;📚&lt;/span&gt;'"><span class="label">בחירת ספר</span></div>
   </aside>
 
@@ -62,8 +64,7 @@
     <!-- ערך היום (2.10א): מאורעות התנ״ך לפי התאריך העברי של היום -->
     <div class="card" id="dailyEventCard"><img class="icon-img" src="icon/cats/dailyevent.png" alt="" onerror="this.outerHTML='&lt;span class=\'icon\'&gt;📅&lt;/span&gt;'"><span class="label" id="dailyEventLabel">ערך היום</span></div>
     <!-- 6.25.0 — מדריך ״תקופות״ (shell/periods-page.js) -->
-    <div class="card" id="periodsCard"><span class="icon">⏳</span><span class="label">תקופות</span></div>
-    <div class="card" id="talmudCard"><img class="icon-img" src="icon/cats/talmud-tools.png" alt="" onerror="this.outerHTML='&lt;span class=\'icon\'&gt;📚&lt;/span&gt;'"><span class="label">ציורים וכלי עזר</span></div>
+    <div class="card" id="periodsCard"><img class="icon-img" src="icon/cats/periods.png" alt="" onerror="this.outerHTML='&lt;span class=\'icon\'&gt;⏳&lt;/span&gt;'"><span class="label">תקופות</span></div>
     <div class="card" data-cat="beithamikdash"><img class="icon-img" src="icon/cats/beithamikdash.png" alt="" onerror="this.outerHTML='&lt;span class=\'icon\'&gt;🏛️&lt;/span&gt;'"><span class="label">בית המקדש</span></div>
     <!-- ארכיאולוגיה יהודית (3.3.4) — מדריך ילידי כמו "בית המקדש",
          ולכן data-cat ולא מזהה ייעודי. מהדורה ראשונה: 12 ממצאים ב-7 קטגוריות. -->
@@ -162,6 +163,9 @@
     <span id="talmudViewTitle">📚 ציורים וכלי עזר</span>
     <!-- 6.11.0 (#532) — מעבר כללי לתוסף ״מראות תורה״ (מוצג רק כשהוא מותקן) -->
     <button id="talmudMarotBtn" type="button" title="פתיחת תוסף ״מראות תורה״ — המחשות בתלת-ממד ותרשימים לש״ס" style="display:none;">🧊 מראות תורה</button>
+    <!-- 6.27.0 (#887) — מקדש בתלת־ממד ולוח ההמחשות (יצירת המחשה ידנית) -->
+    <button id="talmudTemple3dBtn" type="button" title="פתיחת תוסף ״מקדש בתלת ממד״ — המחשה תלת־ממדית אינטראקטיבית של בית המקדש">🏛️ מקדש בתלת־ממד ↗</button>
+    <button id="talmudHamchashotBtn" type="button" title="פתיחת תוסף ״לוח המחשות״ — יצירת המחשה ידנית, עם ספריית תלת־ממד">✏️ לוח המחשות ↗</button>
     <button id="talmudMevootBtn" type="button" title="פתיחת תוסף ״מבואות הש״ס״ — מפתח מבואי לנושאי הש״ס">📘 מבואות הש״ס ↗</button>
     <button class="tool-btn bar-report-btn" type="button" title="פנייה למפתח (דיווח, הצעה, משוב)" aria-label="פנייה למפתח">✉️</button>
   </div>
@@ -726,6 +730,7 @@
 <script src="shell/chapter-map.js"></script>
 <script src="shell/home.js"></script>
 <script src="shell/dates-page.js"></script>
+<script src="guides/_shared/period-events.js"></script>
 <script src="shell/periods-page.js"></script>
 <script src="shell/life-years.js"></script>
 <script src="shell/open-books.js"></script>

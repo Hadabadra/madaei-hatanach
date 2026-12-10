@@ -318,6 +318,15 @@ async function wireEntryOtzariaActions(container, entry, catId){
     b.addEventListener('click', () => openTemplePlugin(sp.param));
     bar.appendChild(b);
   });
+  // 6.27.0 (#887) — כרטיסי בית המקדש וכלי המקדש: גם ״מקדש בתלת ממד״ (התוסף אינו מקבל param — נפתח בכללותו)
+  if (catId === 'beithamikdash' || (catId === 'domem' && entry.cat === 'vessels')){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'panel-btn secondary';
+    b.textContent = '🏛 בתוסף ״מקדש בתלת ממד״ ↗';
+    b.title = 'המחשה תלת־ממדית אינטראקטיבית של בית המקדש (תוסף נפרד)';
+    b.addEventListener('click', () => openStorePlugin('temple3d'));
+    bar.appendChild(b);
+  }
   // 6.11.0 (#498, #533) — תוסף ״גבולות הארץ״ (כל השיטות על גבולות הארץ ועשרת העממים שהובטחו לאברהם).
   // מזהה התוסף בחנות אינו ידוע, ולכן הוא נמצא לפי השם ברשימת התוספים המותקנים, כמו ״מראות תורה״.
   if (catId === 'places' && GEVULOT_ENTRY_RE.test(String(entry.name || '').replace(/\s*\(.*\)$/, ''))){
@@ -478,10 +487,13 @@ const STORE_PLUGINS = {
   leshon:  { id: 'milon-klei-kodesh', name: 'לשון הקודש', store: '6ade7923afc55cf35f057cf1' },
   kidush:  { id: 'com.otzaria.kidush-hachodesh', name: 'קידוש החודש', store: '6a313ffbb3f53b688248fa40' },
   mevoot:  { id: 'com.dantheman.mevoot-shas', name: 'מבואות הש״ס', store: '6ad523b80cdf81fe86357607' },
+  // 6.27.0 (#887) — מקדש בתלת־ממד (בנוסף ל״בית המקדש״), ולוח ההמחשות — אינו בחנות, הפצה בפורום (נושא 3307)
+  temple3d:{ id: 'com.mikdash.temple3d', name: 'מקדש בתלת ממד', store: '6b117b55749f0a2a342a33d7' },
+  hamchashot:{ id: 'hamchashot', name: 'לוח המחשות', url: 'https://otzaria.org/forum/topic/3307' },
 };
 async function openStorePlugin(key, param){
   const p = STORE_PLUGINS[key]; if (!p) return false;
-  if (!otzOk()){ window.open('https://otzaria.org/plugins/' + p.store, '_blank', 'noopener'); return false; }
+  if (!otzOk()){ window.open(p.url || ('https://otzaria.org/plugins/' + p.store), '_blank', 'noopener'); return false; }
   const list = await installedPlugins();
   const inst = list.find(x => x && x.pluginId === p.id);
   if (inst && inst.enabled === false){
@@ -500,10 +512,10 @@ async function openStorePlugin(key, param){
 // תוסף שאינו מותקן — הצעה לפתוח את דף התוסף בחנות של אוצריא (בדפדפן, באישור)
 async function offerStorePage(key){
   const p = STORE_PLUGINS[key]; if (!p) return;
-  const url = 'https://otzaria.org/plugins/' + p.store;
+  const url = p.url || ('https://otzaria.org/plugins/' + p.store);
   if (!otzOk()){ window.open(url, '_blank', 'noopener'); return; }
   const res = await Otzaria.call('ui.showConfirm', { title: 'התוסף ״' + p.name + '״ אינו מותקן',
-    content: 'אפשר להתקין אותו מחנות התוספים של אוצריא. לפתוח את דף התוסף בחנות?' }).catch(() => null);
+    content: p.url ? 'התוסף מופץ בפורום אוצריא (לא בחנות). לפתוח את עמוד ההורדה?' : 'אפשר להתקין אותו מחנות התוספים של אוצריא. לפתוח את דף התוסף בחנות?' }).catch(() => null);
   if (res && res.success && res.data && res.data.confirmed === true)
     Otzaria.call('app.openUrl', { url: url }).catch(() => Otzaria.call('ui.showMessage', { message: 'דף התוסף בחנות: ' + url }).catch(() => {}));
 }
