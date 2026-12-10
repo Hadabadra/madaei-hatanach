@@ -39,6 +39,7 @@ const CATEGORIES = [
   { id: 'tamid', label: 'תמיד וקנים', icon: '🐑', loaderPath: 'guides/tamid/data/_loader.html', noIdentify: true },   // #818 מדריך ייעודי
   { id: 'negaim', label: 'נגעים', icon: '🧱', loaderPath: 'guides/negaim/data/_loader.html', noIdentify: true },   // #819 מדריך ייעודי
   { id: 'oholot', label: 'אהלות — טומאת אוהל', icon: '⛺', loaderPath: 'guides/oholot/data/_loader.html', noIdentify: true },   // #820 מדריך ייעודי
+  { id: 'kelim', label: 'כלים ומקואות', icon: '🏺', loaderPath: 'guides/kelim/data/_loader.html', noIdentify: true },   // #821 מדריך ייעודי
   { id: 'archaeology', label: 'ארכיאולוגיה יהודית', icon: '🏺', loaderPath: 'guides/archaeology/data/_loader.html' },
 ];
 
