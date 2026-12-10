@@ -2,6 +2,16 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.28.0 — ל׳ בכסלו תשפ״ז (10/12/2026)
+
+**14 מדריכים ייעודיים למסכתות ולספרים**
+
+* מדריכים חדשים בעמוד ״ציורים וכלי עזר״: שבת — ל״ט מלאכות ושיעורי הוצאה ([#811](https://github.com/Hadabadra/madaei-hatanach/issues/811)), עירובין — מבוי, מחיצות, חצרות ותחומין ([#812](https://github.com/Hadabadra/madaei-hatanach/issues/812)), כלאים ([#813](https://github.com/Hadabadra/madaei-hatanach/issues/813)), יומא — עבודת יום הכיפורים שלב אחר שלב ([#814](https://github.com/Hadabadra/madaei-hatanach/issues/814)), ראש השנה — קידוש החודש, הירח והשופר ([#815](https://github.com/Hadabadra/madaei-hatanach/issues/815)), מנחות ([#816](https://github.com/Hadabadra/madaei-hatanach/issues/816)), זבחים — המזבח ואיזהו מקומן ([#817](https://github.com/Hadabadra/madaei-hatanach/issues/817)), תמיד וקנים ([#818](https://github.com/Hadabadra/madaei-hatanach/issues/818)), נגעים ([#819](https://github.com/Hadabadra/madaei-hatanach/issues/819)), אהלות ([#820](https://github.com/Hadabadra/madaei-hatanach/issues/820)), כלים ומקואות ([#821](https://github.com/Hadabadra/madaei-hatanach/issues/821)).
+* בעמוד ספרי התנ״ך — מדריכים ייעודיים ליד הספר: יחזקאל מ–מח — מקדש העתיד וחלוקת הארץ ([#822](https://github.com/Hadabadra/madaei-hatanach/issues/822)), במדבר — המחנה, הדגלים והמסעות ([#823](https://github.com/Hadabadra/madaei-hatanach/issues/823)), יהושע — נחלות השבטים וערי המקלט ([#824](https://github.com/Hadabadra/madaei-hatanach/issues/824)).
+* בכל ערך — מראי מקום מן המשנה, הבבלי, הרמב״ם והתנ״ך עם ציטוט שנבדק מול הנוסח, איורים סכמטיים (בלי דמויות), קישורים לערכים במדריכים האחרים, וכפתורי פתיחה בתוספים ״קידוש החודש״ ו״מקוואות״.
+
+_נארז ע״י: C_
+
 ## 6.27.1 — ל׳ בכסלו תשפ״ז (10/12/2026)
 
 **תיקונים מדיווחים: יהודה בן יהואש, הערות עריכה, מערת המכפלה**
