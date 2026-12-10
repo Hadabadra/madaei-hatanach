@@ -276,6 +276,7 @@ const GUIDE_FIELDS = {
   chullin: ['explanation','note','credit'],
   sukkah: ['explanation','note'],
   arachin: ['daf','explanation','note'],
+  rosh-hashana: ['daf','explanation','note'],   // #815
   yoma: ['daf','explanation','note'],   // #814
   kilayim: ['daf','explanation','note'],   // #813
   eruvin: ['daf','explanation','note'],   // #812

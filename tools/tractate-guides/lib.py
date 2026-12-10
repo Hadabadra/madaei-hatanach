@@ -181,6 +181,7 @@ def build(spec):
             x['see'] = [{'cat': c, 'entry': n} for c, n in e['see'] if _exists(c, n)]
             if not x['see']: del x['see']
         if e.get('table'): x['table'] = e['table']
+        if e.get('plugin'): x['plugin'] = e['plugin']
         if e.get('svg'):
             keys = []
             for i, sv in enumerate(e['svg'] if isinstance(e['svg'], list) else [e['svg']]):

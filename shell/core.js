@@ -33,6 +33,7 @@ const CATEGORIES = [
   { id: 'eruvin', label: 'עירובין — תחומין וחצרות', icon: '🚧', loaderPath: 'guides/eruvin/data/_loader.html', noIdentify: true },   // #812 מדריך ייעודי
   { id: 'kilayim', label: 'כלאים', icon: '🌾', loaderPath: 'guides/kilayim/data/_loader.html', noIdentify: true },   // #813 מדריך ייעודי
   { id: 'yoma', label: 'יומא — עבודת יום הכיפורים', icon: '🕊️', loaderPath: 'guides/yoma/data/_loader.html', noIdentify: true },   // #814 מדריך ייעודי
+  { id: 'rosh-hashana', label: 'ראש השנה — קידוש החודש', icon: '🌙', loaderPath: 'guides/rosh-hashana/data/_loader.html', noIdentify: true },   // #815 מדריך ייעודי
   { id: 'archaeology', label: 'ארכיאולוגיה יהודית', icon: '🏺', loaderPath: 'guides/archaeology/data/_loader.html' },
 ];
 
