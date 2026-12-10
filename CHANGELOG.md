@@ -2,6 +2,17 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.24.1 — ל׳ בכסלו תשפ״ז (10/12/2026)
+
+**דיווחי משתמשים: תיקוני תוכן, ומחיקת דיווח ממתין או כרטיס שהוספתם**
+
+* אפשר למחוק דיווח ממתין שהתחרטתם עליו, כדי שלא יוצע שוב לשליחה בכל פתיחה ([#786](https://github.com/Hadabadra/madaei-hatanach/issues/786))
+* כרטיס שהוספתם בעצמכם נמחק בכפתור ״מחיקת הכרטיס״ באזור האישי ([#804](https://github.com/Hadabadra/madaei-hatanach/issues/804))
+* אישים: אליעזר (יש אומרים שהוא עוג), ידו בן זכריהו בלי פסוקים שאינם שלו, צרפית, וכרטיס חדש לאמתלאי בת כרנבו, אם אברהם ([#753](https://github.com/Hadabadra/madaei-hatanach/issues/753), [#765](https://github.com/Hadabadra/madaei-hatanach/issues/765), [#785](https://github.com/Hadabadra/madaei-hatanach/issues/785), [#805](https://github.com/Hadabadra/madaei-hatanach/issues/805))
+* בעלי חיים, צומח ודומם: קוף, כלב ים, עכבר, שעיר, בטנים (פיסטוק), ביצית ([#768](https://github.com/Hadabadra/madaei-hatanach/issues/768), [#770](https://github.com/Hadabadra/madaei-hatanach/issues/770), [#787](https://github.com/Hadabadra/madaei-hatanach/issues/787), [#792](https://github.com/Hadabadra/madaei-hatanach/issues/792), [#793](https://github.com/Hadabadra/madaei-hatanach/issues/793), [#794](https://github.com/Hadabadra/madaei-hatanach/issues/794), [#803](https://github.com/Hadabadra/madaei-hatanach/issues/803))
+
+_נארז ע״י: C_
+
 ## 6.24.0 — כ״ח בכסלו תשפ״ז (08/12/2026)
 
 **נשיאים וראשי גלותא, פתיחת הספרים באוצריא, תמונות וקבורה**
