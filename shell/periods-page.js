@@ -95,22 +95,29 @@ function periodMembers(p){
   const out = [];
   const ppl = dataCache.people || [], tal = dataCache.amoraim || [];
   if (p.people) ppl.forEach(e => { if (e && e.name && p.people.indexOf(e.era) !== -1) out.push({ cat: 'people', name: e.name }); });
-  if (p.amoraim) tal.forEach(e => { if (e && e.name && p.amoraim.indexOf(e.cat) !== -1) out.push({ cat: 'amoraim', name: e.name }); });
+  if (p.amoraim) tal.forEach(e => { if (e && e.name && (p.amoraim.indexOf(e.cat) !== -1 || (e.xcats || []).some(x => p.amoraim.indexOf(x) !== -1))) out.push({ cat: 'amoraim', name: e.name }); });
   return out;
 }
 
 function buildPeriodsPageData(){
+  // 6.27.0 (#883) — כרטיס תקופה הוא ערך רגיל (methods/note), ולכן עריכה, דיווח, סימנייה והדפסה עובדים כבשאר המדריכים
   const data = PERIODS.map(p => {
     const n = periodMembers(p).length;
+    const evs = (typeof PERIOD_EVENTS === 'object' && PERIOD_EVENTS[p.name]) || [];
     return {
       name: p.name,
-      aliases: [p.text, p.src],
-      explanation: periodYearsLine(p),
-      role: n ? n + ' אישים' : '',
+      aliases: [],
+      role: periodYearsLine(p) + (n ? ' · ' + n + ' אישים' : '') + (evs.length ? ' · ' + evs.length + ' מאורעות' : ''),
+      methods: [{ explanation: p.text }],
+      note: 'מקור: ' + p.src + (p.approx ? ' · השנים בקירוב' : ''),
       cat: p.age,
       __period: p,
     };
   });
+  if (typeof applyStoredEdits === 'function') applyStoredEdits(PERIODS_PAGE_ID, data);
+  // עריכה מקומית שהחליפה את האובייקט — מחזירים את הקישור לתקופה לפי השם המקורי
+  const byName = new Map(PERIODS.map(p => [p.name, p]));
+  data.forEach(e => { if (!e.__period) e.__period = byName.get(e.__origName || e.name) || null; });
   const cats = PERIOD_AGES.map((a, i) => ({ id: a.id, num: numToHeb(i + 1), label: a.label, blurb: a.blurb }));
   return { data, cats };
 }
@@ -135,14 +142,24 @@ function periodsPageHeaderHTML(){
   </div>`;
 }
 
-function openPeriodCard(entry){
-  const p = entry.__period;
+// 6.27.0 (#886) — מאורעות התקופה, עם קישורים לכל המדריכים (guides/_shared/period-events.js)
+const PERIOD_LINK_ICON = { people: '👤', amoraim: '📜', places: '📍', animal: '🐾', flora: '🌿', domem: '💎', beithamikdash: '🏛', archaeology: '🏺' };
+function periodEventsHTML(p){
+  const evs = (typeof PERIOD_EVENTS === 'object' && PERIOD_EVENTS[p.name]) || [];
+  if (!evs.length) return '';
+  const link = ([c, n]) => `<a href="#" class="xlink" data-goto-cat="${esc(c)}" data-goto-entry="${esc(n)}">${PERIOD_LINK_ICON[c] || ''} ${esc(n)}</a>`;
+  return `<h3 style="margin-top:1em;">מאורעות בתקופה (${evs.length})</h3><ol class="period-events" style="padding-inline-start:1.3em;">`
+    + evs.map(e => `<li style="margin-bottom:0.7em;"><b>${esc(e.t)}</b>`
+      + (e.y ? ` <span class="muted">— ${e.approx ? 'בקירוב ' : ''}שנת ${esc(periodYearStr(e.y))}</span>` : '')
+      + `<div>${esc(e.d)}</div>`
+      + `<div class="mini-note">מקור: ${esc(e.src)}${e.unv ? ' · <b>לא אומת</b>' : ''}</div>`
+      + ((e.links || []).length ? `<div class="mini-note">${e.links.map(link).join(' · ')}</div>` : '')
+      + `</li>`).join('') + `</ol>`;
+}
+function periodExtrasHTML(p){
   const members = periodMembers(p);
   const link = m => `<a href="#" class="xlink group-member" data-goto-cat="${esc(m.cat)}" data-goto-entry="${esc(m.name)}">${esc(m.name)}</a>`;
-  let html = `<h2>⏳ ${esc(p.name)}</h2>`
-    + `<div class="entry-sub">${esc(periodYearsLine(p))}</div>`
-    + `<p>${esc(p.text)}</p>`
-    + `<p class="mini-note">מקור: ${esc(p.src)}${p.approx ? ' · השנים בקירוב' : ''}</p>`;
+  let html = periodEventsHTML(p);
   if (members.length){
     const shown = members.slice(0, 300);
     html += `<h3 style="margin-top:1em;">האישים בתקופה (${members.length})</h3>`
@@ -153,11 +170,16 @@ function openPeriodCard(entry){
   const guide = p.people ? 'people' : 'amoraim';
   const gcat = CATEGORIES.find(c => c.id === guide);
   html += `<p style="margin-top:1em;"><button type="button" class="nf-btn secondary" id="ppOpenGuide">${esc((gcat && gcat.icon) || '👤')} לכל האישים בתקופה במדריך ״${esc(gcat ? gcat.label : guide)}״</button></p>`;
-  if (typeof setUnsaved === 'function') setUnsaved(false);
-  entryModalInner.innerHTML = maskDivineName(html);
-  const b = entryModalInner.querySelector('#ppOpenGuide');
+  return html;
+}
+function decoratePeriodCard(entry){
+  const p = entry.__period; if (!p || entryModalInner.querySelector('.period-extras')) return;
+  const box = document.createElement('div');
+  box.className = 'period-extras';
+  box.innerHTML = maskDivineName(periodExtrasHTML(p));
+  entryModalInner.appendChild(box);
+  const b = box.querySelector('#ppOpenGuide');
   if (b) b.addEventListener('click', () => openGuideForPeriod(p));
-  entryOverlay.classList.add('open');
 }
 
 // פתיחת המדריך עצמו מסונן לתקופה: באישי התנ״ך — סינון ״תקופה״; באנשי התלמוד — הקטגוריות
@@ -181,8 +203,9 @@ function openGuideForPeriod(p){
   };
   const _openEntryDetail = openEntryDetail;
   openEntryDetail = function(entry){
-    if (entry && entry.__period) return openPeriodCard(entry);
-    return _openEntryDetail.apply(this, arguments);
+    const r = _openEntryDetail.apply(this, arguments);
+    if (entry && entry.__period && periodsPageOpen()) decoratePeriodCard(entry);
+    return r;
   };
   const card = document.getElementById('periodsCard');
   if (card) card.addEventListener('click', () => openPeriodsPage());
