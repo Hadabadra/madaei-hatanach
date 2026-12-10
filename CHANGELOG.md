@@ -2,6 +2,22 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.29.0 — ל׳ בכסלו תשפ״ז (10/12/2026)
+
+**תקופות, ספרי התנ״ך ומסכתות — שיפורים מהדיווחים**
+
+* עמודי ספרי התנ״ך: מראה מקום מדויק — פרק ופסוק — לחיץ בכל כרטיס ([#911](https://github.com/Hadabadra/madaei-hatanach/issues/911), [#856](https://github.com/Hadabadra/madaei-hatanach/issues/856)).
+* כרטיסי ״תקופות״ ו״ערך היום״ מופיעים גם בעמודי המסכתות וספרי התנ״ך, לפי מראי המקום שלהם ([#901](https://github.com/Hadabadra/madaei-hatanach/issues/901)).
+* תקופות: ״מה קרה באותה תקופה״ פותח את כרטיס התקופה ([#905](https://github.com/Hadabadra/madaei-hatanach/issues/905)); תקופת הזקנים אחרי יהושע ([#906](https://github.com/Hadabadra/madaei-hatanach/issues/906)); שנים ליד כל אחד — שנות ההנהגה של השופטים ושנות החיים של אחרים ([#903](https://github.com/Hadabadra/madaei-hatanach/issues/903)).
+* תנאים: דור ל-48 תנאים נוספים, עם ״מקור הדור״, לסינון לפי דור ([#902](https://github.com/Hadabadra/madaei-hatanach/issues/902), [#732](https://github.com/Hadabadra/madaei-hatanach/issues/732)).
+* בית המקדש הראשון: ״עיר דוד״ ו״בית המלך — בית שלמה״ עם פסוקים וקישורים לקבורי עיר דוד ([#904](https://github.com/Hadabadra/madaei-hatanach/issues/904)).
+* מלכת שבא עברה לאישי התנ״ך ([#907](https://github.com/Hadabadra/madaei-hatanach/issues/907)); מטרוניתא — כרטיס לפי החכם שעמו שוחחה, כל המקומות בבבלי, בירושלמי ובמדרשים ([#909](https://github.com/Hadabadra/madaei-hatanach/issues/909)).
+* בכרטיסי החכמים — גם רב, שמואל, רבא ואביי לחיצים ([#867](https://github.com/Hadabadra/madaei-hatanach/issues/867)); ״מצודת דוד״ ושמות ספרים אחרים אינם מזוהים כאדם ([#841](https://github.com/Hadabadra/madaei-hatanach/issues/841)).
+* תיקוני תוכן מדיווחים והצעות עריכה: [#768](https://github.com/Hadabadra/madaei-hatanach/issues/768)–[#770](https://github.com/Hadabadra/madaei-hatanach/issues/770), [#788](https://github.com/Hadabadra/madaei-hatanach/issues/788), [#792](https://github.com/Hadabadra/madaei-hatanach/issues/792)–[#797](https://github.com/Hadabadra/madaei-hatanach/issues/797), [#718](https://github.com/Hadabadra/madaei-hatanach/issues/718), [#835](https://github.com/Hadabadra/madaei-hatanach/issues/835)–[#840](https://github.com/Hadabadra/madaei-hatanach/issues/840), [#842](https://github.com/Hadabadra/madaei-hatanach/issues/842)–[#846](https://github.com/Hadabadra/madaei-hatanach/issues/846), [#785](https://github.com/Hadabadra/madaei-hatanach/issues/785), [#805](https://github.com/Hadabadra/madaei-hatanach/issues/805), [#787](https://github.com/Hadabadra/madaei-hatanach/issues/787), [#852](https://github.com/Hadabadra/madaei-hatanach/issues/852).
+* דיווח: האימייל לתשובה רשות ([#858](https://github.com/Hadabadra/madaei-hatanach/issues/858)); הזיהוי המודרני לפני ההסבר בדומם ([#712](https://github.com/Hadabadra/madaei-hatanach/issues/712)); כפתורי לוח ההמחשות, המקדש בתלת־ממד וחלון ההסבר בעיצוב התוסף ([#910](https://github.com/Hadabadra/madaei-hatanach/issues/910)); אין סימון טקסט בכפתורים ([#898](https://github.com/Hadabadra/madaei-hatanach/issues/898)).
+
+_נארז ע״י: C_
+
 ## 6.28.0 — ל׳ בכסלו תשפ״ז (10/12/2026)
 
 **14 מדריכים ייעודיים למסכתות ולספרים**
