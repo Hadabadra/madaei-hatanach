@@ -2345,3 +2345,8 @@ body.entry-in-guide .side-nav .entry-tool-btn { padding: .15em .35em; line-heigh
 .dp-actions { display: flex; flex-wrap: wrap; gap: .3em; margin: .6em 0 .2em; }
 .dp-actions .nf-btn.secondary { min-block-size: 2em; padding: 0 .7em; font-size: .8em; font-weight: 500; background: transparent; border-color: var(--color-outline-variant); color: var(--color-on-surface); }
 .dp-actions .nf-btn.secondary:hover { background: var(--color-primary-subtle); }
+
+/* 6.26.0 (#878) — לוח ההגדרות בתוך לשונית ״הגדרות״ באזור האישי */
+#settingsPanel.in-personal { position: static; inset: auto; transform: none; opacity: 1; pointer-events: auto;
+  width: auto; max-width: none; height: auto; max-height: none; box-shadow: none; z-index: auto; margin: 0 auto; }
+#settingsPanel.in-personal #settingsCloseBtn { display: none; }
