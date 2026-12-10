@@ -119,8 +119,17 @@ function parseMidrashRef(source){
 }
 
 // מזהה כל ציטוט שניתן לפתוח בספרייה — פסוק, מקור חז"ל או מפרש.
+// #917 — ספרי היסטוריה וסדר הדורות שבספריית אוצריא: פותחים את הספר (ובכותרת, אם צוינה)
+const HISTORY_BOOKS = ['סדר הדורות', 'אגרת רב שרירא גאון', 'סדר עולם רבה', 'סדר עולם זוטא', 'יוסיפון', 'שלשלת הקבלה', 'ספר היוחסין', 'סדר תנאים ואמוראים', 'ספר הקבלה'];
+function parseHistoryRef(ref){
+  const s = String(ref || '').trim().replace(/^אגרת רש״ג/, 'אגרת רב שרירא גאון').replace(/^אגרת רב שרירא(?! גאון)/, 'אגרת רב שרירא גאון');
+  const b = HISTORY_BOOKS.find(x => s === x || s.indexOf(x + ',') === 0 || s.indexOf(x + ' ') === 0);
+  if (!b) return null;
+  const rest = s.slice(b.length).replace(/^[,\s]+/, '').trim();
+  return { bookId: b, ref: rest };
+}
 function parseAnyRef(ref){
-  return parseVerseRef(ref) || parseMidrashRef(ref);
+  return parseVerseRef(ref) || parseMidrashRef(ref) || parseHistoryRef(ref);
 }
 
 function openInReader(bookId, ref){
