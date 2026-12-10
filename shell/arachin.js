@@ -100,6 +100,12 @@ function linkBoxHTML(entry){
     if (entry.erechTable) html += erechTableHTML();
     if (entry.sadehBox) html += sadehBoxHTML();
     if (entry.link) html += linkBoxHTML(entry);
+    // #811–#824 — מדריכים ייעודיים: see = כמה קישורים לערכים במדריכים אחרים, בלי להחליף את הכרטיס
+    if (Array.isArray(entry.see)) html += entry.see.map(l => linkBoxHTML({ link: l })).join('');
+    // plugin = מפתח ב-STORE_PLUGINS (shell/otzaria-sdk-998.js) — כפתור פתיחה בתוסף אחר מהחנות
+    if (entry.plugin && typeof STORE_PLUGINS !== 'undefined' && STORE_PLUGINS[entry.plugin])
+      html += '<div class="arachin-link" style="margin-top:0.5em;"><button type="button" class="panel-btn secondary" data-store-plugin="'
+        + esc(entry.plugin) + '">🧩 פתיחה בתוסף ״' + esc(STORE_PLUGINS[entry.plugin].name) + '״ ›</button></div>';
     if (Array.isArray(entry.tags) && entry.tags.length)
       html += '<p class="mini-note" style="margin-top:0.5em;">🏷️ ' + entry.tags.map(esc).join(' · ') + '</p>';
     return html;
@@ -175,6 +181,13 @@ function linkCtxHTML(src){
       .catch(() => origOpen.call(this, entry));
   };
 })();
+
+document.addEventListener('click', ev => {
+  const b = ev.target && ev.target.closest && ev.target.closest('[data-store-plugin]');
+  if (!b) return;
+  ev.preventDefault(); ev.stopPropagation();
+  if (typeof openStorePlugin === 'function') openStorePlugin(b.dataset.storePlugin);
+}, true);
 
 // לחיצה על ״לערך המלא״ — פותחת את המדריך היעד ואת כרטיס הערך (כמו #173 openSection)
 document.addEventListener('click', ev => {

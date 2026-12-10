@@ -18,6 +18,19 @@ const MASECHTOT_SEDARIM = SEDER_ORDER.map(seder => ({
 // שלושת כלי-העזר הומרו לכרטסת ילידית (מפרט 4.0, ד.1) — guideId פותח דרך
 // openGuide, בדיוק כמו domem/beithamikdash, במקום openExternalGuide (iframe).
 const MASECHET_TOOLS = {
+  'מקואות': { title: 'כלים ומקואות', guideId: 'kelim' },   // #821 מדריך ייעודי (משותף לכלים)
+  'כלים': { title: 'כלים ומקואות', guideId: 'kelim' },   // #821 מדריך ייעודי
+  'אהלות': { title: 'אהלות — טומאת אוהל', guideId: 'oholot' },   // #820 מדריך ייעודי
+  'נגעים': { title: 'נגעים', guideId: 'negaim' },   // #819 מדריך ייעודי
+  'קנים': { title: 'תמיד וקנים', guideId: 'tamid' },   // #818 מדריך ייעודי (משותף לתמיד)
+  'תמיד': { title: 'תמיד וקנים', guideId: 'tamid' },   // #818 מדריך ייעודי
+  'זבחים': { title: 'זבחים — איזהו מקומן', guideId: 'zevachim' },   // #817 מדריך ייעודי
+  'מנחות': { title: 'מנחות', guideId: 'menachot' },   // #816 מדריך ייעודי
+  'ראש השנה': { title: 'ראש השנה — קידוש החודש', guideId: 'rosh-hashana' },   // #815 מדריך ייעודי
+  'יומא': { title: 'יומא — עבודת יום הכיפורים', guideId: 'yoma' },   // #814 מדריך ייעודי
+  'כלאים': { title: 'כלאים', guideId: 'kilayim' },   // #813 מדריך ייעודי
+  'עירובין': { title: 'עירובין — תחומין וחצרות', guideId: 'eruvin' },   // #812 מדריך ייעודי
+  'שבת': { title: 'שבת — ל״ט מלאכות', guideId: 'shabbat' },   // #811 מדריך ייעודי
   'חולין': { title: 'חולין', guideId: 'chullin', icon: 'icon/masechtot/chullin.png' },
   'בכורות': { title: 'מומים — מסכת בכורות', guideId: 'mumim', icon: 'icon/masechtot/bechorot.png' },
   // 6.0.0 — ערכין: מדריך קישורים לערכים במדריכים הקיימים, עם סינון לפי דף והקשר

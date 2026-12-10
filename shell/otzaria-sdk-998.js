@@ -486,6 +486,7 @@ const STORE_PLUGINS = {
   temple:  { id: 'com.beit-hamikdash.rishon-3d-model', name: 'בית המקדש', store: '6ae7d6d59f8b919ec601bb14' },
   leshon:  { id: 'milon-klei-kodesh', name: 'לשון הקודש', store: '6ade7923afc55cf35f057cf1' },
   kidush:  { id: 'com.otzaria.kidush-hachodesh', name: 'קידוש החודש', store: '6a313ffbb3f53b688248fa40' },
+  mikvaot: { id: 'com.hadabadra.mikvaot', name: 'מקוואות', store: '6ad9c9c92917198d739939b7' },   // #821
   mevoot:  { id: 'com.dantheman.mevoot-shas', name: 'מבואות הש״ס', store: '6ad523b80cdf81fe86357607' },
   // 6.27.0 (#887) — מקדש בתלת־ממד (בנוסף ל״בית המקדש״), ולוח ההמחשות — אינו בחנות, הפצה בפורום (נושא 3307)
   temple3d:{ id: 'com.mikdash.temple3d', name: 'מקדש בתלת ממד', store: '6b117b55749f0a2a342a33d7' },

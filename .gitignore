@@ -53,3 +53,4 @@ docs/לגבי הקידום*
 node_modules/
 _עבודה/assets/v5-images/*.webp
 _עבודה/assets/joshua-cache/
+__pycache__/
