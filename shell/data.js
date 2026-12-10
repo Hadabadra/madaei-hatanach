@@ -270,7 +270,9 @@ function loadGuideData(cat){
 // #54 (5.0.0): התמונות המוטבעות (~80% מהמשקל) יושבות ב-<x>-images.js ונטענות רק כשמדריך נפתח
 // או כשכרטיס שלו מוצג — באותו דפוס iframe+postMessage של loadGuideData (לא fetch).
 // הטקסט (DATA) ממשיך להיטען מראש, כדי לא לשבור את קישורי המקומות ואת ״מוזכר יחד עם״.
-const IMAGE_GUIDES = new Set(['animal','archaeology','beithamikdash','chullin','domem','flora','places','sukkah']);
+const IMAGE_GUIDES = new Set(['animal','archaeology','beithamikdash','chullin','domem','flora','places','sukkah',
+  // #811–#824 — מדריכים ייעודיים עם איורים סכמטיים (<id>-data-images.js)
+  'shabbat','eruvin','kilayim','yoma','rosh-hashana','menachot','zevachim','tamid','negaim','oholot','kelim','yechezkel','bamidbar','yehoshua']);
 const imagesLoaded = {}, imagesPromises = {};
 function guideImagesReady(catId){ return !IMAGE_GUIDES.has(catId) || !!imagesLoaded[catId]; }
 function loadGuideImages(cat){
