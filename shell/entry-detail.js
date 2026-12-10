@@ -254,7 +254,7 @@ const FIELD_LABELS = {
   wiki:'ערך ויקיפדיה', confidence:'מידת ודאות', mapQuery:'חיפוש במפה',
   role:'תקופה', dor:'דור', place:'מקום פעילות',
   // ארכיאולוגיה יהודית (3.3.4)
-  site:'מקום הגילוי', found:'שנת הגילוי', museum:'היכן מוצג היום', credit:'קרדיט לתמונה', tribes:'שבט', tribeRefs:'נחלת השבט — מקור', zug:'הזוג', ctx:'שיוך לתקופה'
+  site:'מקום הגילוי', found:'שנת הגילוי', museum:'היכן מוצג היום', credit:'קרדיט לתמונה', tribes:'שבט', tribeRefs:'נחלת השבט — מקור', zug:'הזוג', ctx:'שיוך לתקופה', tosRoles:'תפקיד'
 };
 // #89: תווית שונה לאותו שדה לפי מדריך
 const GUIDE_FIELD_LABELS = { mumim: { region: 'סוג הפסול' }, arachin: { daf: 'דף (ערכין)' } };
@@ -278,7 +278,7 @@ const GUIDE_FIELDS = {
   arachin: ['daf','explanation','note'],
   // אנשים מהתלמוד: אין שדות זיהוי/משפחה — רק תקופה, דור ומקום פעילות.
   // התיאור הביוגרפי יושב ב-methods[0].explanation כמו בשאר המדריכים.
-  amoraim: ['role','zug','dor','ctx','place','explanation','note']
+  amoraim: ['role','zug','tosRoles','dor','ctx','place','explanation','note']
 };
 // שדות שיושבים בתוך methods[0] ולא ישירות על הערך (חי/צומח/מקומות/מקדש)
 const METHOD_FIELDS = new Set(['explanation','latin','wiki','confidence','modern','mapQuery']);
