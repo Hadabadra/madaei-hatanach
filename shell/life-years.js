@@ -101,6 +101,11 @@ function yearRangeOk(entry){
 function renderYearRow(){
   const row = document.getElementById('guideYearRow'); if (!row) return;
   const on = currentGuideCat && LIFE_GUIDES.indexOf(currentGuideCat.id) !== -1;
+  const gid = currentGuideCat ? currentGuideCat.id : '';
+  if (gid !== renderYearRow.last){   // מעבר למדריך אחר — הסינון לא עובר איתו
+    renderYearRow.last = gid; guideYearRange = null;
+    ['gyFrom', 'gyTo'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  }
   row.classList.toggle('hidden', !on);
   if (!on) guideYearRange = null;
 }
