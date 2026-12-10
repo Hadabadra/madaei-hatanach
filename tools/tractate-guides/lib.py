@@ -188,8 +188,11 @@ def build(spec):
         if e.get('svg'):
             keys = []
             for i, sv in enumerate(e['svg'] if isinstance(e['svg'], list) else [e['svg']]):
-                k = '%s%03d' % (gid[:3], len(images) + 1)
-                images[k] = svg_uri(spec.SVG[sv] if sv in spec.SVG else sv)
+                uri = svg_uri(spec.SVG[sv] if sv in spec.SVG else sv)
+                k = next((kk for kk, vv in images.items() if vv == uri), None)   # אותו איור — מפתח אחד
+                if not k:
+                    k = '%s%03d' % (gid[:3], len(images) + 1)
+                    images[k] = uri
                 keys.append(k)
             x['img'] = keys[0]
             if len(keys) > 1: x['gallery'] = keys[1:]
