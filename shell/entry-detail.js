@@ -267,7 +267,7 @@ const GUIDE_FIELDS = {
   places: ['region','tribes','tribeRefs','explanation','modern','mapQuery','note','credit'],
   animal: ['explanation','latin','wiki','confidence','note','credit'],
   flora:  ['explanation','latin','wiki','confidence','note','credit'],
-  domem:  ['tribe','explanation','identification','note','credit'],
+  domem:  ['tribe','identification','explanation','note','credit'],   // #712 — הזיהוי המודרני לפני ההסבר
   beithamikdash: ['explanation','identification','note','credit'],
   archaeology: ['site','era','found','museum','note','credit'],
   // #89: שלושת המדריכים המומרים — אותו סדר שדות. ב-mumim השדה region הוא סוג הפסול

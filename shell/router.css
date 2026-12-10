@@ -2369,3 +2369,6 @@ body.entry-in-guide .side-nav .entry-tool-btn { padding: .15em .35em; line-heigh
 .year-range input, .year-range select { font: inherit; font-size: .9em; padding: .15em .4em; border-radius: var(--radius-sm);
   border: 1px solid var(--color-outline-faint); background: var(--color-surface); color: var(--color-on-surface); }
 #guideYearRow .mini-note { flex-basis: 100%; }
+
+/* #898 — אין סימון טקסט בכפתורים, באריחים ובסרגלים; בתוכן הכרטיסים (הסברים, מקורות) — אפשר להעתיק */
+button, .card, .chip, .tool-btn, #guideChips, #guideEraChips, #talmudViewBar, #guideViewBar, .tile { -webkit-user-select: none; user-select: none; }
