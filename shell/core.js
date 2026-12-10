@@ -303,7 +303,7 @@ async function callIfSupported(parts, minVersion, payload){
 //  שתנאי `when` במניפסט יוכלו לקרוא אותן בלי להעיר את המנוע)
 // ============================================================
 const READ_OPT_HIGHLIGHT = 'mh_highlight_identified';   // ברירת מחדל: דלוק
-const READ_OPT_AUTO      = 'mh_auto_identify';          // ברירת מחדל: כבוי
+const READ_OPT_AUTO      = 'mh_auto_identify';          // ברירת מחדל: פעיל (6.26.0, #877)
 const READ_OPT_HIDE_BTN  = 'mh_hide_toolbar_button';    // ברירת מחדל: כבוי
 
 // 5.6.0: הגדרות ״קריאה״ (זיהוי אוטומטי וכו׳) לא נשמרו בסגירה — ערך בוליאני ב-storage.set

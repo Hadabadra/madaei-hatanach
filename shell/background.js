@@ -156,7 +156,7 @@ function bgWait(elapsed){
     bgStart();
     autoTimer = setTimeout(async () => {
       try {
-        if (!(await readOptFlag(READ_OPT_AUTO, false))) return;
+        if (!(await readOptFlag(READ_OPT_AUTO, true))) return;
         lastAutoText = text;
         const matches = await identify(text);
         if (!matches.length) return;

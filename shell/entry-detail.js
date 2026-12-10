@@ -450,28 +450,34 @@ function renderEntryDetailHTML(entry, catIdOverride){
     };
     if (fam.length) html += `<div class="field-label">משפחה</div><div class="rel-list">${fam.map(item).join('')}</div>`;
     if (learn.length) html += `<div class="field-label">רבותיו ותלמידיו</div><div class="rel-list">${learn.map(item).join('')}</div>`;
-    if (entry.yeshiva) html += `<div class="field-label">מקום לימוד (ישיבה)</div><p>${esc(entry.yeshiva)}</p>`;
+    if (entry.yeshiva) html += `<div class="field-label">מקום לימוד (ישיבה)</div><p>${placeLinkedText(entry.yeshiva)}</p>`;
   }
   // #749/#733: חיבוריו של חכם (גאונים וסבוראים)
   if (Array.isArray(entry.works) && entry.works.length) html += `<div class="field-label">חיבוריו</div><ul class="works-list">${entry.works.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`;
   // #680: מקום קבורה לחכמי התלמוד
-  if (entry.burial) html += `<div class="field-label">מקום קבורה</div><p>${esc(entry.burial)}</p>`;
+  if (entry.burial) html += `<div class="field-label">מקום קבורה</div><p>${placeLinkedText(entry.burial)}</p>`;
   // #750: מקומות קבורה — כל שיטה עם מקור לחיץ, מפה קטנה, קישור למפות ולתמונות המקום (guides/_shared/burials.js)
   const burials = (window.BURIALS || {})[catId + ':' + entry.name];
   if (Array.isArray(burials) && burials.length && !disambig){
     html += `<div class="field-label">מקום הקבורה${burials.length > 1 ? ' — ' + burials.length + ' שיטות' : ''}</div>`;
     burials.forEach(b => {
       const parsed = b.source && typeof parseAnyRef === 'function' ? parseAnyRef(b.source) : null;
-      html += `<div class="method-block burial-block"><span class="conf-tag">${esc(b.kind || 'מסורת')}</span><p><strong>${esc(b.place)}</strong>`
+      // 6.26.0 (#876): שם המקום מקושר לכרטיס במדריך המקומות, והתמונה נלקחת משם (לא מוטבעת פעמיים)
+      let bHit = null; scanPlaceMatches(String(b.place || ''), h => { if (!bHit) bHit = h; });
+      const bImg = bHit ? lookupEntryImage(bHit, 'places') : null;
+      html += `<div class="method-block burial-block"><span class="conf-tag">${esc(b.kind || 'מסורת')}</span><p><strong>${placeLinkedText(b.place)}</strong>`
         + (b.source ? ` <span class="rel-src${parsed ? ' clickable tribe-ref' : ''}"${parsed ? ` data-tbook="${esc(parsed.bookId)}" data-tref="${esc(parsed.ref)}"` : ''}>(${esc(b.source)})</span>` : '') + `</p>`;
       if (Array.isArray(b.geo) && b.geo.length >= 2){
         const z = b.geo[2] || 12, mapsUrl = `https://www.google.com/maps?q=${b.geo[0]},${b.geo[1]}`;
         html += `<div class="offline-map" data-geo="${b.geo[0]},${b.geo[1]},${Math.min(z, 9)}" data-cat="places"></div>`
           + `<p class="muted" style="font-size:.85em">המיקום מקורב.</p><p style="display:flex;gap:12px;flex-wrap:wrap;">`
+          + (bHit ? `<a href="#" class="place-link" data-place="${esc(bHit.name)}">🗺️ ${esc(bHit.name)} במדריך המקומות</a>` : '')
           + `<a href="${mapsUrl}" data-external-link="${mapsUrl}" data-requires-net>📍 פתח במפות גוגל ↗</a>`;
         if (b.en){ const cu = 'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(b.en); html += `<a href="${cu}" data-external-link="${cu}" data-requires-net>📷 תמונות המקום והמצבה ↗</a>`; }
         html += `</p>`;
       }
+      if (bImg) html += `<figure class="burial-img"><img src="${bImg}" alt="${esc(bHit.name)}" loading="lazy"><figcaption class="muted">${esc(bHit.name)} — תמונה ממדריך המקומות${bHit.credit ? ' · ' + esc(bHit.credit) : ''}</figcaption></figure>`;
+      else if (bHit && !guideImagesReady('places')) html += `<span class="burial-img-pending" hidden></span>`;
       html += `</div>`;
     });
   }
@@ -526,7 +532,7 @@ function renderEntryDetailHTML(entry, catIdOverride){
       html += `<div class="field-label">${esc(label)}</div>` + parts.join('');
       return;
     }
-    if (personEntry && PLACE_LINK_FIELDS.has(k)){
+    if ((personEntry && PLACE_LINK_FIELDS.has(k)) || (k === 'place' && typeof v === 'string')){
       html += `<div class="field-label">${esc(label)}</div><p>${placeLinkedText(v)}</p>`;
       return;
     }
@@ -834,7 +840,18 @@ function keepSourcesLast(container){
 // הפתיחה, טוענים ברקע ומרנדרים את אותו כרטיס פעם אחת כשהנתונים מוכנים. אחרי
 // הטעינה שתי הבדיקות מחזירות ״מוכן״, ולכן אין כאן לולאה.
 function refreshEntryLinksWhenReady(container, entry, onEdit){
-  const needPlaces = isPersonEntry(entry) && !placesNameIndex();
+  // 6.26.0 (#876): גם אנשי התלמוד, כרטיסים עם מקום קבורה וכל כרטיס עם שדה מקום — מקושרים למדריך המקומות
+  const wantsPlaces = isPersonEntry(entry) || !!(entry && (entry.place || entry.yeshiva || entry.burial))
+    || !!((window.BURIALS || {})[(catIdOfEntry(entry) || '') + ':' + (entry && entry.name)]);
+  const needPlaces = wantsPlaces && !placesNameIndex();
+  // תמונת מקום הקבורה נלקחת ממדריך המקומות — טוענים את תמונותיו ברקע ומרנדרים פעם אחת
+  if (container.querySelector('.burial-img-pending')){
+    const pc = CATEGORIES.find(c => c.id === 'places');
+    if (pc) loadGuideImages(pc).then(() => {
+      if (!container.isConnected || !guideImagesReady('places')) return;
+      container.innerHTML = renderEntryDetailHTML(entry); wireEntryDetail(container, entry, onEdit);
+    }).catch(() => {});
+  }
   const needCo = !coMentionsReady();
   if (!needPlaces && !needCo) return;
   const cats = needCo ? CATEGORIES.slice() : [CATEGORIES.find(c => c.id === 'places')].filter(Boolean);

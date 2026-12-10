@@ -1069,6 +1069,7 @@ function openPersonalArea(tab){
 }
 
 function closePersonalArea(){
+  returnSettingsPanel();
   personalView.classList.remove('open');
   landing.style.display = '';
 }
@@ -1198,8 +1199,28 @@ async function openEntryByBookmark(catId, key, label){
 }
 
 // --- רינדור הלשוניות ---
+// 6.26.0 (#878) — ההגדרות גם באזור האישי: אותו לוח הגדרות עצמו (לא העתק) מועבר ללשונית ומוחזר
+// למקומו כשעוזבים אותה — כך כל המאזינים והערכים נשארים אחד.
+function returnSettingsPanel(){
+  const sp = document.getElementById('settingsPanel');
+  if (sp && sp.classList.contains('in-personal')){
+    sp.classList.remove('in-personal', 'open');
+    const scrim = document.getElementById('settingsScrim');
+    if (scrim && scrim.parentNode) scrim.parentNode.insertBefore(sp, scrim.nextSibling); else document.body.appendChild(sp);
+  }
+}
+function renderPersonalSettings(){
+  const sp = document.getElementById('settingsPanel');
+  if (!sp){ personalBody.insertAdjacentHTML('beforeend', personalEmpty('ההגדרות אינן זמינות כרגע.')); return; }
+  personalBody.appendChild(sp);
+  sp.classList.add('in-personal', 'open');
+  try { syncSettingsUI(); syncNikudSettings(); markInstalledFonts(); if (typeof refreshShortcutGroup === 'function') refreshShortcutGroup(); } catch(e){}
+}
+
 function renderPersonalBody(){
+  returnSettingsPanel();
   personalBody.innerHTML = '';
+  if (activePersonalTab === 'settings') return renderPersonalSettings();
   if (activePersonalTab === 'bookmarks') return renderPersonalBookmarks();
   if (activePersonalTab === 'edits') return renderPersonalEdits();
   if (activePersonalTab === 'drafts') return renderPersonalDrafts();

@@ -2345,3 +2345,20 @@ body.entry-in-guide .side-nav .entry-tool-btn { padding: .15em .35em; line-heigh
 .dp-actions { display: flex; flex-wrap: wrap; gap: .3em; margin: .6em 0 .2em; }
 .dp-actions .nf-btn.secondary { min-block-size: 2em; padding: 0 .7em; font-size: .8em; font-weight: 500; background: transparent; border-color: var(--color-outline-variant); color: var(--color-on-surface); }
 .dp-actions .nf-btn.secondary:hover { background: var(--color-primary-subtle); }
+
+/* 6.26.0 (#878) — לוח ההגדרות בתוך לשונית ״הגדרות״ באזור האישי */
+#settingsPanel.in-personal { position: static; inset: auto; transform: none; opacity: 1; pointer-events: auto;
+  width: auto; max-width: none; height: auto; max-height: none; box-shadow: none; z-index: auto; margin: 0 auto; }
+#settingsPanel.in-personal #settingsCloseBtn { display: none; }
+
+/* 6.26.0 (#876) — תמונת מקום הקבורה ממדריך המקומות */
+.burial-img { margin: .5em 0 0; }
+.burial-img img { max-width: 100%; border-radius: var(--radius-md); display: block; }
+.burial-img figcaption { font-size: .8em; margin-top: .25em; }
+/* 6.26.0 (#874, #875) — שנות חיים ופעילות, סינון שנים */
+.life-line { margin: .4em 0 .6em; display: flex; flex-wrap: wrap; align-items: center; gap: .4em; }
+.life-line .mini-note { flex-basis: 100%; }
+.year-range { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35em; }
+.year-range input, .year-range select { font: inherit; font-size: .9em; padding: .15em .4em; border-radius: var(--radius-sm);
+  border: 1px solid var(--color-outline-faint); background: var(--color-surface); color: var(--color-on-surface); }
+#guideYearRow .mini-note { flex-basis: 100%; }
