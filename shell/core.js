@@ -36,6 +36,7 @@ const CATEGORIES = [
   { id: 'rosh-hashana', label: 'ראש השנה — קידוש החודש', icon: '🌙', loaderPath: 'guides/rosh-hashana/data/_loader.html', noIdentify: true },   // #815 מדריך ייעודי
   { id: 'menachot', label: 'מנחות', icon: '🥖', loaderPath: 'guides/menachot/data/_loader.html', noIdentify: true },   // #816 מדריך ייעודי
   { id: 'zevachim', label: 'זבחים — איזהו מקומן', icon: '🔥', loaderPath: 'guides/zevachim/data/_loader.html', noIdentify: true },   // #817 מדריך ייעודי
+  { id: 'tamid', label: 'תמיד וקנים', icon: '🐑', loaderPath: 'guides/tamid/data/_loader.html', noIdentify: true },   // #818 מדריך ייעודי
   { id: 'archaeology', label: 'ארכיאולוגיה יהודית', icon: '🏺', loaderPath: 'guides/archaeology/data/_loader.html' },
 ];
 

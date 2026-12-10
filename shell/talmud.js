@@ -18,6 +18,8 @@ const MASECHTOT_SEDARIM = SEDER_ORDER.map(seder => ({
 // שלושת כלי-העזר הומרו לכרטסת ילידית (מפרט 4.0, ד.1) — guideId פותח דרך
 // openGuide, בדיוק כמו domem/beithamikdash, במקום openExternalGuide (iframe).
 const MASECHET_TOOLS = {
+  'קנים': { title: 'תמיד וקנים', guideId: 'tamid' },   // #818 מדריך ייעודי (משותף לתמיד)
+  'תמיד': { title: 'תמיד וקנים', guideId: 'tamid' },   // #818 מדריך ייעודי
   'זבחים': { title: 'זבחים — איזהו מקומן', guideId: 'zevachim' },   // #817 מדריך ייעודי
   'מנחות': { title: 'מנחות', guideId: 'menachot' },   // #816 מדריך ייעודי
   'ראש השנה': { title: 'ראש השנה — קידוש החודש', guideId: 'rosh-hashana' },   // #815 מדריך ייעודי

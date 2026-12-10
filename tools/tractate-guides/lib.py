@@ -113,6 +113,7 @@ def T(book_en, book_he, ch, v, q, n=28):
     return {'s': '%s.%d.%d' % (book_en, ch, v), 'ref': '%s, %s %s' % (book_he, heb(ch), heb(v)), 'q': q, 'n': n}
 
 def resolve(src):
+    src = {k: v for k, v in src.items() if k != 'masechet'}
     if src.get('err'): raise SystemExit('❌ לא נמצא: ' + src['err'])
     return {'ref': src['ref'], 'text': excerpt(src['s'], src['q'], src.get('n', 28))}
 
@@ -167,7 +168,7 @@ def build(spec):
     images = {}
     data = []
     for e in spec.ENTRIES:
-        x = {'masechet': spec.MASECHET, 'name': e['name'], 'cat': e['cat'], 'aliases': e.get('aliases', []),
+        x = {'masechet': e.get('masechet') or spec.MASECHET, 'name': e['name'], 'cat': e['cat'], 'aliases': e.get('aliases', []),
              'daf': e.get('daf', ''), 'explanation': e['explanation'], 'note': e.get('note', ''),
              'makorot': []}
         for s in e.get('src', []):
