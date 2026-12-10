@@ -20,6 +20,10 @@ const TB_GUIDES = [
   { id: 'tzomeach', guide: 'flora', label: 'צומח', blurb: 'אילנות, פירות, ירקות ותבואה שבספר.' },
   { id: 'kelim', guide: 'domem', label: 'כלים, אבנים ומטבעות', blurb: 'כלים, בגדים, אבנים, מטבעות ומידות שבספר.' },
   { id: 'mikdash', guide: 'beithamikdash', label: 'המשכן ובית המקדש', blurb: 'חלקי המשכן והמקדש וכליו.' },
+  { id: 'tkufot', guide: 'periods', label: 'תקופות', blurb: 'תקופות שמראי המקום שלהן בספר.' },   // #901
+  { id: 'yamim', guide: 'dates', label: 'ערך היום', blurb: 'תאריכים שמקורם בספר.' },
+  { id: 'tkufot', guide: 'periods', label: 'תקופות', blurb: 'תקופות שמראי המקום שלהן בספר.' },   // #901
+  { id: 'yamim', guide: 'dates', label: 'ערך היום', blurb: 'תאריכים שמקורם בספר.' },
 ];
 const TB_MENTION_NAME = b => b === 'תהלים' ? 'תהילים' : b;
 
@@ -62,10 +66,16 @@ async function openTanakhBookPage(name){
     const us = [...units[k]].sort((a, b) => tbOrder(a, def) - tbOrder(b, def));
     const parashot = isTorah ? [...new Set((verses[k] || []).map(([bk, ch, v]) => (PARASHOT.find(p => verseInParasha(bk, ch, v || 1, p)) || {}).name).filter(Boolean))] : [];
     const desc = entry.explanation || (entry.methods && entry.methods[0] && entry.methods[0].explanation) || entry.note || '';
-    data.push({ name: entry.name, aliases: entry.aliases || [], cat: ctx.id, daf: us[0] || '', dafs: us, parashot,
+    // #911 — מראה מקום מדויק: פרק ופסוק (כשידוע), לחיץ בכרטיס
+    const tv = [...new Set((verses[k] || []).sort((a, b) => tbOrder((multi ? a[0] + ' ' : '') + numToHeb(a[1]), def) - tbOrder((multi ? b[0] + ' ' : '') + numToHeb(b[1]), def) || a[2] - b[2])
+      .map(([bk, ch, v]) => bk + ' ' + numToHeb(ch) + (v ? ', ' + numToHeb(v) : '')))];
+    const where = tv.length ? tv.slice(0, 8).map(r => r.slice(r.indexOf(' ') + 1)).join('; ') + (tv.length > 8 ? '; …' : '') : us.join(', ');
+    data.push({ name: entry.name, aliases: entry.aliases || [], cat: ctx.id, daf: us[0] || '', dafs: us, parashot, tverses: tv,
       link: { cat: guide, entry: entry.name }, unitKind: 'פרק',
-      explanation: 'נזכר ב-' + us.length + (us.length === 1 ? ' פרק' : ' פרקים') + ' · ' + String(desc).replace(/<[^>]+>/g, '').slice(0, 160) });
+      explanation: 'נזכר ב' + (tv.length ? ': ' : 'פרקים: ') + where + ' · ' + String(desc).replace(/<[^>]+>/g, '').slice(0, 160) });
   });
+  // #901 — תקופות וערך היום שמקורם בספר
+  if (typeof virtualRefEntries === 'function') virtualRefEntries(def.books, name).forEach(e => data.push(e));
   const order = id => TB_GUIDES.findIndex(c => c.id === id);
   data.sort((a, b) => order(a.cat) - order(b.cat) || b.dafs.length - a.dafs.length || a.name.localeCompare(b.name, 'he'));
   const used = new Set(data.map(e => e.cat));

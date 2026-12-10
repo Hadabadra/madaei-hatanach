@@ -254,7 +254,7 @@ const FIELD_LABELS = {
   wiki:'ערך ויקיפדיה', confidence:'מידת ודאות', mapQuery:'חיפוש במפה',
   role:'תקופה', dor:'דור', place:'מקום פעילות',
   // ארכיאולוגיה יהודית (3.3.4)
-  site:'מקום הגילוי', found:'שנת הגילוי', museum:'היכן מוצג היום', credit:'קרדיט לתמונה', tribes:'שבט', tribeRefs:'נחלת השבט — מקור', zug:'הזוג', ctx:'שיוך לתקופה', tosRoles:'תפקיד'
+  site:'מקום הגילוי', found:'שנת הגילוי', museum:'היכן מוצג היום', credit:'קרדיט לתמונה', tribes:'שבט', tribeRefs:'נחלת השבט — מקור', zug:'הזוג', ctx:'שיוך לתקופה', tosRoles:'תפקיד', dorBasis:'מקור הדור'
 };
 // #89: תווית שונה לאותו שדה לפי מדריך
 const GUIDE_FIELD_LABELS = { mumim: { region: 'סוג הפסול' }, arachin: { daf: 'דף (ערכין)' } };
@@ -267,7 +267,7 @@ const GUIDE_FIELDS = {
   places: ['region','tribes','tribeRefs','explanation','modern','mapQuery','note','credit'],
   animal: ['explanation','latin','wiki','confidence','note','credit'],
   flora:  ['explanation','latin','wiki','confidence','note','credit'],
-  domem:  ['tribe','explanation','identification','note','credit'],
+  domem:  ['tribe','identification','explanation','note','credit'],   // #712 — הזיהוי המודרני לפני ההסבר
   beithamikdash: ['explanation','identification','note','credit'],
   archaeology: ['site','era','found','museum','note','credit'],
   // #89: שלושת המדריכים המומרים — אותו סדר שדות. ב-mumim השדה region הוא סוג הפסול
@@ -292,7 +292,7 @@ const GUIDE_FIELDS = {
   shabbat: ['daf','explanation','note'],   // #811
   // אנשים מהתלמוד: אין שדות זיהוי/משפחה — רק תקופה, דור ומקום פעילות.
   // התיאור הביוגרפי יושב ב-methods[0].explanation כמו בשאר המדריכים.
-  amoraim: ['role','zug','tosRoles','dor','ctx','place','explanation','note']
+  amoraim: ['role','zug','tosRoles','dor','dorBasis','ctx','place','explanation','note']
 };
 // שדות שיושבים בתוך methods[0] ולא ישירות על הערך (חי/צומח/מקומות/מקדש)
 const METHOD_FIELDS = new Set(['explanation','latin','wiki','confidence','modern','mapQuery']);

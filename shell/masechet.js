@@ -17,6 +17,10 @@ const MASECHET_CTX = [
   { id: 'kelim', guide: 'domem', label: 'כלים, מטבעות ומידות', blurb: 'כלים, בגדים, אבנים, מטבעות ומידות שבמסכת.' },
   { id: 'mikdash', guide: 'beithamikdash', label: 'בית המקדש', blurb: 'חלקי המקדש וכליו שבמסכת.' },
   { id: 'archeo', guide: 'archaeology', label: 'ארכיאולוגיה', blurb: 'ממצאים הקשורים למה שנזכר במסכת.' },
+  { id: 'tkufot', guide: 'periods', label: 'תקופות', blurb: 'תקופות שמראי המקום שלהן במסכת.' },   // #901
+  { id: 'yamim', guide: 'dates', label: 'ערך היום', blurb: 'תאריכים שמקורם במסכת.' },
+  { id: 'tkufot', guide: 'periods', label: 'תקופות', blurb: 'תקופות שמראי המקום שלהן במסכת.' },   // #901
+  { id: 'yamim', guide: 'dates', label: 'ערך היום', blurb: 'תאריכים שמקורם במסכת.' },
 ];
 
 function masechetDafLabel(u){ return String(u || '').trim(); }
@@ -84,6 +88,8 @@ async function openMasechetPage(name){
         + String(desc).slice(0, 160),
     });
   });
+  // #901 — תקופות וערך היום שמקורם במסכת
+  if (typeof virtualRefEntries === 'function') virtualRefEntries([bookId, name, 'משנה ' + name, 'תלמוד ירושלמי ' + name], name).forEach(e => data.push(e));
   const order = id => MASECHET_CTX.findIndex(c => c.id === id);
   data.sort((a, b) => order(a.cat) - order(b.cat) || b.dafs.length - a.dafs.length || a.name.localeCompare(b.name, 'he'));
   const used = new Set(data.map(e => e.cat));

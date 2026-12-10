@@ -105,9 +105,11 @@ async function ensureReplyEmail(){
       if ((r && r.data !== undefined ? r.data : r) === true) hint = '\n(בהגדרות הדיווח של אוצריא כבר שמורה כתובת — היא תצורף לעותק שנשלח לאוצריא. כאן היא נדרשת עבור תשובה מהמפתח.)';
     } catch(e){}
   }
-  const typed = (await uiPrompt('כתובת אימייל לתשובה (חובה — כדי שנוכל לחזור אליכם על ההצעה):' + hint, saved || ''));
-  if (typed === null) return '';
+  // #858 — האימייל רשות: ריק = שליחה בלי כתובת לתשובה; ביטול = לא נשלח
+  const typed = (await uiPrompt('כתובת אימייל לתשובה (רשות — כדי שנוכל לחזור אליכם; אפשר להשאיר ריק):' + hint, saved || ''));
+  if (typed === null) return null;
   const clean = typed.trim();
+  if (!clean) return '';
   if (!isValidReplyEmail(clean)){
     window.alert('הכתובת אינה תקינה — ההצעה לא נשלחה. אפשר לנסות שוב.');
     return '';
@@ -849,7 +851,7 @@ function buildReportPanel(){
     + '</select>'
     + '<input type="text" id="reportTitle" maxlength="' + REPORT_TITLE_MAX + '" placeholder="כותרת קצרה (רשות — אם ריק, נלקחת מהשורה הראשונה שלמטה)">'
     + '<textarea id="reportDetails" placeholder="מה קרה? איפה? מה ציפיתם שיקרה? ככל שיהיה מפורט יותר — כך קל יותר לתקן.&#10;(אפשר גם להדביק כאן צילום מסך ב-Ctrl+V)"></textarea>'
-    + '<input type="email" id="reportReplyEmail" required placeholder="אימייל לתשובה (חובה — בלעדיו אין למי להשיב)">'
+    + '<input type="email" id="reportReplyEmail" placeholder="אימייל לתשובה (רשות — בלעדיו לא נוכל להשיב לכם)">'
     + '<div class="report-upload" id="reportUpload" tabindex="0" role="button">'
     +   '🖼️ צירוף צילום מסך — לחיצה, גרירה לכאן, או הדבקה בשדה למעלה'
     +   '<span class="report-upload-sub" id="reportImagesHint"></span>'
@@ -1002,8 +1004,8 @@ async function submitReportPanel(){
   // 3.3.4 — הכתובת חובה. בלעדיה הדיווח נפתח כ-Issue אנונימי ואי אפשר לחזור
   // לשולח אפילו כשהתשובה קיימת, וזה היה המצב ברוב הדיווחים עד כה.
   const emailBox = ov.querySelector('#reportReplyEmail');
-  if (!isValidReplyEmail(emailBox.value)){
-    window.alert('יש למלא כתובת אימייל תקינה לתשובה — בלעדיה אין לנו איך לחזור אליכם.');
+  if (emailBox.value.trim() && !isValidReplyEmail(emailBox.value)){   // #858 — רשות, אבל אם הוזנה — תקינה
+    window.alert('כתובת האימייל אינה תקינה. אפשר לתקן או להשאיר ריק.');
     emailBox.focus();
     return;
   }
@@ -1052,8 +1054,8 @@ function fmtDate(iso){
 // נלקחת מהכתובת השמורה ונשאלת פעם אחת בלבד אם עוד אין כזו. ויתור = לא נשלח.
 async function sendToDev(subject, body, kind){
   const replyEmail = await ensureReplyEmail();
-  if (!replyEmail) return false;
-  return sendReport(kind || 'דיווח', subject, body + '\n\n---\nאימייל לתשובה: ' + replyEmail);
+  if (replyEmail === null) return false;   // #858 — ביטול; ריק = בלי כתובת
+  return sendReport(kind || 'דיווח', subject, body + '\n\n---\nאימייל לתשובה: ' + (replyEmail || '(לא הוזן)'));
 }
 
 function openPersonalArea(tab){

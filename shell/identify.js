@@ -625,8 +625,11 @@ function scoreGroups(ctx, groups){
   }
 }
 
+// #841 — שמות ספרים ופירושים שיש בהם שם של אדם (״מצודת דוד״) אינם האדם עצמו — מוסרים לפני הזיהוי
+const BOOK_TITLE_RE = /(מצודת\s+(דוד|ציון)|כסף\s+משנה|לחם\s+משנה|מגן\s+אברהם|מגן\s+דוד|אור\s+החיים|תפארת\s+ישראל|עטרת\s+זקנים|ברכי\s+יוסף|בית\s+יוסף|קרבן\s+אהרן|מנחת\s+אהרן|שערי\s+משה|זרע\s+אברהם|חסדי\s+דוד|פני\s+משה|מראה\s+הפנים|תולדות\s+יצחק|פחד\s+יצחק|אבי\s+עזרי|נחלת\s+יעקב)/g;
 async function identify(rawText, opts){
   opts = opts || {};
+  rawText = String(rawText || '').replace(BOOK_TITLE_RE, m => m.replace(/[א-ת]/g, '־'));
   const allowStopwords = opts.allowStopwords || null;
   const toks = tokenizeHebPairs(rawText);
   if (!toks.length) return [];

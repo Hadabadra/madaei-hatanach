@@ -70,6 +70,12 @@ function sadehBoxHTML(){
   return h;
 }
 
+// #911 — מראי המקום המדויקים (פרק ופסוק) שבהם נזכר הערך בספר — כל אחד לחיץ
+function tversesHTML(entry){
+  const vb = r => { const x = (typeof parseAnyRef === 'function') ? parseAnyRef(r) : null;
+    return x ? '<button type="button" class="ctx-unit tribe-ref" data-tbook="' + esc(x.bookId) + '" data-tref="' + esc(x.ref) + '" title="פתיחה בספרייה">' + esc(r) + '</button>' : esc(r); };
+  return '<div class="linked-ctx" style="margin-top:0.75em;"><b>📖 נזכר ב:</b> ' + entry.tverses.map(vb).join(' · ') + '</div>';
+}
 function linkBoxHTML(entry){
   const l = entry.link;
   if (!l || !l.cat || !l.entry) return '';
@@ -99,6 +105,7 @@ function linkBoxHTML(entry){
     if (!entry) return html;
     if (entry.erechTable) html += erechTableHTML();
     if (entry.sadehBox) html += sadehBoxHTML();
+    if (Array.isArray(entry.tverses) && entry.tverses.length && !/class="linked-ctx"/.test(html)) html += tversesHTML(entry);   // #911
     if (entry.link) html += linkBoxHTML(entry);
     // #811–#824 — מדריכים ייעודיים: see = כמה קישורים לערכים במדריכים אחרים, בלי להחליף את הכרטיס
     if (Array.isArray(entry.see)) html += entry.see.map(l => linkBoxHTML({ link: l })).join('');
@@ -136,6 +143,15 @@ function linkCtxHTML(src){
     const r = (typeof parseAnyRef === 'function') ? parseAnyRef(unit === 'פרק' ? 'משנה, ' + src.masechet + ' ' + u + ', א' : 'בבלי, ' + src.masechet + ' ' + u) : null;
     return r ? '<button type="button" class="ctx-unit tribe-ref" data-tbook="' + esc(r.bookId) + '" data-tref="' + esc(r.ref) + '" title="פתיחה בספרייה">' + esc(u) + '</button>' : esc(u);
   };
+  // #911 — עמוד ספר תנ״ך: כל פסוק שבו נזכר הערך — לחיץ ופותח את הפסוק בספרייה
+  if (Array.isArray(src.tverses) && src.tverses.length){
+    const vb = r => { const x = (typeof parseAnyRef === 'function') ? parseAnyRef(r) : null;
+      return x ? '<button type="button" class="ctx-unit tribe-ref" data-tbook="' + esc(x.bookId) + '" data-tref="' + esc(x.ref) + '" title="פתיחה בספרייה">' + esc(r) + '</button>' : esc(r); };
+    return '<div class="linked-ctx">📖 ' + esc(src.masechet || '') + (ctx ? ' · ' + esc(ctx) : '')
+      + '<div class="ctx-book-row"><b>נזכר ב:</b> ' + src.tverses.map(vb).join(' · ') + '</div>'
+      + ' <button type="button" class="panel-btn secondary linked-goto" data-goto-cat="' + esc(src.link.cat) + '" data-goto-entry="' + esc(src.link.entry) + '">'
+      + 'במדריך ' + esc(tcat ? tcat.label : src.link.cat) + ' ›</button></div>';
+  }
   const list = dafs || (src.daf ? [src.daf] : []);
   // 6.12.0 — עמוד מסכת: מראי המקום מחולקים לבבלי, ירושלמי ומשנה, כל אחד לחיץ ופותח את המקום עצמו
   const by = src.unitsBy && typeof src.unitsBy === 'object' ? src.unitsBy : null;
@@ -192,7 +208,7 @@ document.addEventListener('click', ev => {
 // לחיצה על ״לערך המלא״ — פותחת את המדריך היעד ואת כרטיס הערך (כמו #173 openSection)
 document.addEventListener('click', ev => {
   const b = ev.target && ev.target.closest && ev.target.closest('[data-goto-cat]');
-  if (!b) return;
+  if (!b || /^(periods|dates)$/.test(b.dataset.gotoCat)) return;   // #901 — מטופל ב-shell/virtual-refs.js
   ev.preventDefault(); ev.stopPropagation();
   if (typeof openSection === 'function') openSection(b.dataset.gotoCat, null, b.dataset.gotoEntry);
   else if (typeof openGuide === 'function') openGuide(b.dataset.gotoCat, b.dataset.gotoEntry);
