@@ -41,6 +41,7 @@ const CATEGORIES = [
   { id: 'oholot', label: 'אהלות — טומאת אוהל', icon: '⛺', loaderPath: 'guides/oholot/data/_loader.html', noIdentify: true },   // #820 מדריך ייעודי
   { id: 'kelim', label: 'כלים ומקואות', icon: '🏺', loaderPath: 'guides/kelim/data/_loader.html', noIdentify: true },   // #821 מדריך ייעודי
   { id: 'yechezkel', label: 'יחזקאל מ–מח — מקדש העתיד', icon: '🏛️', loaderPath: 'guides/yechezkel/data/_loader.html', noIdentify: true },   // #822 מדריך ייעודי
+  { id: 'bamidbar', label: 'במדבר — המחנה והמסעות', icon: '🏕️', loaderPath: 'guides/bamidbar/data/_loader.html', noIdentify: true },   // #823 מדריך ייעודי
   { id: 'archaeology', label: 'ארכיאולוגיה יהודית', icon: '🏺', loaderPath: 'guides/archaeology/data/_loader.html' },
 ];
 
