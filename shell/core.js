@@ -31,18 +31,18 @@ const CATEGORIES = [
   { id: 'arachin', label: 'ערכין', icon: '⚖️', loaderPath: 'guides/arachin/data/_loader.html', noIdentify: true },
   { id: 'shabbat', label: 'שבת — ל״ט מלאכות', icon: '🕯️', loaderPath: 'guides/shabbat/data/_loader.html', noIdentify: true },   // #811 מדריך ייעודי
   { id: 'eruvin', label: 'עירובין — תחומין וחצרות', icon: '🚧', loaderPath: 'guides/eruvin/data/_loader.html', noIdentify: true },   // #812 מדריך ייעודי
-  { id: 'kilayim', label: 'כלאים', icon: '🌾', loaderPath: 'guides/kilayim/data/_loader.html', noIdentify: true },   // #813 מדריך ייעודי
+  { id: 'kilayim', label: 'כלאים', icon: '🌾', loaderPath: 'guides/kilayim/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #813 מדריך ייעודי
   { id: 'yoma', label: 'יומא — עבודת יום הכיפורים', icon: '🕊️', loaderPath: 'guides/yoma/data/_loader.html', noIdentify: true },   // #814 מדריך ייעודי
   { id: 'rosh-hashana', label: 'ראש השנה — קידוש החודש', icon: '🌙', loaderPath: 'guides/rosh-hashana/data/_loader.html', noIdentify: true },   // #815 מדריך ייעודי
   { id: 'menachot', label: 'מנחות', icon: '🥖', loaderPath: 'guides/menachot/data/_loader.html', noIdentify: true },   // #816 מדריך ייעודי
   { id: 'zevachim', label: 'זבחים — איזהו מקומן', icon: '🔥', loaderPath: 'guides/zevachim/data/_loader.html', noIdentify: true },   // #817 מדריך ייעודי
-  { id: 'tamid', label: 'תמיד וקנים', icon: '🐑', loaderPath: 'guides/tamid/data/_loader.html', noIdentify: true },   // #818 מדריך ייעודי
-  { id: 'negaim', label: 'נגעים', icon: '🧱', loaderPath: 'guides/negaim/data/_loader.html', noIdentify: true },   // #819 מדריך ייעודי
-  { id: 'oholot', label: 'אהלות — טומאת אוהל', icon: '⛺', loaderPath: 'guides/oholot/data/_loader.html', noIdentify: true },   // #820 מדריך ייעודי
-  { id: 'kelim', label: 'כלים ומקואות', icon: '🏺', loaderPath: 'guides/kelim/data/_loader.html', noIdentify: true },   // #821 מדריך ייעודי
-  { id: 'yechezkel', label: 'יחזקאל מ–מח — מקדש העתיד', icon: '🏛️', loaderPath: 'guides/yechezkel/data/_loader.html', noIdentify: true },   // #822 מדריך ייעודי
-  { id: 'bamidbar', label: 'במדבר — המחנה והמסעות', icon: '🏕️', loaderPath: 'guides/bamidbar/data/_loader.html', noIdentify: true },   // #823 מדריך ייעודי
-  { id: 'yehoshua', label: 'יהושע — נחלות וערי מקלט', icon: '🗺️', loaderPath: 'guides/yehoshua/data/_loader.html', noIdentify: true },   // #824 מדריך ייעודי
+  { id: 'tamid', label: 'תמיד וקנים', icon: '🐑', loaderPath: 'guides/tamid/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #818 מדריך ייעודי
+  { id: 'negaim', label: 'נגעים', icon: '🧱', loaderPath: 'guides/negaim/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #819 מדריך ייעודי
+  { id: 'oholot', label: 'אהלות — טומאת אוהל', icon: '⛺', loaderPath: 'guides/oholot/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #820 מדריך ייעודי
+  { id: 'kelim', label: 'כלים ומקואות', icon: '🏺', loaderPath: 'guides/kelim/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #821 מדריך ייעודי
+  { id: 'yechezkel', label: 'יחזקאל מ–מח — מקדש העתיד', icon: '🏛️', loaderPath: 'guides/yechezkel/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #822 מדריך ייעודי
+  { id: 'bamidbar', label: 'במדבר — המחנה והמסעות', icon: '🏕️', loaderPath: 'guides/bamidbar/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #823 מדריך ייעודי
+  { id: 'yehoshua', label: 'יהושע — נחלות וערי מקלט', icon: '🗺️', loaderPath: 'guides/yehoshua/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #824 מדריך ייעודי
   { id: 'archaeology', label: 'ארכיאולוגיה יהודית', icon: '🏺', loaderPath: 'guides/archaeology/data/_loader.html' },
 ];
 

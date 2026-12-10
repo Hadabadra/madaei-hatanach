@@ -285,7 +285,7 @@ const GUIDE_FIELDS = {
   tamid: ['daf','explanation','note'],   // #818
   zevachim: ['daf','explanation','note'],   // #817
   menachot: ['daf','explanation','note'],   // #816
-  rosh-hashana: ['daf','explanation','note'],   // #815
+  'rosh-hashana': ['daf','explanation','note'],   // #815
   yoma: ['daf','explanation','note'],   // #814
   kilayim: ['daf','explanation','note'],   // #813
   eruvin: ['daf','explanation','note'],   // #812
