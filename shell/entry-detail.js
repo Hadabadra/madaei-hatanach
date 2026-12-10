@@ -668,17 +668,31 @@ function renderEntryDetailHTML(entry, catIdOverride){
   return maskDivineName(moveIssueRefsToEnd(html));
 }
 
-// 6.12.0 — הערות ״לפי דיווח בגיט״ (קישור ל-Issue בתוך הטקסט) עוברות לסוף הכרטיס, בשורה אחת לחיצה
+// 6.12.0 — הערות ״לפי דיווח בגיט״ (קישור ל-Issue בתוך הטקסט) עוברות לסוף הכרטיס, בשורה אחת לחיצה.
+// 6.27.1 (#891) — עובר כל המשפט (״השדות הושלמו לפי הצעת משתמש…״), לא רק הקישור; ובתצוגה המקדימה של
+// האריח המשפט לא מוצג בכלל (stripIssueNotes, shell/guides.js).
+const ISSUE_LINK_RE = /\[#(\d+)\]\((https:\/\/github\.com\/[^)\s"]+\/issues\/\d+)\)/;
+const ISSUE_SENT_RE = /[^.<>·]*?(?:\(?\[#\d+\]\(https:\/\/github\.com\/[^)\s"]+\/issues\/\d+\)\)?|\s\(#\d{2,4}\))[^.<>·]*\.?/g;
+function stripIssueNotes(text){
+  return String(text || '').replace(ISSUE_SENT_RE, '').replace(/\s{2,}/g, ' ').replace(/\s+([.,])/g, '$1').trim();
+}
 function moveIssueRefsToEnd(html){
-  const found = new Map();
+  const notes = [];
   const REPO = 'https://github.com/Hadabadra/madaei-hatanach/issues/';
-  let out = String(html)
-    .replace(/\s?\(?\[#(\d+)\]\((https:\/\/github\.com\/[^)\s"]+\/issues\/\d+)\)\)?/g, (m, n, url) => { found.set(n, url); return ''; })
-    .replace(/\s\(#(\d{2,4})\)/g, (m, n) => { if (!found.has(n)) found.set(n, REPO + n); return ''; });
-  if (!found.size) return html;
+  let out = String(html).replace(ISSUE_SENT_RE, sent => {
+    const ids = [];
+    let t = sent.replace(/\(?\[#(\d+)\]\((https:\/\/github\.com\/[^)\s"]+\/issues\/\d+)\)\)?/g, (m, n, url) => { ids.push([n, url]); return ''; })
+      .replace(/\s\(#(\d{2,4})\)/g, (m, n) => { ids.push([n, REPO + n]); return ''; });
+    t = t.replace(/\(\s*,?\s*\)/g, '').replace(/\s+([.,)])/g, '$1').replace(/[\s,(—-]+$/, '').replace(/^[\s.,]+/, '').trim();
+    t = t.replace(/\.$/, '');
+    notes.push({ t, ids });
+    return '';
+  });
+  if (!notes.length) return html;
   out = out.replace(/ ,/g, ',').replace(/ \./g, '.').replace(/\(\s*\)/g, '');
-  const links = [...found].map(([n, url]) => `<button type="button" class="issue-ref-link" data-external-link="${esc(url)}" data-requires-net="1" title="פתיחת הפנייה בגיטהאב">#${esc(n)}</button>`).join(' · ');
-  return out + `<div class="mini-note entry-issue-refs">🔗 לפי פנייה בגיטהאב: ${links}</div>`;
+  const btn = ([n, url]) => `<button type="button" class="issue-ref-link" data-external-link="${esc(url)}" data-requires-net="1" title="פתיחת הפנייה בגיטהאב">#${esc(n)}</button>`;
+  const rows = notes.map(x => (x.t ? x.t + ' ' : '') + x.ids.map(btn).join(' · '));
+  return out + `<div class="mini-note entry-issue-refs" style="font-size:0.8em;opacity:0.8;">🔗 הערות עריכה: ${[...new Set(rows)].join(' · ')}</div>`;
 }
 
 // מפה אופלין (Leaflet + Natural Earth, בלי אינטרנט) - נטענת פעם אחת ב-index.html
