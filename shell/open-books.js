@@ -6,7 +6,7 @@
 // מזהי הספרים — כמו ב-parseMidrashRef (shell/refs.js): ״משנה X״, ״X״ (בבלי), ״תלמוד ירושלמי X״, ״תוספתא X״.
 // אין להפוך ל-type="module". נטען לפני nav-history.js (שעוטף את openGuide).
 
-const OB_TRACTATE_GUIDES = { arachin: 'ערכין', chullin: 'חולין', sukkah: 'סוכה' };
+const OB_TRACTATE_GUIDES = { shabbat: 'שבת', arachin: 'ערכין', chullin: 'חולין', sukkah: 'סוכה' };
 const OB_NO_YERUSHALMI = new Set(['אבות', 'עדיות']);
 const OB_NO_TOSEFTA = new Set(['אבות', 'תמיד', 'מדות', 'מידות', 'קנים']);
 
