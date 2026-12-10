@@ -23,7 +23,20 @@ function xlinkForms(){
 
 function linkifyEntryNames(root, self, selfCat){
   if (!root || !document.createTreeWalker) return;
-  const forms = xlinkForms();
+  let forms = xlinkForms();
+  // #867 — בכרטיס של ״אנשים מהתלמוד״: שמות החכמים (גם קצרים: רב, שמואל, רבא, אביי) מקושרים לכרטיסם,
+  // בעדיפות על פני שאר המדריכים. ״רב״/״רבי״ בודדים — רק כשאין אחריהם שם (אחרת זה ״רב פלוני״).
+  if (forms && selfCat === 'amoraim' && typeof dataCache !== 'undefined' && dataCache.amoraim){
+    if (!xlinkForms.__am){
+      const m = new Map(forms);
+      const SOLO = new Set(['רב', 'שמואל', 'רבא', 'אביי', 'רבה', 'רבינא', 'הלל', 'שמאי', 'לוי', 'זעירי', 'עולא', 'רבין', 'אבימי']);
+      dataCache.amoraim.forEach(e => { if (e && e.name && !(Array.isArray(e.disambig) && e.disambig.length) && !/\(/.test(e.name)
+          && (e.name.indexOf(' ') !== -1 || SOLO.has(e.name))){
+        m.set(normalizeHeb(e.name), ['amoraim', e.name]); xlinkMaxLen = Math.max(xlinkMaxLen, e.name.split(' ').length); } });
+      xlinkForms.__am = m;
+    }
+    forms = xlinkForms.__am;
+  }
   if (!forms){ if (typeof loadMentions === 'function') loadMentions().then(() => { if (xlinkForms()) linkifyEntryNames(root, self, selfCat); }).catch(() => null); return; }
   const selfNames = new Set([self && self.name].concat((self && self.aliases) || []).filter(Boolean).map(normalizeHeb));
   const done = new Set();
@@ -51,6 +64,7 @@ function linkifyEntryNames(root, self, selfCat){
         let ent = forms.get(phrase), cut = 0;
         if (!ent){ const p = phrase.match(XLINK_PFX1); if (p && phrase.length - p[0].length >= 3){ ent = forms.get(phrase.slice(p[0].length)); cut = p[0].length; } }
         if (!ent) continue;
+        if (L === 1 && /^(רב|רבי|רבן|מר)$/.test(words[i].n) && words[i + 1] && s.slice(words[i].i + words[i].t.length, words[i + 1].i) === ' ') continue;
         const key = ent[0] + '|' + ent[1];
         if (done.has(key) || selfNames.has(normalizeHeb(ent[1])) && ent[0] === selfCat) { i += L - 1; break; }
         done.add(key);
