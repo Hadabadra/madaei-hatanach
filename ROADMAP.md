@@ -311,6 +311,11 @@
 
  ✅ **גם מגבלת הקישורים נסגרה** —  `mdLinkify` (personal.js, מאז 2.19.4) ממיר `[טקסט](url)` לקישור חי כשיש  רשת ולטקסט רגיל כשאין (`data-requires-net`/`data-offline-only`).
 
+## 📥 רשימת ״יום ו״ (11/12/2026) — מה נשאר ([מעקב #945](https://github.com/Hadabadra/madaei-hatanach/issues/945))
+* סריקת ספרי ההיסטוריה, יוסיפון וסדר הדורות לכל הכרטיסים [#930](https://github.com/Hadabadra/madaei-hatanach/issues/930) — יוסיפון אינו בספריא; נדרשת סריקה מספריית אוצריא (tools/build-mentions-index.js) או מקובץ שתשלחו
+* כל מלכי אומות העולם [#931](https://github.com/Hadabadra/madaei-hatanach/issues/931), הרחבת האלילים [#932](https://github.com/Hadabadra/madaei-hatanach/issues/932), ישיבות ובתי מדרש [#933](https://github.com/Hadabadra/madaei-hatanach/issues/933)
+* תוספתא: האינדקס נבנה מנוסח ספריא (וינה) — ייתכן הבדל בחלוקת ההלכות מול הנוסח שבאוצריא; בנייה מחדש מספריית אוצריא תיישר אותו
+
 ## 📥 משימות מפניות שנסגרו כפנייה (10/12/2026)
 
 הפניות נסגרו ב-GitHub לבקשת בעלת הפרויקט; המשימה עצמה ממשיכה כאן עד ביצועה.
@@ -359,5 +364,4 @@
 * אחר: קטגוריה בתי מדרש, הרחבה ותיאור מורחב על כלל בתי המדרשות הישיבות  [#865](https://github.com/Hadabadra/madaei-hatanach/issues/865)
 * תוכן: דיווח על הערך "חנין" [#866](https://github.com/Hadabadra/madaei-hatanach/issues/866)
 * אחר: הדבים הדחופים מכאן ואילך - מאת חד בדרא [#890](https://github.com/Hadabadra/madaei-hatanach/issues/890)
-* תוספתא: סריקה לכל המדריכים (בע״ח, צומח, דומם, מקומות), לא רק לאנשים [#900](https://github.com/Hadabadra/madaei-hatanach/issues/900)
 * מקורות היסטוריים: יוסיפון וספרי מחקר, עם ציון המקור [#908](https://github.com/Hadabadra/madaei-hatanach/issues/908)
