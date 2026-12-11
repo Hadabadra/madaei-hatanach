@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| מקור | `com.chadbedera.pdfviewer` — https://github.com/e0548433917-gif/pdf-viewer |
+| מקור | `com.chadbedera.pdfviewer` — https://github.com/Hadabadra/pdf-viewer |
 | גרסת מקור | 2.6.3 |
 | commit | b8ec4c0 |
 | יובא בתאריך | 2026-09-05 |

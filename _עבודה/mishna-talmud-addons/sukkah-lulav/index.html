@@ -587,7 +587,7 @@ document.getElementById('lightbulb-btn').addEventListener('click', ()=>{
   try {
     if (window.Otzaria && Otzaria.call){
       Otzaria.call('feedback.sendEmail', {
-        to: 'E0548433917@outlook.com',
+        to: 'https://github.com/Hadabadra/madaei-hatanach/issues',
         subject: 'משוב על תוסף מדריך סוכה ולולב',
         body: ''
       }).catch(()=>{ window.alert('לא ניתן לפתוח משוב כעת.'); });

@@ -15,6 +15,14 @@ function loadMentions(){
         if (!mentionsByEnt.has(k)) mentionsByEnt.set(k, []);
         mentionsByEnt.get(k).push([book, us.map(i => b.u[i])]);
       }));
+      // #942 — כתיב שונה בין רשימת המסכתות (shell/shas.js) לבין אינדקס הספרייה: נידה/נדה וכו׳.
+      // בלי זה עמוד מסכת נידה (ועוד 5) יצא בלי חכמים ובלי ערכים מקושרים. מוסיפים מפתחות כינוי
+      // אחרי בניית mentionsByEnt — כדי שלא ייספרו פעמיים.
+      const ALIAS = { 'נדה': 'נידה', 'עוקצים': 'עוקצין', 'עדיות': 'עדויות', 'מדות': 'מידות', 'קינים': 'קנים', 'בכורים': 'ביכורים', 'מקוואות': 'מקואות' };
+      Object.keys(d.books).forEach(book => {
+        const sp = book.indexOf(' '); const nm = book.slice(sp + 1);
+        if (ALIAS[nm] && !d.books[book.slice(0, sp) + ' ' + ALIAS[nm]]) d.books[book.slice(0, sp) + ' ' + ALIAS[nm]] = d.books[book];
+      });
     }
     return d || {};
   });
@@ -29,6 +37,7 @@ function mentionRef(book, unit){
   const [a, b] = u.split(':');
   if (kind === 'ירושלמי') return 'ירושלמי ' + name + ' ' + a + ', ' + (b || 'א');
   if (kind === 'משנה') return 'משנה, ' + name + ' ' + a + ', ' + (b || 'א');
+  if (kind === 'תוספתא') return 'תוספתא, ' + name + ' ' + a + ', ' + (b || 'א');   // #929
   if (kind === 'תנ״ך') return name + ' ' + a + ', ' + (b || 'א');
   return name + (u ? ', ' + u : '');
 }

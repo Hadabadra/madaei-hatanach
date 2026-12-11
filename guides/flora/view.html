@@ -426,7 +426,7 @@ function openModal(item){
   overlay.classList.add('open');
 }
 
-const FLORA_REPORT_EMAIL = 'E0548433917@outlook.com';
+const FLORA_REPORT_EMAIL = 'https://github.com/Hadabadra/madaei-hatanach/issues';
 function floraEditField(id, label, val, long){
   const v = Array.isArray(val) ? val.join(', ') : String(val==null?'':val);
   const safe = v.replace(/"/g,'&quot;');
@@ -797,7 +797,7 @@ document.getElementById('lightbulb-btn').addEventListener('click', async () => {
   if (!msg || !msg.trim()) return;
   try {
     await Otzaria.call('feedback.sendEmail', {
-      to: 'E0548433917@outlook.com',
+      to: 'https://github.com/Hadabadra/madaei-hatanach/issues',
       subject: 'משוב על תוסף מדריך הצומח',
       body: msg.trim(),
       includeSystemInfo: true

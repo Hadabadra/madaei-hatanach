@@ -9,7 +9,7 @@ const MENU_ITEM_ID = 'madaei-hatanach-identify';
 const TOOLBAR_ITEM_ID = 'madaei-hatanach-open';   // manifest: contributes.startup.toolbarItems
 // הוסר ב-2.19.2 כשהרצפה הייתה 0.9.96, וחזר ב-3.7.0 כשהרצפה עלתה ל-0.9.97.
 // מ-3.7.1 bridge.js מאזין ללחיצה עליו ומזהה את מה שפתוח בקורא (#42, #52).
-const DEV_EMAIL = 'E0548433917@outlook.com';
+const DEV_EMAIL = '';   // #936 — אין כתובת פרטית; פניות עוברות ב-feedback.report ובגיטהאב
 const HTML_PAGES_INDEX_KEY = 'madaei_hatanach_html_pages_index';
 // מפתח ה"מסירה" (handoff) של זיהוי שממתין להצגה אחרי מעבר ללשונית התוסף. ר' setPendingIdentify.
 const PENDING_IDENTIFY_KEY = 'madaei_hatanach_pending_identify_v1';
@@ -43,6 +43,7 @@ const CATEGORIES = [
   { id: 'yechezkel', label: 'יחזקאל מ–מח — מקדש העתיד', icon: '🏛️', loaderPath: 'guides/yechezkel/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #822 מדריך ייעודי
   { id: 'bamidbar', label: 'במדבר — המחנה והמסעות', icon: '🏕️', loaderPath: 'guides/bamidbar/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #823 מדריך ייעודי
   { id: 'yehoshua', label: 'יהושע — נחלות וערי מקלט', icon: '🗺️', loaderPath: 'guides/yehoshua/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #824 מדריך ייעודי
+  { id: 'mishkan', label: 'שמות — המשכן וכליו', icon: '🕎', loaderPath: 'guides/mishkan/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #941 מדריך ייעודי
   { id: 'archaeology', label: 'ארכיאולוגיה יהודית', icon: '🏺', loaderPath: 'guides/archaeology/data/_loader.html' },
 ];
 
@@ -63,6 +64,22 @@ const CAT_ICON_IMG = {
   chullin: 'icon/masechtot/chullin.png',
   sukkah: 'icon/masechtot/sukkah.png',
   arachin: 'icon/masechtot/arachin.png',
+  // #938 — איקון ייחודי בתוך מסגרת הספר לכל מדריך ייעודי (tools/icons/mkicon.py)
+  'shabbat': 'icon/masechtot/shabbat.png',
+  'eruvin': 'icon/masechtot/eruvin.png',
+  'kilayim': 'icon/masechtot/kilayim.png',
+  'yoma': 'icon/masechtot/yoma.png',
+  'rosh-hashana': 'icon/masechtot/rosh-hashana.png',
+  'menachot': 'icon/masechtot/menachot.png',
+  'zevachim': 'icon/masechtot/zevachim.png',
+  'tamid': 'icon/masechtot/tamid.png',
+  'negaim': 'icon/masechtot/negaim.png',
+  'oholot': 'icon/masechtot/oholot.png',
+  'kelim': 'icon/masechtot/kelim.png',
+  'yechezkel': 'icon/masechtot/yechezkel.png',
+  'bamidbar': 'icon/masechtot/bamidbar.png',
+  'yehoshua': 'icon/masechtot/yehoshua.png',
+  'mishkan': 'icon/masechtot/mishkan.png',
   archaeology: 'icon/cats/archaeology.png',
 };
 

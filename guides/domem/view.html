@@ -339,7 +339,7 @@ function openModal(idx){
   if (pb) pb.addEventListener('click', (e)=>{ e.stopPropagation(); window.print(); });
 }
 
-const DOMEM_REPORT_EMAIL = 'E0548433917@outlook.com';
+const DOMEM_REPORT_EMAIL = 'https://github.com/Hadabadra/madaei-hatanach/issues';   // #936 — בלי כתובת פרטית; דיווח דרך feedback.report
 const DOMEM_EDIT_FIELDS = [
   ['tribe','שבט'], ['explanation','הסבר'], ['identification','זיהוי מודרני'], ['note','הערה'], ['aliases','כינויים נוספים (מופרד בפסיקים)']
 ];
@@ -392,7 +392,7 @@ function openEditForm(item){
     render();
     if (window.Otzaria && Otzaria.call){
       try {
-        await Otzaria.call('feedback.sendEmail', { to: DOMEM_REPORT_EMAIL, subject: 'הצעת עריכה - ' + item.name + ' - דומם', body: 'הצעת עריכה לערך: ' + item.name + '\n\n' + diff, includeSystemInfo: true });
+        await Otzaria.call('feedback.report', { reportType: 'other', details: ('הצעת עריכה - ' + item.name + ' - דומם\n\n' + diff).slice(0, 5000) });
         await Otzaria.call('notifications.showInApp', { message: 'ההצעה נשלחה, תודה!', type: 'success' }).catch(()=>{});
       } catch(e){
         await Otzaria.call('notifications.showInApp', { message: 'שגיאה בשליחת ההצעה', type: 'error' }).catch(()=>{});
@@ -409,7 +409,7 @@ function openNotFoundModal(searchedText){
     <div class="modal-head"><div><h2>"${searchedText}" אינו קיים עדיין במדריך</h2>
     <div class="cat-line">אפשר להציע להוסיף אותו בגרסה הבאה</div></div></div>
     <div class="modal-body">
-      <p>מלאו את הפרטים הבאים ושלחו אותם למפתח (${DOMEM_REPORT_EMAIL}).</p>
+      <p>מלאו את הפרטים הבאים ושלחו אותם למפתח (דרך דיווח באוצריא; המעקב: ${DOMEM_REPORT_EMAIL}).</p>
       <div class="field-label">שם המונח</div>
       <input type="text" id="dnfName" value="${safeText}" style="width:100%;">
       <div class="field-label">מה המקור בספרייה (פסוק)</div>
@@ -443,7 +443,7 @@ function openNotFoundModal(searchedText){
     const notes = document.getElementById('dnfNotes').value.trim();
     const body = 'הצעת תוספת למדריך דומם\n\nההוספה המוצעת: ' + name + '\nהמקור בספרייה: ' + (source||'—') + '\nהערות נוספות: ' + (notes||'—');
     try {
-      await Otzaria.call('feedback.sendEmail', { to: DOMEM_REPORT_EMAIL, subject: 'הצעת תוספת - דומם', body: body, includeSystemInfo: true });
+      await Otzaria.call('feedback.report', { reportType: 'other', details: ('הצעת תוספת - דומם\n\n' + body).slice(0, 5000) });
       await Otzaria.call('notifications.showInApp', { message: 'ההצעה נשלחה, תודה!', type: 'success' }).catch(()=>{});
     } catch(e){
       await Otzaria.call('notifications.showInApp', { message: 'שגיאה בשליחת ההצעה', type: 'error' }).catch(()=>{});
@@ -553,15 +553,12 @@ try {
 document.getElementById('lightbulb-btn').addEventListener('click', ()=>{
   try {
     if (window.Otzaria && Otzaria.call){
-      Otzaria.call('feedback.sendEmail', {
-        to: 'E0548433917@outlook.com',
-        subject: 'משוב על תוסף דומם',
-        body: ''
-      }).catch(()=>{ window.alert('לא ניתן לפתוח משוב כרגע. ניתן לפנות ל-E0548433917@outlook.com'); });
+      Otzaria.call('feedback.report', { reportType: 'other', details: 'משוב על מדריך דומם' })
+        .catch(()=>{ window.alert('לא ניתן לפתוח משוב כרגע. ניתן לפנות ב-https://github.com/Hadabadra/madaei-hatanach/issues'); });
     } else {
-      window.alert('לפרטים ומשוב: E0548433917@outlook.com');
+      window.alert('לפרטים ומשוב: https://github.com/Hadabadra/madaei-hatanach/issues');
     }
-  } catch(e){ window.alert('לפרטים ומשוב: E0548433917@outlook.com'); }
+  } catch(e){ window.alert('לפרטים ומשוב: https://github.com/Hadabadra/madaei-hatanach/issues'); }
 });
 
 document.getElementById('addNewBtn').addEventListener('click', ()=> openNotFoundModal(''));

@@ -18,19 +18,19 @@ const MASECHTOT_SEDARIM = SEDER_ORDER.map(seder => ({
 // שלושת כלי-העזר הומרו לכרטסת ילידית (מפרט 4.0, ד.1) — guideId פותח דרך
 // openGuide, בדיוק כמו domem/beithamikdash, במקום openExternalGuide (iframe).
 const MASECHET_TOOLS = {
-  'מקואות': { title: 'כלים ומקואות', guideId: 'kelim' },   // #821 מדריך ייעודי (משותף לכלים)
-  'כלים': { title: 'כלים ומקואות', guideId: 'kelim' },   // #821 מדריך ייעודי
-  'אהלות': { title: 'אהלות — טומאת אוהל', guideId: 'oholot' },   // #820 מדריך ייעודי
-  'נגעים': { title: 'נגעים', guideId: 'negaim' },   // #819 מדריך ייעודי
-  'קנים': { title: 'תמיד וקנים', guideId: 'tamid' },   // #818 מדריך ייעודי (משותף לתמיד)
-  'תמיד': { title: 'תמיד וקנים', guideId: 'tamid' },   // #818 מדריך ייעודי
-  'זבחים': { title: 'זבחים — איזהו מקומן', guideId: 'zevachim' },   // #817 מדריך ייעודי
-  'מנחות': { title: 'מנחות', guideId: 'menachot' },   // #816 מדריך ייעודי
-  'ראש השנה': { title: 'ראש השנה — קידוש החודש', guideId: 'rosh-hashana' },   // #815 מדריך ייעודי
-  'יומא': { title: 'יומא — עבודת יום הכיפורים', guideId: 'yoma' },   // #814 מדריך ייעודי
-  'כלאים': { title: 'כלאים', guideId: 'kilayim' },   // #813 מדריך ייעודי
-  'עירובין': { title: 'עירובין — תחומין וחצרות', guideId: 'eruvin' },   // #812 מדריך ייעודי
-  'שבת': { title: 'שבת — ל״ט מלאכות', guideId: 'shabbat' },   // #811 מדריך ייעודי
+  'מקואות': { title: 'כלים ומקואות', guideId: 'kelim', icon: 'icon/masechtot/kelim.png' },   // #821 מדריך ייעודי (משותף לכלים)
+  'כלים': { title: 'כלים ומקואות', guideId: 'kelim', icon: 'icon/masechtot/kelim.png' },   // #821 מדריך ייעודי
+  'אהלות': { title: 'אהלות — טומאת אוהל', guideId: 'oholot', icon: 'icon/masechtot/oholot.png' },   // #820 מדריך ייעודי
+  'נגעים': { title: 'נגעים', guideId: 'negaim', icon: 'icon/masechtot/negaim.png' },   // #819 מדריך ייעודי
+  'קנים': { title: 'תמיד וקנים', guideId: 'tamid', icon: 'icon/masechtot/tamid.png' },   // #818 מדריך ייעודי (משותף לתמיד)
+  'תמיד': { title: 'תמיד וקנים', guideId: 'tamid', icon: 'icon/masechtot/tamid.png' },   // #818 מדריך ייעודי
+  'זבחים': { title: 'זבחים — איזהו מקומן', guideId: 'zevachim', icon: 'icon/masechtot/zevachim.png' },   // #817 מדריך ייעודי
+  'מנחות': { title: 'מנחות', guideId: 'menachot', icon: 'icon/masechtot/menachot.png' },   // #816 מדריך ייעודי
+  'ראש השנה': { title: 'ראש השנה — קידוש החודש', guideId: 'rosh-hashana', icon: 'icon/masechtot/rosh-hashana.png' },   // #815 מדריך ייעודי
+  'יומא': { title: 'יומא — עבודת יום הכיפורים', guideId: 'yoma', icon: 'icon/masechtot/yoma.png' },   // #814 מדריך ייעודי
+  'כלאים': { title: 'כלאים', guideId: 'kilayim', icon: 'icon/masechtot/kilayim.png' },   // #813 מדריך ייעודי
+  'עירובין': { title: 'עירובין — תחומין וחצרות', guideId: 'eruvin', icon: 'icon/masechtot/eruvin.png' },   // #812 מדריך ייעודי
+  'שבת': { title: 'שבת — ל״ט מלאכות', guideId: 'shabbat', icon: 'icon/masechtot/shabbat.png' },   // #811 מדריך ייעודי
   'חולין': { title: 'חולין', guideId: 'chullin', icon: 'icon/masechtot/chullin.png' },
   'בכורות': { title: 'מומים — מסכת בכורות', guideId: 'mumim', icon: 'icon/masechtot/bechorot.png' },
   // 6.0.0 — ערכין: מדריך קישורים לערכים במדריכים הקיימים, עם סינון לפי דף והקשר
@@ -86,6 +86,7 @@ async function renderMasechtot(){
   const htmlIndex = await getHtmlPagesIndex();
   const masechetPages = {};
   htmlIndex.forEach(p => { if (p.placement === 'masechet' && p.masechet) masechetPages[p.masechet] = p; });
+  talmudBannerUpdate();   // #939
   { const tg = document.getElementById('talmudTanakhGrid'); if (tg && typeof tanakhBooksGridHtml === 'function') tg.innerHTML = tanakhBooksGridHtml(); }   // 6.18.0 (#669)
   talmudMasechtotGrid.innerHTML = MASECHTOT_SEDARIM.map(s => `
       <h3 class="masechet-seder-head">סדר ${esc(s.seder)}</h3>
@@ -128,6 +129,9 @@ async function renderMasechtot(){
       const tool = MASECHET_TOOLS[name];
       const page = masechetPages[name];
       // #567: גם מסכת עם מדריך משלה (חולין, בכורות, ערכין, סוכה) — החזרה מחזירה ל״ציורים וכלי עזר״
+      // #940 — מסכת עם מדריך ייעודי: עמוד אחד משולב (המדריך הייעודי + כל הכרטיסיות המקושרות + חכמי המסכת).
+      // ערכין — המדריך עצמו כבר בנוי מקישורים, נשאר כמות שהוא.
+      if (tool && tool.guideId && tool.guideId !== 'arachin' && typeof openMasechetPage === 'function') return openMasechetPage(name, tool.guideId);
       if (tool && tool.guideId){ closeTalmudView(); const r = openGuide(tool.guideId, null); window.__guideReturn = 'talmud'; return r; }
       else if (tool) openExternalGuide(tool.path, tool.title);
       else if (page) openCustomHtmlPage(page.name);
@@ -166,3 +170,17 @@ if (talmudBannerAddLink) talmudBannerAddLink.addEventListener('click', (e) => {
   openPersonalArea('pages');
   openAddHtmlPanel();
 });
+
+// #939 — הכיתוב בראש ״ציורים וכלי עזר״ נבנה מהרשימות עצמן (MASECHET_TOOLS, TANAKH_GUIDES), כדי שלא יתיישן שוב
+function talmudBannerUpdate(){
+  const el = document.getElementById('talmudPartialBanner'); if (!el) return;
+  const mas = MASECHTOT_SEDARIM.flatMap(x => x.list).filter(n => MASECHET_TOOLS[n]);
+  const books = (typeof TANAKH_GUIDES !== 'undefined') ? Object.keys(TANAKH_GUIDES) : [];
+  el.innerHTML = '📚 לכל מסכת ולכל ספר בתנ״ך יש עמוד: הערכים המקושרים מכל המדריכים (עם סינון ״נזכר ב״ — משנה, בבלי, ירושלמי), חכמי המסכת והיכן נזכרו, '
+    + 'תקופות וערך היום, ומעבר ל״מראות תורה״ כשהתוסף מותקן. '
+    + '<b>מדריך ייעודי משולב בעמוד</b> (מסומן באיקון ייחודי בתוך מסגרת הספר) יש ל-' + mas.length + ' מסכתות: ' + esc(mas.join(' · '))
+    + (books.length ? '; ולספרים: ' + esc(books.join(' · ')) : '') + '. '
+    + 'יש ברשותכם מדריך ציורים למסכת נוספת? אפשר לשלוח אותו או להוסיף אותו ידנית <a href="#" id="talmudBannerAddLink">דרך האזור האישי</a>.';
+  const a = document.getElementById('talmudBannerAddLink');
+  if (a) a.addEventListener('click', (e) => { e.preventDefault(); closeTalmudView(); openPersonalArea('pages'); openAddHtmlPanel(); });
+}

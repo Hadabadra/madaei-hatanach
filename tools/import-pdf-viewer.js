@@ -187,7 +187,7 @@ const md = [
   '',
   '| | |',
   '|---|---|',
-  '| מקור | `com.chadbedera.pdfviewer` — https://github.com/e0548433917-gif/pdf-viewer |',
+  '| מקור | `com.chadbedera.pdfviewer` — https://github.com/Hadabadra/pdf-viewer |',
   '| גרסת מקור | ' + srcVersion + ' |',
   '| commit | ' + srcCommit + ' |',
   '| יובא בתאריך | ' + new Date().toISOString().slice(0, 10) + ' |',

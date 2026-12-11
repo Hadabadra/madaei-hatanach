@@ -272,7 +272,7 @@ function loadGuideData(cat){
 // הטקסט (DATA) ממשיך להיטען מראש, כדי לא לשבור את קישורי המקומות ואת ״מוזכר יחד עם״.
 const IMAGE_GUIDES = new Set(['animal','archaeology','beithamikdash','chullin','domem','flora','places','sukkah',
   // #811–#824 — מדריכים ייעודיים עם איורים סכמטיים (<id>-data-images.js)
-  'shabbat','eruvin','kilayim','yoma','rosh-hashana','menachot','zevachim','tamid','negaim','oholot','kelim','yechezkel','bamidbar','yehoshua']);
+  'shabbat','eruvin','kilayim','yoma','rosh-hashana','menachot','zevachim','tamid','negaim','oholot','kelim','yechezkel','bamidbar','yehoshua','mishkan']);
 const imagesLoaded = {}, imagesPromises = {};
 function guideImagesReady(catId){ return !IMAGE_GUIDES.has(catId) || !!imagesLoaded[catId]; }
 function loadGuideImages(cat){

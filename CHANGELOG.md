@@ -2,6 +2,22 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.30.0 — א׳ בטבת תשפ״ז (11/12/2026)
+
+**עמודי מסכת וספר משולבים, תוספתא, מלחמות ישראל, מדריך המשכן**
+
+* לכל מסכת וספר עם מדריך ייעודי — עמוד אחד משולב: המדריך הייעודי, כל הכרטיסיות המקושרות וחכמי המסכת; איקון ייחודי בתוך מסגרת הספר לכל מדריך ייעודי ([#938](https://github.com/Hadabadra/madaei-hatanach/issues/938) [#940](https://github.com/Hadabadra/madaei-hatanach/issues/940))
+* כלים, אהלות, נגעים ועוד — עכשיו עם כל הכרטיסים המקושרים; נידה, עוקצין, עדויות, מידות וקנים — החכמים והערכים מקושרים (תוקן הבדל כתיב מול הספרייה) ([#942](https://github.com/Hadabadra/madaei-hatanach/issues/942))
+* התוספתא כולה נסרקה: ״היכן נזכר״ בכל כרטיס כולל תוספתא, ובעמודי המסכתות סינון ״נזכר ב: תוספתא״ עם מראי מקום לחיצים ([#929](https://github.com/Hadabadra/madaei-hatanach/issues/929))
+* מדריך תקופות: מלחמות ישראל מימי אברהם ועד ביתר, מהתנ״ך, מחז״ל, מהמדרשים ומספר הישר ([#934](https://github.com/Hadabadra/madaei-hatanach/issues/934)); נס חנוכה — סיפור מורחב עם מקורות ([#937](https://github.com/Hadabadra/madaei-hatanach/issues/937))
+* מדריך חדש: המשכן וכליו (ספר שמות) עם איורים וקישור למקדש בתלת־ממד; ביחזקאל — מקדש העתיד בתלת־ממד ([#941](https://github.com/Hadabadra/madaei-hatanach/issues/941))
+* המחשות והדגמות מתוסף ״בית המקדש״ (עבודת יום הכיפורים, ערבה וניסוך המים, סדר התמיד, הכיור, ועוד) — כפתור בכל ערך מתאים ([#943](https://github.com/Hadabadra/madaei-hatanach/issues/943))
+* במדבר: כל תחנות המסע לחיצות למדריך המקומות ([#944](https://github.com/Hadabadra/madaei-hatanach/issues/944)); הכיתוב ב״ציורים וכלי עזר״ מתעדכן מעצמו ([#939](https://github.com/Hadabadra/madaei-hatanach/issues/939))
+* קישור לתוסף ״דורות הנבואה״ (בהכנה) בכרטיסי הנביאים ובתקופות — נפתח כשהתוסף מותקן
+* הוסרו מהתוסף כתובות פרטיות; פניות ומשוב — דרך הדיווח באוצריא ובגיטהאב ([#936](https://github.com/Hadabadra/madaei-hatanach/issues/936))
+
+_נארז ע״י: C_
+
 ## 6.29.1 — ל׳ בכסלו תשפ״ז (10/12/2026)
 
 **מקורות לחיצים לספרי ההיסטוריה**
@@ -1587,7 +1603,7 @@ _נארז על ידי Claude._
 * תיקון: "ערך היום" לא נפתח - hebYearStr/gregDateStr חסרות
 * 2.20.3 — אריזה
 * עוד ~40 מאורעות תלמודיים/מדרשיים ל"ערך היום" + תיקון תאריך חורבן הבית + עוד שתי תקלות UI
-* Merge pull request [#26](https://github.com/Hadabadra/madaei-hatanach/issues/26) from e0548433917-gif/ypl
+* Merge pull request [#26](https://github.com/Hadabadra/madaei-hatanach/issues/26) from Hadabadra/ypl
 * תיעוד: ביקורת תאימות מלאה ל-SDK + עדכון ROADMAP
 * פריט הלחיצה הימנית חזר להירשם, "ערך היום" חזר לרוץ, ועצירה בהשהיה
 * תיקון קריטי: contributes.startup חסם התקנה — ירד לווריאנט 0.9.97
@@ -1598,7 +1614,7 @@ _נארז על ידי Claude._
 **6 שינויים בגרסה זו.**
 
 * עוד ~40 מאורעות תלמודיים/מדרשיים ל"ערך היום" + תיקון תאריך חורבן הבית + עוד שתי תקלות UI
-* Merge pull request [#26](https://github.com/Hadabadra/madaei-hatanach/issues/26) from e0548433917-gif/ypl
+* Merge pull request [#26](https://github.com/Hadabadra/madaei-hatanach/issues/26) from Hadabadra/ypl
 * תיעוד: ביקורת תאימות מלאה ל-SDK + עדכון ROADMAP
 * פריט הלחיצה הימנית חזר להירשם, "ערך היום" חזר לרוץ, ועצירה בהשהיה
 * תיקון קריטי: contributes.startup חסם התקנה — ירד לווריאנט 0.9.97

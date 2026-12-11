@@ -491,12 +491,20 @@ const STORE_PLUGINS = {
   // 6.27.0 (#887) — מקדש בתלת־ממד (בנוסף ל״בית המקדש״), ולוח ההמחשות — אינו בחנות, הפצה בפורום (נושא 3307)
   temple3d:{ id: 'com.mikdash.temple3d', name: 'מקדש בתלת ממד', store: '6b117b55749f0a2a342a33d7' },
   hamchashot:{ id: 'hamchashot', name: 'לוח המחשות', url: 'https://otzaria.org/forum/topic/3307' },
+  // 11/12/2026 — ״דורות הנבואה״: תוסף של מפתח אחר, בהכנה (עדיין לא בחנות ובלי מזהה ידוע). מזוהה לפי השם
+  // ברשימת התוספים המותקנים; כשיפורסם — להוסיף כאן id ו-store. לא לוקחים ממנו חומר — רק קישור.
+  dorot:   { id: '', nameRe: /דורות\s*ה?נבואה/, name: 'דורות הנבואה', pending: true },
 };
 async function openStorePlugin(key, param){
   const p = STORE_PLUGINS[key]; if (!p) return false;
   if (!otzOk()){ window.open(p.url || ('https://otzaria.org/plugins/' + p.store), '_blank', 'noopener'); return false; }
   const list = await installedPlugins();
-  const inst = list.find(x => x && x.pluginId === p.id);
+  const inst = list.find(x => x && (p.id ? x.pluginId === p.id : (p.nameRe && p.nameRe.test(String(x.name || x.title || '')))));
+  if (p.pending && !inst){
+    Otzaria.call('ui.showMessage', { message: 'התוסף ״' + p.name + '״ עדיין בהכנה ולא פורסם בחנות התוספים. כשיותקן — הכפתור יפתח אותו ישירות.' }).catch(() => {});
+    return false;
+  }
+  if (inst && !p.id) p.id = inst.pluginId;
   if (inst && inst.enabled === false){
     Otzaria.call('ui.showMessage', { message: 'התוסף ״' + p.name + '״ מותקן אבל כבוי. אפשר להפעיל אותו בפאנל התוספים של אוצריא.' }).catch(() => {});
     return false;
