@@ -150,10 +150,17 @@ function periodsPageHeaderHTML(){
 // 6.27.0 (#886) — מאורעות התקופה, עם קישורים לכל המדריכים (guides/_shared/period-events.js)
 const PERIOD_LINK_ICON = { people: '👤', amoraim: '📜', places: '📍', animal: '🐾', flora: '🌿', domem: '💎', beithamikdash: '🏛', archaeology: '🏺' };
 function periodEventsHTML(p){
-  const evs = (typeof PERIOD_EVENTS === 'object' && PERIOD_EVENTS[p.name]) || [];
+  // #934 — מלחמות ישראל בתקופה (guides/_shared/period-wars.js), כרשימה נפרדת אחרי המאורעות
+  const wars = (typeof PERIOD_WARS === 'object' && PERIOD_WARS[p.name]) || [];
+  return periodListHTML((typeof PERIOD_EVENTS === 'object' && PERIOD_EVENTS[p.name]) || [], 'מאורעות בתקופה')
+    + periodListHTML(wars, '⚔️ מלחמות ישראל בתקופה');
+}
+function periodListHTML(evs, title){
   if (!evs.length) return '';
-  const link = ([c, n]) => `<a href="#" class="xlink" data-goto-cat="${esc(c)}" data-goto-entry="${esc(n)}">${PERIOD_LINK_ICON[c] || ''} ${esc(n)}</a>`;
-  return `<h3 style="margin-top:1em;">מאורעות בתקופה (${evs.length})</h3><ol class="period-events" style="padding-inline-start:1.3em;">`
+  // קישור רק לערך שקיים במדריך שלו (כשהמדריך כבר נטען); אחרת שם בלי קישור
+  const has = (c, n) => !dataCache[c] || dataCache[c].some(e => e.name === n);
+  const link = ([c, n]) => has(c, n) ? `<a href="#" class="xlink" data-goto-cat="${esc(c)}" data-goto-entry="${esc(n)}">${PERIOD_LINK_ICON[c] || ''} ${esc(n)}</a>` : esc(n);
+  return `<h3 style="margin-top:1em;">${esc(title)} (${evs.length})</h3><ol class="period-events" style="padding-inline-start:1.3em;">`
     + evs.map(e => `<li style="margin-bottom:0.7em;"><b>${esc(e.t)}</b>`
       + (e.y ? ` <span class="muted">— ${e.approx ? 'בקירוב ' : ''}שנת ${esc(periodYearStr(e.y))}</span>` : '')
       + `<div>${esc(e.d)}</div>`
