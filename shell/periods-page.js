@@ -132,7 +132,7 @@ async function openPeriodsPage(){
   const want = ['people', 'amoraim'].map(id => CATEGORIES.find(c => c.id === id)).filter(Boolean);
   await Promise.all(want.map(c => loadGuideData(c).catch(() => null)));
   const { data, cats } = buildPeriodsPageData();
-  const cat = { id: PERIODS_PAGE_ID, label: 'תקופות — דור אחר דור', icon: '⏳', noIdentify: true, virtual: true };
+  const cat = { id: PERIODS_PAGE_ID, label: 'שנות דור ודור — תקופות ומאורעות', icon: '⏳', noIdentify: true, virtual: true };
   dataCache[cat.id] = data;
   catsCache[cat.id] = cats;
   imagesCache[cat.id] = imagesCache[cat.id] || {};
