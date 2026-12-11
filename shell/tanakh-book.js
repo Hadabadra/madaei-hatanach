@@ -100,6 +100,7 @@ function tbOrder(lbl, def){
 }
 // #822–#824 — מדריכים ייעודיים לספרי תנ״ך (בנוסף לעמוד הספר): כרטיס נוסף ליד הספר
 const TANAKH_GUIDES = {
+  'שמות': { guideId: 'mishkan', label: 'שמות — המשכן וכליו' },   // #941
   'יהושע': { guideId: 'yehoshua', label: 'יהושע — נחלות וערי מקלט' },   // #824
   'במדבר': { guideId: 'bamidbar', label: 'במדבר — המחנה והמסעות' },   // #823
   'יחזקאל': { guideId: 'yechezkel', label: 'יחזקאל מ–מח — מקדש העתיד' },   // #822

@@ -89,7 +89,7 @@ function linkBoxHTML(entry){
 (function(){
   if (typeof renderEntryDetailHTML !== 'function') return;
   const orig = renderEntryDetailHTML;
-  window.renderEntryDetailHTML = renderEntryDetailHTML = function(entry){
+  window.renderEntryDetailHTML = renderEntryDetailHTML = function(entry, catArg){
     // 6.1.0 — ערך יעד שנפתח מתוך מדריך מסכת: הכרטיס המלא שלו (עם התמונות, השדות והמקורות
     // של המדריך שלו), ומעליו שורת ההקשר מהמסכת. העריכה — רק במדריך עצמו.
     const via = entry && linkedVia(entry);
@@ -99,6 +99,9 @@ function linkBoxHTML(entry){
       let extra = '';
       if (via.erechTable) extra += erechTableHTML();
       if (via.sadehBox) extra += sadehBoxHTML();
+      // 11/12/2026 — גם בכרטיס מקושר (עמוד מסכת/ספר משולב): ראו-גם וכפתורי התוספים של הערך במדריך שלו
+      if (Array.isArray(entry.see)) extra += entry.see.map(l => linkBoxHTML({ link: l })).join('');
+      extra += pluginButtonsHTML(entry, via.link.cat);
       return linkCtxHTML(via) + full + extra;
     }
     let html = orig.apply(this, arguments);
@@ -109,13 +112,7 @@ function linkBoxHTML(entry){
     if (entry.link) html += linkBoxHTML(entry);
     // #811–#824 — מדריכים ייעודיים: see = כמה קישורים לערכים במדריכים אחרים, בלי להחליף את הכרטיס
     if (Array.isArray(entry.see)) html += entry.see.map(l => linkBoxHTML({ link: l })).join('');
-    // plugin = מפתח ב-STORE_PLUGINS (shell/otzaria-sdk-998.js) — כפתור פתיחה בתוסף אחר מהחנות
-    if (entry.plugin && typeof STORE_PLUGINS !== 'undefined' && STORE_PLUGINS[entry.plugin])
-      html += '<div class="arachin-link" style="margin-top:0.5em;"><button type="button" class="panel-btn secondary" data-store-plugin="'
-        + esc(entry.plugin) + '">🧩 פתיחה בתוסף ״' + esc(STORE_PLUGINS[entry.plugin].name) + '״ ›</button></div>';
-    // 11/12/2026 — נביאים: קישור לתוסף ״דורות הנבואה״ (נפתח כשהוא מותקן)
-    if (typeof STORE_PLUGINS !== 'undefined' && STORE_PLUGINS.dorot && Array.isArray(entry.roles) && entry.roles.some(r => /^נביא(ה)?$|^הנביא(ה)?$/.test(String(r).trim())))
-      html += '<div class="arachin-link" style="margin-top:0.5em;"><button type="button" class="panel-btn secondary" data-store-plugin="dorot">📜 ״דורות הנבואה״ — סדר הנביאים ודורותיהם ›</button></div>';
+    html += pluginButtonsHTML(entry, catArg || (typeof currentGuideCat !== 'undefined' && currentGuideCat ? currentGuideCat.id : ''));
     if (Array.isArray(entry.tags) && entry.tags.length)
       html += '<p class="mini-note" style="margin-top:0.5em;">🏷️ ' + entry.tags.map(esc).join(' · ') + '</p>';
     return html;
@@ -229,3 +226,62 @@ function dafMatchesForTitle(title){
     confidence: 'ודאי', score: 1, byDaf: true, evidence: ['מראה מקום בדף הזה'], matchedVia: mas + ' ' + m[1]
   }));
 }
+
+// כפתורי תוספים אחרים לערך: plugin (STORE_PLUGINS), המחשות ״בית המקדש״ (#943), יחזקאל בתלת־ממד (#941), ״דורות הנבואה״
+function pluginButtonsHTML(entry, cid){
+  let html = '';
+    // plugin = מפתח ב-STORE_PLUGINS (shell/otzaria-sdk-998.js) — כפתור פתיחה בתוסף אחר מהחנות
+    if (entry.plugin && typeof STORE_PLUGINS !== 'undefined' && STORE_PLUGINS[entry.plugin])
+      html += '<div class="arachin-link" style="margin-top:0.5em;"><button type="button" class="panel-btn secondary" data-store-plugin="'
+        + esc(entry.plugin) + '">🧩 פתיחה בתוסף ״' + esc(STORE_PLUGINS[entry.plugin].name) + '״ ›</button></div>';
+    // #943 — המחשות מתוסף ״בית המקדש״ (פתיחה במקום/בהדגמה לפי שמה: plugin.openOther param {place, house})
+    {
+      templeDemosFor(entry, cid).forEach(d => { html += '<div class="arachin-link" style="margin-top:0.5em;"><button type="button" class="panel-btn secondary" data-temple-place="'
+        + esc(d.place) + '" data-temple-house="' + esc(d.house || '') + '">🏛️ המחשה בתוסף ״בית המקדש״: ' + esc(d.label || d.place) + ' ›</button></div>'; });
+      // #941 — יחזקאל (גם הבית השלישי) — מקדש בתלת־ממד
+      if (cid === 'yechezkel' && !entry.plugin)
+        html += '<div class="arachin-link" style="margin-top:0.5em;"><button type="button" class="panel-btn secondary" data-store-plugin="temple3d">🧊 מקדש יחזקאל בתלת־ממד — בתוסף ״מקדש בתלת ממד״ ›</button></div>'; }
+    // 11/12/2026 — נביאים: קישור לתוסף ״דורות הנבואה״ (נפתח כשהוא מותקן)
+    if (typeof STORE_PLUGINS !== 'undefined' && STORE_PLUGINS.dorot && Array.isArray(entry.roles) && entry.roles.some(r => /^נביא(ה)?$|^הנביא(ה)?$/.test(String(r).trim())))
+      html += '<div class="arachin-link" style="margin-top:0.5em;"><button type="button" class="panel-btn secondary" data-store-plugin="dorot">📜 ״דורות הנבואה״ — סדר הנביאים ודורותיהם ›</button></div>';
+  return html;
+}
+
+// #943 — ההמחשות וההדגמות שבתוסף ״בית המקדש״ (com.beit-hamikdash.rishon-3d-model, בית שני), לפי מדריך ושם/הסבר הערך.
+// התוסף מחפש את המקום לפי השם (גם כשאינו זהה), ובלי התאמה — בחיפוש שלו. נבדק מול גרסה 5.0.2 (11/12/2026).
+const TEMPLE_DEMOS = [
+  { guides: ['yoma', 'beithamikdash'], re: /קטורת.*(לפני ולפנים|קודש הקדשים)|לפני ולפנים|כהן גדול.*קטורת/, place: 'הדגמה: הכהן הגדול נכנס בקטורת', label: 'הכהן הגדול נכנס בקטורת' },
+  { guides: ['yoma'], re: /טביל|טבילות/, place: 'הדגמה: הכהן יורד לבית הטבילה', label: 'הכהן יורד לבית הטבילה' },
+  { guides: ['yoma', 'tamid', 'beithamikdash'], re: /פיס|פייס/, place: 'הדגמה: ארבעת הפייסות', label: 'ארבעת הפייסות' },
+  { guides: ['yoma', 'beithamikdash', 'mishkan'], re: /פרוכ/, place: 'שתי הפרוכות — בין הקודש לקודש הקדשים', label: 'הפרוכות' },
+  { guides: ['sukkah', 'beithamikdash'], re: /מצו?ות ערבה|הקפ|סביב.{0,20}מזבח|מוצא|חיבוט|ערבה.{0,30}מזבח/, place: 'מצות ערבה — הדגמה', label: 'מצוות ערבה וההקפות' },
+  { guides: ['sukkah', 'beithamikdash'], re: /ניסוך המים|שילוח/, place: 'ניסוך המים מן השילוח — הדגמה', label: 'ניסוך המים מן השילוח' },
+  { guides: ['sukkah', 'beithamikdash'], re: /בית השואבה|שואבה/, place: 'הדגמה: שמחת בית השואבה', label: 'שמחת בית השואבה' },
+  { guides: ['tamid', 'beithamikdash'], re: /סדר (ה)?(עבודה|תמיד)|דישון|הטבת|תמיד של שחר/, place: 'הדגמה: סדר עבודת הבוקר', label: 'סדר עבודת הבוקר' },
+  { guides: ['tamid', 'beithamikdash', 'kelim', 'mishkan'], re: /כיור|מוכני/, place: 'הדגמה: המוכני — הכיור יורד לבור ועולה', label: 'הכיור והמוכני' },
+  { guides: ['tamid', 'beithamikdash'], re: /פתיחת|מפתח|השער הגדול/, place: 'הדגמה: פתיחת השער הגדול', label: 'פתיחת השער הגדול' },
+  { guides: ['tamid', 'yoma', 'beithamikdash', 'mishkan'], re: /הקטרת|קטורת/, place: 'הקטרת הקטורת', label: 'הקטרת הקטורת' },
+  { guides: ['tamid', 'rosh-hashana', 'beithamikdash'], re: /חצוצר|ניסוך היין|השיר/, place: 'ניסוך היין, החצוצרות והשיר', label: 'ניסוך היין, החצוצרות והשיר' },
+  { guides: ['tamid', 'zevachim', 'beithamikdash'], re: /בית המטבחים|טבעות|שחיט/, place: 'בית המטבחים', label: 'בית המטבחים והטבעות' },
+  { guides: ['zevachim', 'beithamikdash', 'tamid'], re: /כבש/, place: 'הכבש הגדול', label: 'הכבש הגדול' },
+  { guides: ['beithamikdash', 'tamid', 'mishkan'], re: /מנור|הדלקת הנרות/, place: 'הדלקת הנרות — מערב עד בקר', label: 'הדלקת הנרות' },
+  { guides: ['beithamikdash'], re: /שופרות/, place: 'שלשה עשר שופרות', label: 'שלושה עשר השופרות' },
+];
+function templeDemosFor(entry, cid){
+  if (!entry || !cid) return [];
+  const g = String(cid).replace(/^(masechet|tanakh):.*/, '');
+  if (!g) return [];
+  const txt = String(entry.name || '') + ' ' + (entry.aliases || []).join(' ') + ' ' + String(entry.explanation || '').slice(0, 400);
+  const out = TEMPLE_DEMOS.filter(d => d.guides.indexOf(g) !== -1 && d.re.test(txt));
+  // מדריך בית המקדש: גם המקום עצמו לפי שם הערך (התוסף מוצא לפי השם או מחפש)
+  if (g === 'beithamikdash' && !/משכן|שילה|גלגל|נוב|גבעון|גרפיטי|יחזקאל/.test(entry.name || '')) out.unshift({ place: String(entry.name).replace(/\s*\(.*?\)\s*/g, ' ').trim(), label: 'המקום בתלת־ממד' });
+  return out.slice(0, 4);
+}
+document.addEventListener('click', ev => {
+  const b = ev.target && ev.target.closest && ev.target.closest('[data-temple-place]');
+  if (!b) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const param = { place: b.dataset.templePlace };
+  if (b.dataset.templeHouse) param.house = b.dataset.templeHouse;
+  if (typeof openStorePlugin === 'function') openStorePlugin('temple', param);
+}, true);
