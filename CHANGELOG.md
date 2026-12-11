@@ -2,6 +2,14 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 6.30.1 — א׳ בטבת תשפ״ז (11/12/2026)
+
+**תיקוני תוכן מדיווחים**
+
+* ירב — הפסוקים מהושע (״מלך ירב״) במקום הפועל ״וירב״; יבחר — בן דוד, עם פסוקיו; יגאל בן יוסף — אביו יוסף משבט יששכר, לא יוסף בן יעקב ([#921](https://github.com/Hadabadra/madaei-hatanach/issues/921) [#922](https://github.com/Hadabadra/madaei-hatanach/issues/922) [#923](https://github.com/Hadabadra/madaei-hatanach/issues/923) [#924](https://github.com/Hadabadra/madaei-hatanach/issues/924) [#925](https://github.com/Hadabadra/madaei-hatanach/issues/925) [#926](https://github.com/Hadabadra/madaei-hatanach/issues/926) [#927](https://github.com/Hadabadra/madaei-hatanach/issues/927))
+
+_נארז ע״י: C_
+
 ## 6.30.0 — א׳ בטבת תשפ״ז (11/12/2026)
 
 **עמודי מסכת וספר משולבים, תוספתא, מלחמות ישראל, מדריך המשכן**
