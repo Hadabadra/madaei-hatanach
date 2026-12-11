@@ -12,6 +12,22 @@
 <link rel="stylesheet" href="guides/places/css/map-search.css">
 </head>
 <body>
+<!-- 6.31.0 (#952) — עמוד פתיחה ויקטוריאני בזמן הטעינה; נסגר ב-shell/splash.js -->
+<link rel="stylesheet" href="shell/splash.css">
+<div id="hbSplash" role="status" aria-live="polite">
+  <div class="vs-frame">
+    <span class="vs-corner vs-tl">❦</span><span class="vs-corner vs-tr">❦</span><span class="vs-corner vs-bl">❦</span><span class="vs-corner vs-br">❦</span>
+    <div class="vs-rule">✦ ❧ ✦</div>
+    <h1>עינים למקרא</h1>
+    <div class="vs-verse">״גל עיני ואביטה נפלאות מתורתך״ (תהלים קיט, יח)</div>
+    <div class="vs-rule">— ❖ —</div>
+    <div class="vs-icons"><figure><img src="icon/cats/people.png" alt=""><figcaption>אישי התנ״ך</figcaption></figure><figure><img src="icon/cats/places.png" alt=""><figcaption>מקומות</figcaption></figure><figure><img src="icon/cats/animal.png" alt=""><figcaption>בעלי חיים</figcaption></figure><figure><img src="icon/cats/flora.png" alt=""><figcaption>צמחים</figcaption></figure><figure><img src="icon/cats/domem.png" alt=""><figcaption>דומם</figcaption></figure><figure><img src="icon/cats/beithamikdash.png" alt=""><figcaption>בית המקדש</figcaption></figure><figure><img src="icon/cats/archaeology.png" alt=""><figcaption>ארכיאולוגיה</figcaption></figure><figure><img src="icon/cats/amoraim.png" alt=""><figcaption>אנשי התלמוד</figcaption></figure><figure><img src="icon/cats/periods.png" alt=""><figcaption>תקופות</figcaption></figure><figure><img src="icon/cats/dailyevent.png" alt=""><figcaption>ערך היום</figcaption></figure><figure><img src="icon/cats/talmud-tools.png" alt=""><figcaption>ציורים וכלי עזר</figcaption></figure><figure><img src="icon/cats/study.png" alt=""><figcaption>בחירת ספר</figcaption></figure><figure><img src="icon/cats/personal.png" alt=""><figcaption>האזור האישי</figcaption></figure></div>
+    <p class="vs-text">כל מה שנזכר בתנ״ך ובדברי חז״ל — אישים ומקומות, בעלי חיים וצמחים, כלים ומטבעות, בית המקדש וכליו, התנאים והאמוראים, התקופות והמאורעות — מזוהה ומוסבר במקום שבו הוא נלמד, עם מראי מקום מדויקים הפותחים את הספר בספרייה.</p>
+    <p class="vs-text">התוסף נועד להאיר את עיני הלומד: שהפסוק והסוגיה ייראו מול עיניו כמות שהם — מי היה האיש, היכן שכן המקום, מה היה הכלי — כדי שהלימוד יהיה ברור, מאיר ומדויק.</p>
+    <div class="vs-rule">✦ ❧ ✦</div>
+    <div class="vs-loading">התוסף נטען<span class="vs-dots"></span></div>
+  </div>
+</div>
 <script src="guides/places/js/vendor/leaflet.js"></script>
 <script src="guides/places/data/geo-basemap.js"></script>
 <script src="guides/places/js/map.js"></script>
@@ -748,5 +764,6 @@
 <script src="shell/look-2027-icons.js"></script>
 <script src="shell/hb-final.js"></script><script src="shell/hb-final-data.js"></script>
 <script src="shell/virtual-refs.js"></script><script>window.HBFinal&&HBFinal.init(window.HB_FINAL_DATA,{mount:"#settingsPanel",whatsNew:false});</script>
+<script src="shell/splash.js"></script>
 </body>
 </html>

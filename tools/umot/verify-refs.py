@@ -7,8 +7,17 @@ def norm(s):
     s = re.sub(r'<[^>]+>', ' ', s); s = re.sub(r'[֑-ׇ]', '', s)
     s = s.replace('״', '"').replace('׳', "'"); s = re.sub(r'[^א-ת ]', ' ', s)
     return re.sub(r'\s+', ' ', s)
+LIB = os.environ.get('OTZARIA_LIB', '/home/claude/sivan22/otzaria-library/אוצריא')
+LIBBOOKS = {'מלחמת היהודים': 'ספרות עזר/תולדות עם ישראל/יוסף בן מתתיהו/מלחמת היהודים.txt',
+            'מקבים א': 'ספרות עזר/תולדות עם ישראל/ספר מקבים א (תרגום כהנא).txt',
+            'מגילת אנטיוכוס': 'ספרות עזר/תולדות עם ישראל/מגילת אנטיוכוס.txt',
+            'סדר הדורות': 'ספרות עזר/תולדות עם ישראל/סדר הדורות.txt'}
 def text(ref):
     if ref in cache: return cache[ref]
+    if ref.startswith('LIB:'):   # ספר מספריית אוצריא (git clone של Sivan22/otzaria-library), לא מספריא
+        try: cache[ref] = norm(open(os.path.join(LIB, LIBBOOKS[ref[4:]]), encoding='utf-8').read())
+        except Exception: cache[ref] = ''
+        return cache[ref]
     try:
         u = 'https://www.sefaria.org/api/v3/texts/' + urllib.parse.quote(ref) + '?version=hebrew'
         d = json.load(urllib.request.urlopen(u, timeout=40)); t = d['versions'][0]['text'] if d.get('versions') else ''
