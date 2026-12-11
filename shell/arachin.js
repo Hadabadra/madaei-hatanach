@@ -156,15 +156,19 @@ function linkCtxHTML(src){
   // 6.12.0 — עמוד מסכת: מראי המקום מחולקים לבבלי, ירושלמי ומשנה, כל אחד לחיץ ופותח את המקום עצמו
   const by = src.unitsBy && typeof src.unitsBy === 'object' ? src.unitsBy : null;
   if (by && Object.keys(by).some(k => (by[k] || []).length)){
-    const kindHtml = (kind, u) => {
+    const kindHtml = (kind, u0) => {
+      // #929 — תוספתא כלים: ״קמא א:ב״ = בבא קמא, פרק א הלכה ב
+      const sub = kind === 'תוספתא' ? (String(u0).match(/^(קמא|מציעא|בתרא) /) || [])[1] : '';
+      const u = sub ? String(u0).slice(sub.length + 1) : u0;
+      const mas = src.masechet + (sub ? ' ' + sub : '');
       const parts = String(u).split(':');
-      const q = kind === 'בבלי' ? 'בבלי, ' + src.masechet + ' ' + u
-        : (kind + ', ' + src.masechet + ' ' + parts[0] + (parts[1] ? ', ' + parts[1] : ', א'));
-      const label = kind === 'בבלי' ? u : (parts[1] ? 'פרק ' + parts[0] + ' ' + (kind === 'משנה' ? 'משנה ' : 'הלכה ') + parts[1] : 'פרק ' + parts[0]);
+      const q = kind === 'בבלי' ? 'בבלי, ' + mas + ' ' + u
+        : (kind + ', ' + mas + ' ' + parts[0] + (parts[1] ? ', ' + parts[1] : ', א'));
+      const label = (sub ? 'בבא ' + sub + ' ' : '') + (kind === 'בבלי' ? u : (parts[1] ? 'פרק ' + parts[0] + ' ' + (kind === 'משנה' ? 'משנה ' : 'הלכה ') + parts[1] : 'פרק ' + parts[0]));
       const r = (typeof parseAnyRef === 'function') ? parseAnyRef(q) : null;
       return r ? '<button type="button" class="ctx-unit tribe-ref" data-tbook="' + esc(r.bookId) + '" data-tref="' + esc(r.ref) + '" title="פתיחה בספרייה: ' + esc(kind + ' ' + src.masechet + ' ' + label) + '">' + esc(label) + '</button>' : esc(label);
     };
-    const rows = ['בבלי', 'ירושלמי', 'משנה'].filter(k => (by[k] || []).length).map(k =>
+    const rows = ['בבלי', 'ירושלמי', 'משנה', 'תוספתא'].filter(k => (by[k] || []).length).map(k =>
       '<div class="ctx-book-row"><b>' + esc(k) + ':</b> ' + by[k].map(u => kindHtml(k, u)).join(', ') + '</div>').join('');
     return '<div class="linked-ctx">📜 ' + esc(src.masechet || '') + (ctx ? ' · ' + esc(ctx) : '') + (src.name !== src.link.entry ? ' · ' + esc(src.name) : '')
       + rows + (src.note ? '<div class="mini-note">' + esc(src.note) + '</div>' : '')

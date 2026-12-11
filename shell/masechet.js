@@ -46,16 +46,20 @@ async function openMasechetPage(name, dedicatedGuideId){
   const inBook = {};
   // 6.12.0 — מראי המקום בכל ספר לחוד (בבלי · ירושלמי · משנה), כל אחד מדויק ולחיץ
   const unitsByKey = {};
-  ['משנה', 'בבלי', 'ירושלמי'].forEach(kind => {
-    const b = md && md.books && md.books[kind + ' ' + name];
+  // #929 — גם התוספתא (כלים בתוספתא מחולקת לבבא קמא/מציעא/בתרא — כל אחת בתווית משלה)
+  const bookKeys = kind => kind !== 'תוספתא' ? [kind + ' ' + name]
+    : ['תוספתא ' + name, 'תוספתא ' + libN].concat(name === 'כלים' ? ['תוספתא כלים קמא', 'תוספתא כלים מציעא', 'תוספתא כלים בתרא'] : []);
+  ['משנה', 'בבלי', 'ירושלמי', 'תוספתא'].forEach(kind => [...new Set(bookKeys(kind))].forEach(bk => {
+    const b = md && md.books && md.books[bk];
+    const pre = bk.startsWith('תוספתא כלים ') ? bk.slice(12) + ' ' : '';
     if (b) Object.entries(b.e).forEach(([id, us]) => {
       const ent = md.ents[id]; if (!ent) return;
       const k = ent[0] + '|' + ent[1];
       (inBook[k] = inBook[k] || []).push(kind);
       const by = unitsByKey[k] = unitsByKey[k] || {};
-      by[kind] = [...new Set((by[kind] || []).concat(us.map(i => b.u[i]).filter(Boolean)))];
+      by[kind] = [...new Set((by[kind] || []).concat(us.map(i => pre + b.u[i]).filter(Boolean)))];
     });
-  });
+  }));
   const ownUnits = (entry) => {   // מראי מקום בשדות של הערך עצמו
     const out = [];
     (typeof studyRefPartsOf === 'function' ? studyRefPartsOf(entry) : []).forEach(p => {
@@ -89,6 +93,20 @@ async function openMasechetPage(name, dedicatedGuideId){
       explanation: (units.length ? 'נזכר ב-' + units.length + (hasBavli ? (units.length === 1 ? ' עמוד (' + units[0] + ')' : ' עמודים') : (units.length === 1 ? ' פרק' : ' פרקים')) + ' · ' : '')
         + String(desc).slice(0, 160),
     });
+  });
+  // #929 — ערכים שנזכרים במסכת רק בתוספתא
+  Object.keys(inBook).forEach(key => {
+    if (seen.has(key) || inBook[key].indexOf('תוספתא') === -1) return;
+    const g = key.slice(0, key.indexOf('|')), nm = key.slice(key.indexOf('|') + 1);
+    const ctx = MASECHET_CTX.find(c => c.guide === g); if (!ctx) return;
+    const e = (dataCache[g] || []).find(x => x.name === nm); if (!e) return;
+    seen.add(key);
+    const tu = (unitsByKey[key] || {})['תוספתא'] || [];
+    const desc = e.explanation || (e.methods && e.methods[0] && e.methods[0].explanation) || e.note || '';
+    data.push({ masechet: name, name: e.name, aliases: e.aliases || [], cat: ctx.id, daf: '', dafs: [], link: { cat: g, entry: e.name },
+      unitKind: hasBavli ? 'דף' : 'פרק', unitBook: 'תוספתא', inBooks: [...new Set(inBook[key])], unitsBy: unitsByKey[key] || {},
+      role: e.role, dor: e.dor,
+      explanation: 'נזכר בתוספתא (' + tu.slice(0, 6).join(', ') + (tu.length > 6 ? ', …' : '') + ') · ' + String(desc).replace(/<[^>]+>/g, '').slice(0, 160) });
   });
   // #901 — תקופות וערך היום שמקורם במסכת
   if (typeof virtualRefEntries === 'function') virtualRefEntries([bookId, name, libN, 'משנה ' + libN, 'תלמוד ירושלמי ' + libN], name).forEach(e => data.push(e));

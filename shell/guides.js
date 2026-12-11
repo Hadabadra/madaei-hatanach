@@ -197,7 +197,7 @@ const GUIDE_ATTR_ROWS = [   // 6.2.0: dafs — ערך שנזכר בכמה דפי
   // #723 — סבוראים וגאונים: סינון לפי מאה (השדה dor מכיל ״המאה …״ בניסוחים שונים)
   { key: 'century', label: 'מאה', of: e => { if (!/^(geonim|savoraim)$/.test(e.cat || '')) return []; const m = String(e.dor || '').match(/(החמישית|השישית|השביעית|השמינית|התשיעית|העשירית|האחת עשרה)/); return m ? ['המאה ' + m[1]] : []; }, sort: (a, b) => CENTURY_ORDER.indexOf(a) - CENTURY_ORDER.indexOf(b) },
   // 6.11.0 (#556) — בעמוד מסכת: נזכר במשנה / בבבלי / בירושלמי
-  { key: 'book', label: 'נזכר ב', of: e => Array.isArray(e.inBooks) ? e.inBooks : [], sort: (a, b) => ['משנה', 'בבלי', 'ירושלמי'].indexOf(a) - ['משנה', 'בבלי', 'ירושלמי'].indexOf(b) },
+  { key: 'book', label: 'נזכר ב', of: e => Array.isArray(e.inBooks) ? e.inBooks : [], sort: (a, b) => ['משנה', 'תוספתא', 'בבלי', 'ירושלמי'].indexOf(a) - ['משנה', 'תוספתא', 'בבלי', 'ירושלמי'].indexOf(b) },
 ];
 let activeGuideAttr = {};
 const attrOk = (e) => GUIDE_ATTR_ROWS.every(r => !activeGuideAttr[r.key] || r.of(e).some(v => multiHas(activeGuideAttr[r.key], v)));
