@@ -1587,7 +1587,7 @@ _נארז על ידי Claude._
 * תיקון: "ערך היום" לא נפתח - hebYearStr/gregDateStr חסרות
 * 2.20.3 — אריזה
 * עוד ~40 מאורעות תלמודיים/מדרשיים ל"ערך היום" + תיקון תאריך חורבן הבית + עוד שתי תקלות UI
-* Merge pull request [#26](https://github.com/Hadabadra/madaei-hatanach/issues/26) from e0548433917-gif/ypl
+* Merge pull request [#26](https://github.com/Hadabadra/madaei-hatanach/issues/26) from Hadabadra/ypl
 * תיעוד: ביקורת תאימות מלאה ל-SDK + עדכון ROADMAP
 * פריט הלחיצה הימנית חזר להירשם, "ערך היום" חזר לרוץ, ועצירה בהשהיה
 * תיקון קריטי: contributes.startup חסם התקנה — ירד לווריאנט 0.9.97
@@ -1598,7 +1598,7 @@ _נארז על ידי Claude._
 **6 שינויים בגרסה זו.**
 
 * עוד ~40 מאורעות תלמודיים/מדרשיים ל"ערך היום" + תיקון תאריך חורבן הבית + עוד שתי תקלות UI
-* Merge pull request [#26](https://github.com/Hadabadra/madaei-hatanach/issues/26) from e0548433917-gif/ypl
+* Merge pull request [#26](https://github.com/Hadabadra/madaei-hatanach/issues/26) from Hadabadra/ypl
 * תיעוד: ביקורת תאימות מלאה ל-SDK + עדכון ROADMAP
 * פריט הלחיצה הימנית חזר להירשם, "ערך היום" חזר לרוץ, ועצירה בהשהיה
 * תיקון קריטי: contributes.startup חסם התקנה — ירד לווריאנט 0.9.97

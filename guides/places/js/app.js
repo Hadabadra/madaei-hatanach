@@ -550,7 +550,7 @@ function findAllMatchesInSelection(text){
   return result;
 }
 
-const REPORT_EMAIL = 'E0548433917@outlook.com';
+const REPORT_EMAIL = 'https://github.com/Hadabadra/madaei-hatanach/issues';
 
 function openMultiModal(matches){
   const rowsHTML = matches.map(m=>{

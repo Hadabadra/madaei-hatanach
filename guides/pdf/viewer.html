@@ -1598,11 +1598,9 @@ els.sendFeedback.addEventListener('click', async () => {
   els.sendFeedback.disabled = true;
   els.feedbackStatus.textContent = 'שולח...';
   try {
-    await Otzaria.call('feedback.sendEmail', {
-      to: 'E0548433917@outlook.com',
-      subject: 'משוב על קורא ה-PDF בעינים למקרא',
-      body: msg,
-      includeSystemInfo: true
+    await Otzaria.call('feedback.report', {   // #936 — בלי כתובת פרטית
+      reportType: 'other',
+      details: ('משוב על קורא ה-PDF בעינים למקרא\n\n' + msg).slice(0, 5000)
     });
     els.feedbackText.value = '';
     els.feedbackStatus.textContent = 'המשוב נשלח, תודה!';

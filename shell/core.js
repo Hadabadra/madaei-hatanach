@@ -9,7 +9,7 @@ const MENU_ITEM_ID = 'madaei-hatanach-identify';
 const TOOLBAR_ITEM_ID = 'madaei-hatanach-open';   // manifest: contributes.startup.toolbarItems
 // הוסר ב-2.19.2 כשהרצפה הייתה 0.9.96, וחזר ב-3.7.0 כשהרצפה עלתה ל-0.9.97.
 // מ-3.7.1 bridge.js מאזין ללחיצה עליו ומזהה את מה שפתוח בקורא (#42, #52).
-const DEV_EMAIL = 'E0548433917@outlook.com';
+const DEV_EMAIL = '';   // #936 — אין כתובת פרטית; פניות עוברות ב-feedback.report ובגיטהאב
 const HTML_PAGES_INDEX_KEY = 'madaei_hatanach_html_pages_index';
 // מפתח ה"מסירה" (handoff) של זיהוי שממתין להצגה אחרי מעבר ללשונית התוסף. ר' setPendingIdentify.
 const PENDING_IDENTIFY_KEY = 'madaei_hatanach_pending_identify_v1';
