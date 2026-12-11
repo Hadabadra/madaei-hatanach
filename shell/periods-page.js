@@ -192,6 +192,9 @@ function periodExtrasHTML(p){
   const guide = p.people ? 'people' : 'amoraim';
   const gcat = CATEGORIES.find(c => c.id === guide);
   html += `<p style="margin-top:1em;"><button type="button" class="nf-btn secondary" id="ppOpenGuide">${esc((gcat && gcat.icon) || '👤')} לכל האישים בתקופה במדריך ״${esc(gcat ? gcat.label : guide)}״</button></p>`;
+  // 11/12/2026 — תקופות שבהן פעלו נביאים: קישור לתוסף ״דורות הנבואה״ (נפתח כשהוא מותקן)
+  if (p.people && members.some(m => /נביא/.test(String(m.role || (m.roles || []).join(' ')) + ' ' + JSON.stringify(((dataCache.people || []).find(e => e.name === m.name) || {}).roles || []))))
+    html += `<p><button type="button" class="nf-btn secondary" data-store-plugin="dorot">📜 ״דורות הנבואה״ — סדר הנביאים ודורותיהם ›</button></p>`;
   return html;
 }
 function decoratePeriodCard(entry){

@@ -19,13 +19,15 @@ const MASECHET_CTX = [
   { id: 'archeo', guide: 'archaeology', label: 'ארכיאולוגיה', blurb: 'ממצאים הקשורים למה שנזכר במסכת.' },
   { id: 'tkufot', guide: 'periods', label: 'תקופות', blurb: 'תקופות שמראי המקום שלהן במסכת.' },   // #901
   { id: 'yamim', guide: 'dates', label: 'ערך היום', blurb: 'תאריכים שמקורם במסכת.' },
-  { id: 'tkufot', guide: 'periods', label: 'תקופות', blurb: 'תקופות שמראי המקום שלהן במסכת.' },   // #901
-  { id: 'yamim', guide: 'dates', label: 'ערך היום', blurb: 'תאריכים שמקורם במסכת.' },
 ];
 
 function masechetDafLabel(u){ return String(u || '').trim(); }
 
-async function openMasechetPage(name){
+// #942 — כתיב הספרייה (אוצריא) שונה מכתיב רשימת המסכתות בשש מסכתות
+const MASECHET_LIB_NAME = { 'נידה': 'נדה', 'עוקצין': 'עוקצים', 'עדויות': 'עדיות', 'מידות': 'מדות', 'קנים': 'קינים' };
+
+async function openMasechetPage(name, dedicatedGuideId){
+  const libN = MASECHET_LIB_NAME[name] || name;
   let hasBavli = typeof BAVLI_DAPIM !== 'undefined' && BAVLI_DAPIM.some(m => m.name === name);
   if (typeof ensureAllGuidesLoaded === 'function') await ensureAllGuidesLoaded();
   if (typeof loadMentions === 'function') { try { await loadMentions(); } catch(_){} }
@@ -33,13 +35,13 @@ async function openMasechetPage(name){
   // 6.10.5 (#531): מסכת בלי גמרא בבלי (שקלים — בש״ס וילנא מודפס בה ירושלמי) הופיעה ריקה. אם אין לה
   // ממצאים בבבלי ואין ספר "בבלי <מסכת>" באינדקס — בונים את הדף מהמשנה
   if (hasBavli && !(md && md.books && md.books['בבלי ' + name]) && !entriesForBavliDaf(name, -1).length) hasBavli = false;
-  const matches = hasBavli ? entriesForBavliDaf(name, -1) : entriesForMishnaPerek(name, -1);
+  const matches = hasBavli ? entriesForBavliDaf(libN, -1) : entriesForMishnaPerek(libN, -1);
   const book = md && md.books && md.books[(hasBavli ? 'בבלי ' : 'משנה ') + name];
   const unitsOf = {};   // catId|name → יחידות (דף/פרק:משנה)
   if (book) Object.entries(book.e).forEach(([id, us]) => {
     const ent = md.ents[id]; if (ent) unitsOf[ent[0] + '|' + ent[1]] = us.map(i => book.u[i]);
   });
-  const bookId = hasBavli ? name : 'משנה ' + name;
+  const bookId = hasBavli ? libN : 'משנה ' + libN;
   // 6.11.0 (#556) — באיזה מהספרים הערך נזכר במסכת (משנה · בבלי · ירושלמי), לסינון
   const inBook = {};
   // 6.12.0 — מראי המקום בכל ספר לחוד (בבלי · ירושלמי · משנה), כל אחד מדויק ולחיץ
@@ -89,23 +91,47 @@ async function openMasechetPage(name){
     });
   });
   // #901 — תקופות וערך היום שמקורם במסכת
-  if (typeof virtualRefEntries === 'function') virtualRefEntries([bookId, name, 'משנה ' + name, 'תלמוד ירושלמי ' + name], name).forEach(e => data.push(e));
+  if (typeof virtualRefEntries === 'function') virtualRefEntries([bookId, name, libN, 'משנה ' + libN, 'תלמוד ירושלמי ' + libN], name).forEach(e => data.push(e));
   const order = id => MASECHET_CTX.findIndex(c => c.id === id);
   data.sort((a, b) => order(a.cat) - order(b.cat) || b.dafs.length - a.dafs.length || a.name.localeCompare(b.name, 'he'));
   const used = new Set(data.map(e => e.cat));
-  const cats = MASECHET_CTX.filter(c => used.has(c.id)).map((c, i) => ({ id: c.id, num: numToHeb(i + 1), label: c.label, blurb: c.blurb }));
-  const cat = { id: 'masechet:' + name, label: 'מסכת ' + name, icon: '📜', noIdentify: true, virtual: true, unitKind: hasBavli ? 'דף' : 'פרק' };
+  let cats = MASECHET_CTX.filter(c => used.has(c.id)).map(c => ({ id: c.id, label: c.label, blurb: c.blurb }));
+  // #940/#942 — מסכת עם מדריך ייעודי: המדריך הייעודי (קטגוריות שלו קודם) יחד עם כל הכרטיסיות המקושרות
+  const ded = dedicatedGuideId ? await dedicatedGuidePart(dedicatedGuideId, name) : null;
+  if (ded){ data.unshift(...ded.data); cats = ded.cats.concat(cats); }
+  cats = cats.map((c, i) => Object.assign({}, c, { num: numToHeb(i + 1) }));
+  const dedCat = dedicatedGuideId && CATEGORIES.find(c => c.id === dedicatedGuideId);
+  const cat = { id: 'masechet:' + name, label: dedCat && dedCat.label.includes('—') ? 'מסכת ' + name + ' · ' + dedCat.label.replace(/^[^—]*—\s*/, '') : 'מסכת ' + name, icon: dedCat ? dedCat.icon : '📜', noIdentify: true, virtual: true, unitKind: hasBavli ? 'דף' : 'פרק' };
   dataCache[cat.id] = data;
   catsCache[cat.id] = cats;
   imagesCache[cat.id] = imagesCache[cat.id] || {};
   // תמונות המדריכים המקושרים (לרשת האריחים)
-  MASECHET_CTX.forEach(c => {
+  MASECHET_CTX.concat(dedicatedGuideId ? [{ id: '__ded', guide: dedicatedGuideId }] : []).forEach(c => {
     const tc = CATEGORIES.find(x => x.id === c.guide);
-    if (tc && used.has(c.id)) loadGuideImages(tc).then(() => {
+    if (tc && (used.has(c.id) || c.id === '__ded')) loadGuideImages(tc).then(() => {
       if (currentGuideCat && currentGuideCat.id === cat.id && guideView.classList.contains('open') && guideViewMode === 'grid') renderGuideGrid(guideSearchBox.value);
     }).catch(() => null);
   });
   const fromTalmud = typeof talmudView !== 'undefined' ? talmudView.classList.contains('open') : !!document.querySelector('#talmudView.open, .talmud-view.open');
   if (typeof closeTalmudView === 'function') closeTalmudView();
   const r = openGuide(cat, null); window.__guideReturn = fromTalmud ? 'talmud' : null; return r;
+}
+
+// #940 — חלק המדריך הייעודי בעמוד המשולב: כל ערך הוא ערך קישור (masechet + link) לכרטיס המלא במדריך שלו,
+// והקטגוריות שלו מקבלות מזהה ממוסגר (ded:) כדי לא להתנגש בקטגוריות העמוד.
+async function dedicatedGuidePart(guideId, ctxName){
+  const tc = CATEGORIES.find(c => c.id === guideId); if (!tc) return null;
+  const all = await loadGuideData(tc).catch(() => []);
+  const own = (all || []).filter(e => !e.masechet || e.masechet === ctxName || !MASECHET_TOOLS_SHARED(guideId));
+  const gcats = catsCache[guideId] || [];
+  const used = new Set(own.map(e => e.cat));
+  const cats = gcats.filter(c => used.has(c.id)).map(c => ({ id: 'ded:' + c.id, label: c.label, blurb: c.blurb || '' }));
+  const data = own.map(e => ({ masechet: ctxName, name: e.name, aliases: e.aliases || [], cat: 'ded:' + e.cat, daf: '', dafs: [],
+    link: { cat: guideId, entry: e.name }, explanation: String(e.explanation || e.note || '').replace(/<[^>]+>/g, '').slice(0, 200) }));
+  return { cats, data };
+}
+// מדריך משותף לשתי מסכתות (כלים+מקואות, תמיד+קנים) — מסננים לפי המסכת
+function MASECHET_TOOLS_SHARED(guideId){
+  if (typeof MASECHET_TOOLS === 'undefined') return false;
+  return Object.values(MASECHET_TOOLS).filter(t => t.guideId === guideId).length > 1;
 }

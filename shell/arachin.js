@@ -113,6 +113,9 @@ function linkBoxHTML(entry){
     if (entry.plugin && typeof STORE_PLUGINS !== 'undefined' && STORE_PLUGINS[entry.plugin])
       html += '<div class="arachin-link" style="margin-top:0.5em;"><button type="button" class="panel-btn secondary" data-store-plugin="'
         + esc(entry.plugin) + '">🧩 פתיחה בתוסף ״' + esc(STORE_PLUGINS[entry.plugin].name) + '״ ›</button></div>';
+    // 11/12/2026 — נביאים: קישור לתוסף ״דורות הנבואה״ (נפתח כשהוא מותקן)
+    if (typeof STORE_PLUGINS !== 'undefined' && STORE_PLUGINS.dorot && Array.isArray(entry.roles) && entry.roles.some(r => /^נביא(ה)?$|^הנביא(ה)?$/.test(String(r).trim())))
+      html += '<div class="arachin-link" style="margin-top:0.5em;"><button type="button" class="panel-btn secondary" data-store-plugin="dorot">📜 ״דורות הנבואה״ — סדר הנביאים ודורותיהם ›</button></div>';
     if (Array.isArray(entry.tags) && entry.tags.length)
       html += '<p class="mini-note" style="margin-top:0.5em;">🏷️ ' + entry.tags.map(esc).join(' · ') + '</p>';
     return html;

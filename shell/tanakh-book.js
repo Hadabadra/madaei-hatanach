@@ -22,8 +22,6 @@ const TB_GUIDES = [
   { id: 'mikdash', guide: 'beithamikdash', label: 'המשכן ובית המקדש', blurb: 'חלקי המשכן והמקדש וכליו.' },
   { id: 'tkufot', guide: 'periods', label: 'תקופות', blurb: 'תקופות שמראי המקום שלהן בספר.' },   // #901
   { id: 'yamim', guide: 'dates', label: 'ערך היום', blurb: 'תאריכים שמקורם בספר.' },
-  { id: 'tkufot', guide: 'periods', label: 'תקופות', blurb: 'תקופות שמראי המקום שלהן בספר.' },   // #901
-  { id: 'yamim', guide: 'dates', label: 'ערך היום', blurb: 'תאריכים שמקורם בספר.' },
 ];
 const TB_MENTION_NAME = b => b === 'תהלים' ? 'תהילים' : b;
 
@@ -79,8 +77,15 @@ async function openTanakhBookPage(name){
   const order = id => TB_GUIDES.findIndex(c => c.id === id);
   data.sort((a, b) => order(a.cat) - order(b.cat) || b.dafs.length - a.dafs.length || a.name.localeCompare(b.name, 'he'));
   const used = new Set(data.map(e => e.cat));
-  const cats = TB_GUIDES.filter(c => used.has(c.id)).map((c, i) => ({ id: c.id, num: numToHeb(i + 1), label: c.label, blurb: c.blurb }));
-  const cat = { id: 'tanakh:' + name, label: 'ספר ' + name, icon: '📖', noIdentify: true, virtual: true, unitKind: 'פרק' };
+  let cats = TB_GUIDES.filter(c => used.has(c.id)).map(c => ({ id: c.id, label: c.label, blurb: c.blurb }));
+  // #940 — ספר עם מדריך ייעודי: המדריך משולב בעמוד הספר, קטגוריותיו ראשונות
+  const tg = TANAKH_GUIDES[name];
+  const ded = (tg && typeof dedicatedGuidePart === 'function') ? await dedicatedGuidePart(tg.guideId, name) : null;
+  if (ded){ data.unshift(...ded.data); cats = ded.cats.concat(cats); }
+  cats = cats.map((c, i) => Object.assign({}, c, { num: numToHeb(i + 1) }));
+  const dedCat = tg && CATEGORIES.find(c => c.id === tg.guideId);
+  const cat = { id: 'tanakh:' + name, label: 'ספר ' + name + (tg ? ' · ' + tg.label.replace(/^[^—]*—\s*/, '') : ''), icon: dedCat ? dedCat.icon : '📖', noIdentify: true, virtual: true, unitKind: 'פרק' };
+  if (dedCat) loadGuideImages(dedCat).catch(() => null);
   dataCache[cat.id] = data; catsCache[cat.id] = cats; imagesCache[cat.id] = imagesCache[cat.id] || {};
   TB_GUIDES.forEach(c => { const tc = CATEGORIES.find(x => x.id === c.guide);
     if (tc && used.has(c.id)) loadGuideImages(tc).then(() => { if (currentGuideCat && currentGuideCat.id === cat.id && guideView.classList.contains('open') && guideViewMode === 'grid') renderGuideGrid(guideSearchBox.value); }).catch(() => null); });
@@ -100,9 +105,11 @@ const TANAKH_GUIDES = {
   'יחזקאל': { guideId: 'yechezkel', label: 'יחזקאל מ–מח — מקדש העתיד' },   // #822
 };
 function tanakhBooksGridHtml(){
+  // #938/#940 — ספר עם מדריך ייעודי: איקון ייחודי בתוך מסגרת הספר, והמדריך משולב בעמוד הספר
   return `<h3 class="masechet-seder-head">ספרי התנ״ך</h3><div class="cards masechtot-grid tanakh-books-grid">` +
-    TANAKH_24.map(t => `<div class="card" data-tanakh-book="${esc(t.name)}" role="button" tabindex="0"><img class="icon-img" src="icon/icon.png" alt=""><span class="label">${esc(t.name)}</span></div>`
-      + (TANAKH_GUIDES[t.name] ? `<div class="card tool-has-content" data-tanakh-guide="${esc(TANAKH_GUIDES[t.name].guideId)}" role="button" tabindex="0"><span class="icon">${esc((CATEGORIES.find(c => c.id === TANAKH_GUIDES[t.name].guideId) || {}).icon || '📖')}</span><span class="label">${esc(TANAKH_GUIDES[t.name].label)}</span></div>` : '')).join('') + `</div>`;
+    TANAKH_24.map(t => { const g = TANAKH_GUIDES[t.name];
+      return `<div class="card${g ? ' tool-has-content' : ''}" data-tanakh-book="${esc(t.name)}" role="button" tabindex="0"${g ? ` title="${esc(g.label)} — מדריך ייעודי משולב בעמוד הספר"` : ''}>`
+        + `<img class="icon-img" src="${g ? 'icon/masechtot/' + esc(g.guideId) + '.png' : 'icon/icon.png'}" alt="" onerror="this.src='icon/icon.png'"><span class="label">${esc(t.name)}</span></div>`; }).join('') + `</div>`;
 }
 document.addEventListener('click', ev => {
   const g = ev.target.closest && ev.target.closest('[data-tanakh-guide]');

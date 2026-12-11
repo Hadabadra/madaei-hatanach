@@ -63,6 +63,21 @@ const CAT_ICON_IMG = {
   chullin: 'icon/masechtot/chullin.png',
   sukkah: 'icon/masechtot/sukkah.png',
   arachin: 'icon/masechtot/arachin.png',
+  // #938 — איקון ייחודי בתוך מסגרת הספר לכל מדריך ייעודי (tools/icons/mkicon.py)
+  'shabbat': 'icon/masechtot/shabbat.png',
+  'eruvin': 'icon/masechtot/eruvin.png',
+  'kilayim': 'icon/masechtot/kilayim.png',
+  'yoma': 'icon/masechtot/yoma.png',
+  'rosh-hashana': 'icon/masechtot/rosh-hashana.png',
+  'menachot': 'icon/masechtot/menachot.png',
+  'zevachim': 'icon/masechtot/zevachim.png',
+  'tamid': 'icon/masechtot/tamid.png',
+  'negaim': 'icon/masechtot/negaim.png',
+  'oholot': 'icon/masechtot/oholot.png',
+  'kelim': 'icon/masechtot/kelim.png',
+  'yechezkel': 'icon/masechtot/yechezkel.png',
+  'bamidbar': 'icon/masechtot/bamidbar.png',
+  'yehoshua': 'icon/masechtot/yehoshua.png',
   archaeology: 'icon/cats/archaeology.png',
 };
 
