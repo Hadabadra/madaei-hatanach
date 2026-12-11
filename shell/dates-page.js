@@ -143,14 +143,48 @@ function wireDatesPageHeader(root){
   on('dpReport', (e) => { e.preventDefault(); openPersonalArea('drafts'); });
 }
 
-// הכרטיס בצד: שורת המאורע (עם ✏️ ו-🚩 של החלונית הישנה), ושאר המאורעות של אותו תאריך
+// הכרטיס בצד — 6.31.0 (#951): כרטיס רגיל של מדריך (אותו סרגל: שמירה, סימנייה, שליחה, הדפסה, הצעת עריכה,
+// דיווח, העתקה), ובתוכו שורות המאורעות עם ✏️ ו-🚩 לכל מאורע (עריכה/הוספה/מחיקה — פונקציות home.js).
+// _stdOpenEntryDetail נקבע בחיבורים למטה: openEntryDetail הרגיל, לפני העטיפה של עמוד התאריכים.
+let _stdOpenEntryDetail = null;
+function dateCardEntry(entry){
+  const evs = entry.__dateEvs || [entry.__dateEv];
+  return Object.assign({}, entry, {
+    name: entry.name,
+    role: evs.length > 1 ? evs.length + ' מאורעות מן התנ״ך והתלמוד בתאריך זה' : 'מאורע מן התנ״ך והתלמוד',
+    explanation: '',
+    sources: evs.map(e => e.source).filter(Boolean).join('; '),
+    aliases: [],
+  });
+}
 function openDateEventCard(entry){
   const evs = entry.__dateEvs || [entry.__dateEv];
   const ev = evs[0];
+  if (_stdOpenEntryDetail) {
+    try { _stdOpenEntryDetail(dateCardEntry(entry)); } catch (e) { _stdOpenEntryDetail = null; return openDateEventCard(entry); }
+    const box = document.createElement('div');
+    box.className = 'date-card-events';
+    box.innerHTML = maskDivineName(
+      (evs.some(e => e.__custom) ? `<div class="edited-note">➕ חלק מהמאורעות כאן נוספו על ידכם ונשמרו במכשיר זה.</div>`
+        : evs.some(e => e.__edited) ? `<div class="edited-note">✏️ חלק מהמאורעות כאן נערכו על ידכם. לשחזור — ✏️ ליד המאורע ואז ״שחזור״.</div>` : '')
+      + `<div class="field-label">המאורעות</div>` + evs.map(x => dateEventRow(x, x.month)).join('')
+      + `<p style="margin-top:1em;"><button type="button" class="nf-btn secondary" id="dpAddHere">➕ הוספת מאורע</button> `
+      + `<button type="button" class="nf-btn secondary" id="dpCardSearch" data-q="${esc(datesSearchQuery(ev.day, ev.month))}">🔎 חיפוש התאריך בספרייה</button></p>`);
+    // שורת ״כינויים״ של הכרטיס הרגיל אינה שייכת לתאריך — במקומה: מספר המאורעות
+    const sub = [...entryModalInner.querySelectorAll('.entry-sub')].find(x => /^כינויים:/.test(x.textContent.trim()));
+    if (sub) sub.textContent = evs.length > 1 ? evs.length + ' מאורעות מן התנ״ך והתלמוד בתאריך זה' : 'מאורע מן התנ״ך והתלמוד';
+    const head = sub || entryModalInner.querySelector('h2');
+    if (head && head.parentNode) head.parentNode.insertBefore(box, head.nextSibling); else entryModalInner.appendChild(box);
+    wireDateEventLinks(box);
+    const s = box.querySelector('#dpCardSearch');
+    if (s) s.addEventListener('click', () => { try { Otzaria.call('reader.openSearchTab', { query: s.dataset.q, autoSearch: true }).catch(() => {}); } catch (e) {} });
+    const a = box.querySelector('#dpAddHere');
+    if (a) a.addEventListener('click', () => openDateEventForm(null));
+    return;
+  }
+  // גיבוי — הכרטיס הקודם (אם הכרטיס הרגיל נכשל)
   let html = `<h2>📅 ${esc(ev.day)}' ${esc(ev.month)}</h2>`
     + `<div class="entry-sub">${evs.length > 1 ? evs.length + ' מאורעות מן התנ״ך והתלמוד בתאריך זה' : 'מאורע מן התנ״ך והתלמוד'}</div>`
-    + (evs.some(e => e.__custom) ? `<div class="edited-note">➕ חלק מהמאורעות כאן נוספו על ידכם ונשמרו במכשיר זה.</div>`
-      : evs.some(e => e.__edited) ? `<div class="edited-note">✏️ חלק מהמאורעות כאן נערכו על ידכם. לשחזור — ✏️ ליד המאורע ואז ״שחזור״.</div>` : '')
     + evs.map(x => dateEventRow(x, x.month)).join('');
   html += `<p style="margin-top:1em;"><button type="button" class="nf-btn secondary" id="dpCardSearch" data-q="${esc(datesSearchQuery(ev.day, ev.month))}">🔎 חיפוש התאריך בספרייה</button></p>`;
   if (typeof setUnsaved === 'function') setUnsaved(false);
@@ -178,6 +212,7 @@ function openDateEventCard(entry){
   };
   // 2. כרטיס: ערך תאריך נפתח בכרטיס התאריך (גם מניווט אחורה/קדימה ומסימניות)
   const _openEntryDetail = openEntryDetail;
+  _stdOpenEntryDetail = _openEntryDetail;
   openEntryDetail = function(entry){
     if (entry && entry.__dateEv) return openDateEventCard(entry);
     return _openEntryDetail.apply(this, arguments);
