@@ -1,0 +1,21 @@
+/* 6.31.0 (#952) — עמוד פתיחה בסגנון ויקטוריאני בזמן טעינת התוסף. רק משתני ערכת הנושא של אוצריא ו-em. */
+#hbSplash { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center;
+  background: var(--color-surface); color: var(--color-on-surface); font-family: var(--font-main); transition: opacity 0.6s; }
+#hbSplash.out { opacity: 0; pointer-events: none; }
+#hbSplash .vs-frame { position: relative; width: 46em; max-width: 92%; max-height: 92%; overflow: auto; padding: 2.2em 2.6em 1.8em;
+  text-align: center; border: 0.35em double var(--color-primary); border-radius: var(--radius-sm);
+  outline: 0.08em solid var(--color-primary); outline-offset: -0.9em; background: var(--color-surface-container-high); }
+#hbSplash .vs-corner { position: absolute; font-size: 1.6em; color: var(--color-primary); line-height: 1; }
+#hbSplash .vs-tl { top: 0.35em; right: 0.45em; } #hbSplash .vs-tr { top: 0.35em; left: 0.45em; }
+#hbSplash .vs-bl { bottom: 0.35em; right: 0.45em; } #hbSplash .vs-br { bottom: 0.35em; left: 0.45em; }
+#hbSplash .vs-rule { color: var(--color-primary); letter-spacing: 0.4em; margin: 0.3em 0; font-size: 1.1em; }
+#hbSplash h1 { margin: 0.1em 0 0; font-size: 2.4em; letter-spacing: 0.06em; color: var(--color-primary); font-weight: 700; }
+#hbSplash .vs-verse { font-style: italic; color: var(--color-on-surface-dim); margin: 0.2em 0 0.6em; }
+#hbSplash .vs-icons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7em 1em; margin: 0.9em 0; }
+#hbSplash .vs-icons figure { margin: 0; width: 5.2em; }
+#hbSplash .vs-icons img { width: 3.2em; height: 3.2em; border-radius: var(--radius-pill); border: 0.12em solid var(--color-primary); padding: 0.15em; background: var(--color-surface); }
+#hbSplash .vs-icons figcaption { font-size: 0.78em; color: var(--color-on-surface-dim); margin-top: 0.2em; }
+#hbSplash .vs-text { line-height: 1.7; margin: 0.4em auto; max-width: 36em; }
+#hbSplash .vs-loading { margin-top: 1em; font-weight: 700; color: var(--color-primary); letter-spacing: 0.08em; }
+#hbSplash .vs-dots::after { content: '…'; animation: vsDots 1.2s steps(4) infinite; display: inline-block; overflow: hidden; vertical-align: bottom; width: 0; }
+@keyframes vsDots { to { width: 1.2em; } }
