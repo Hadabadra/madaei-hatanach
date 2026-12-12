@@ -1,0 +1,63 @@
+// 7.0.0 (#968) — האזור האישי: לשונית ״אודות״ עם הסבר נרחב על התוסף, ולשונית ״עמוד הכניסה״.
+// #970 — ״כל הזכויות שמורות״ בתוסף עצמו (בלשונית אודות), לא רק בייצוא. נטען אחרי shell/personal.js.
+
+// עמוד הפתיחה נמחק מה-DOM אחרי הטעינה (shell/splash.js) — שומרים עותק כדי להציג אותו שוב מהלשונית
+const HB_SPLASH_HTML = (document.getElementById('hbSplash') || {}).outerHTML || '';
+
+function renderPersonalAbout(){
+  const ver = typeof EMBEDDED_PLUGIN_VERSION !== 'undefined' ? EMBEDDED_PLUGIN_VERSION : '';
+  const guides = (typeof CATEGORIES !== 'undefined' ? CATEGORIES : []).map(c => (c.icon || '') + ' ' + esc(c.label)).join(' · ');
+  const st = EXPORT_CREDIT.store, gh = EXPORT_CREDIT.github;
+  personalBody.insertAdjacentHTML('beforeend', `<div class="p-about">
+  <h2 style="margin-top:0;">ℹ️ אודות ${esc(PLUGIN_DISPLAY_NAME)}${ver ? ' <span class="muted" style="font-size:0.7em;">גרסה ' + esc(ver) + '</span>' : ''}</h2>
+  <p>${esc(PLUGIN_DISPLAY_NAME)} הוא תוסף לאוצריא שמלווה את הלימוד בתנ״ך, במשנה ובתלמוד: כשפוגשים בפסוק או בדף שם של אדם, מקום, בעל חיים, צמח, אבן, כלי או מטבע — אפשר לראות מיד מי הוא או מה הוא, איפה עוד הוא נזכר, ומה אמרו עליו חז״ל והמפרשים.</p>
+  <h3>המדריכים</h3>
+  <p>${guides}</p>
+  <p>כל מדריך בנוי מקטגוריות, ובכל קטגוריה כרטיסים. בכרטיס: הפסוקים או המשניות שבהם הערך נזכר, ההסברים והזיהויים בצירוף מקורותיהם, קישורים לערכים קשורים במדריכים האחרים, ולפעמים ציור, מפה או תמונה ברישיון חופשי. מדריכים ייעודיים למסכתות ולספרים (שבת, עירובין, יומא, מנחות, זבחים, יחזקאל, שמות ועוד) מסדרים את הכרטיסים לפי הדף או הפרק.</p>
+  <h3>זיהוי בזמן הלימוד</h3>
+  <p>מסמנים מילה או פסקה בקורא של אוצריא ובוחרים ״זיהוי בעינים למקרא״ (בתפריט הלחיצה הימנית או בכפתור שבסרגל) — והתוסף מציג את הערכים שנמצאו בה. בהגדרות אפשר לבחור אם לזהות אוטומטית עם הסימון, ואילו כפתורים יופיעו באוצריא.</p>
+  <h3>שנות דור ודור, ערך היום ועוד</h3>
+  <p>״שנות דור ודור״ מסדר את התקופות מבריאת העולם ועד סוף ימי הגאונים, עם כרטיס לכל מאורע ולכל מלחמה — ובו המנהיג, המלכים, הנביאים והאויבים של אותה שנה. ״ערך היום״ מציג את מה שאירע בתאריך העברי של היום. יש גם עץ משפחה, מפה, מחשבון מטבעות ומידות, וייצוא כרטסת למגיד שיעור.</p>
+  <h3>מקורות ונאמנות</h3>
+  <p>המקורות הם התנ״ך, דברי חז״ל והמפרשים, וספרי עזר שבספריית אוצריא. כל ציטוט נבדק מול הנוסח. מידע שלא היה אפשר לאמת — נכנס ומסומן ״לא אומת״, כדי שמי שמכיר יוכל לתקן; מראה מקום או ציטוט לא נכתבים אם לא נמצאו בפועל. הנתונים נכתבו בסיוע בינה מלאכותית, ולכן חשוב מאוד לדווח על כל טעות.</p>
+  <h3>עריכה, דיווח ושיתוף</h3>
+  <p>בכל כרטיס אפשר להציע עריכה, להוסיף סימנייה, להדפיס ולייצא. דיווח על טעות או הצעה נשלחים למפתחים מלשונית ״דיווחים ומשוב״. קוד המקור פתוח בגיטהאב, וכל מי שרוצה לעזור בפיתוח מוזמן להצטרף.</p>
+  <p><button type="button" class="panel-btn" data-store-plugin-url="${esc(st)}" id="pAboutStore">🛒 התוסף בחנות התוספים</button>
+     <button type="button" class="panel-btn secondary" id="pAboutGh">GitHub — קוד המקור</button></p>
+  <p class="p-copy">${esc(EXPORT_CREDIT.line1)}<br>להורדת התוסף: <a href="${esc(st)}" target="_blank" rel="noopener">חנות התוספים של אוצריא</a> · <a href="${esc(gh)}" target="_blank" rel="noopener">GitHub</a><br>
+  פיתוח: Hadabadra (חד בדרא), חיים אליעזר שלמה, ושותפים נוספים בגיטהאב. הטקסטים נכתבו ונערכו בסיוע בינה מלאכותית.</p>
+</div>`);
+  const open = url => { try { if (window.Otzaria && Otzaria.call) return Otzaria.call('app.openUrl', { url }); } catch(_){} window.open(url, '_blank'); };
+  personalBody.querySelectorAll('.p-about a[href^="http"]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); open(a.href); }));
+  const sb = document.getElementById('pAboutStore'); if (sb) sb.addEventListener('click', () => open(st));
+  const gb = document.getElementById('pAboutGh'); if (gb) gb.addEventListener('click', () => open(gh));
+}
+
+function renderPersonalSplash(){
+  personalBody.appendChild(sectionHead('🎴 עמוד הכניסה', ''));
+  personalBody.insertAdjacentHTML('beforeend', `<div class="p-about">
+  <p>עמוד הכניסה מוצג לרגע בכל פתיחה של התוסף, עד שכל המדריכים נטענים: הסמלים של כל המדריכים, פסוק, והסבר קצר על חשיבות התוסף. לחיצה על העמוד סוגרת אותו מיד.</p>
+  <p><button type="button" class="panel-btn" id="pShowSplash">הצגת עמוד הכניסה עכשיו</button></p></div>`);
+  const b = document.getElementById('pShowSplash');
+  if (b) b.addEventListener('click', () => {
+    if (!HB_SPLASH_HTML || document.getElementById('hbSplash')) return;
+    document.body.insertAdjacentHTML('beforeend', HB_SPLASH_HTML);
+    const el = document.getElementById('hbSplash');
+    const close = () => { el.classList.add('out'); setTimeout(() => { try { el.remove(); } catch(_){} }, 700); };
+    const ld = el.querySelector('.vs-loading'); if (ld) ld.textContent = 'לחיצה סוגרת את העמוד';
+    el.addEventListener('click', close);
+    setTimeout(close, 12000);
+  });
+}
+
+(function(){
+  const _render = renderPersonalBody;
+  renderPersonalBody = function(){
+    if (activePersonalTab === 'about' || activePersonalTab === 'splash'){
+      returnSettingsPanel();
+      personalBody.innerHTML = '';
+      return activePersonalTab === 'about' ? renderPersonalAbout() : renderPersonalSplash();
+    }
+    return _render.apply(this, arguments);
+  };
+})();

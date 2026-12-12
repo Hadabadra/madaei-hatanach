@@ -2372,3 +2372,23 @@ body.entry-in-guide .side-nav .entry-tool-btn { padding: .15em .35em; line-heigh
 
 /* #898 — אין סימון טקסט בכפתורים, באריחים ובסרגלים; בתוכן הכרטיסים (הסברים, מקורות) — אפשר להעתיק */
 button, .card, .chip, .tool-btn, #guideChips, #guideEraChips, #talmudViewBar, #guideViewBar, .tile { -webkit-user-select: none; user-select: none; }
+
+/* 7.0.0 (#968) — האזור האישי: לשוניות בטור בצד, כמו בהגדרות של אוצריא; ההגדרות בשני טורים במסך רחב */
+#personalMain { display: flex; flex: 1 1 auto; min-height: 0; }
+#personalMain #personalTabs { flex-direction: column; flex-wrap: nowrap; width: 13em; flex: 0 0 auto; overflow-y: auto;
+  border-bottom: none; border-inline-end: 1px solid var(--color-outline-faint); padding: 0.8em 0.6em; gap: 0.3em; }
+#personalMain .ptab { text-align: start; border-color: transparent; background: transparent; border-radius: var(--radius-md, 0.5em); padding: 0.55em 0.9em; font-size: 0.9em; }
+#personalMain .ptab.active { background: var(--color-primary); color: var(--color-on-primary); }
+#personalMain #personalBody { min-width: 0; }
+@media (max-width: 40em) {
+  #personalMain { flex-direction: column; }
+  #personalMain #personalTabs { flex-direction: row; flex-wrap: wrap; width: auto; border-inline-end: none; border-bottom: 1px solid var(--color-outline-faint); }
+}
+@media (min-width: 62em) {
+  #settingsPanel.in-personal { column-count: 2; column-gap: 2.5em; max-width: none; }
+  #settingsPanel.in-personal > * { break-inside: avoid; }
+  #settingsPanel.in-personal > h2, #settingsPanel.in-personal > .set-note { column-span: all; }
+}
+.p-about { max-width: 52em; line-height: 1.7; }
+.p-about h3 { margin: 1.2em 0 0.3em; }
+.p-about .p-copy { margin-top: 1.6em; padding-top: 0.8em; border-top: 1px solid var(--color-outline-faint); color: var(--color-on-surface-dim); font-size: 0.9em; }

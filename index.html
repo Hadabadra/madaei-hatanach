@@ -203,15 +203,19 @@
     <span id="personalTitle">🗂️ האזור האישי שלי</span>
     <button class="tool-btn bar-report-btn" type="button" title="פנייה למפתח (דיווח, הצעה, משוב)" aria-label="פנייה למפתח">✉️</button>
   </div>
-  <div id="personalTabs">
+  <div id="personalMain">
+  <div id="personalTabs" role="tablist" aria-orientation="vertical">
     <button class="ptab active" type="button" data-ptab="bookmarks">⭐ סימניות</button>
     <button class="ptab" type="button" data-ptab="edits">✏️ העריכות שלי</button>
     <button class="ptab" type="button" data-ptab="drafts">📝 דיווחים ומשוב</button>
     <button class="ptab" type="button" data-ptab="pages">📄 דפי HTML</button>
     <button class="ptab" type="button" data-ptab="whatsnew">🆕 מה חדש</button>
     <button class="ptab" type="button" data-ptab="settings">⚙️ הגדרות</button>
+    <button class="ptab" type="button" data-ptab="splash">🎴 עמוד הכניסה</button>
+    <button class="ptab" type="button" data-ptab="about">ℹ️ אודות</button>
   </div>
   <div id="personalBody"></div>
+  </div>
 </div>
 
 <div id="entryOverlay">
@@ -757,6 +761,7 @@
 <script src="shell/open-books.js"></script>
 <script src="shell/side-panel.js"></script>
 <script src="shell/personal.js"></script>
+<script src="shell/personal-v7.js"></script>
 <script src="shell/settings.js"></script>
 <script src="shell/mentions.js"></script>
 <script src="shell/xlinks.js"></script>
