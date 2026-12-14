@@ -108,3 +108,83 @@ function sdyTableHTML(p){
     } catch(_){ return base; }
   };
 })();
+
+// #980 — מראי מקום בתוך טקסט הכרטיס (״מקור: בראשית מז, כח; נ, יג״, הערות, הסברים) — לחיצים, בכל הכרטיסים.
+// רק פסוקי תנ״ך וספרי ההיסטוריה שבספרייה; מה שכבר קישור או כפתור — לא נוגעים.
+function refLinkifyCard(root){
+  if (!root || !document.createTreeWalker || typeof TANAKH_BOOKS === 'undefined') return;
+  const books = TANAKH_BOOKS.concat(['תהילים']).sort((a, b) => b.length - a.length).map(b => b.replace(/ /g, '\\s'));
+  const re = new RegExp('(' + books.join('|') + ')\\s([א-ת]{1,3}[׳״]?),\\s?([א-ת]{1,3}[׳״]?)((?:\\s?[–-]\\s?[א-ת]{1,3}[׳״]?)?)((?:;\\s?[א-ת]{1,3}[׳״]?,\\s?[א-ת]{1,3}[׳״]?(?:\\s?[–-]\\s?[א-ת]{1,3}[׳״]?)?)*)', 'g');
+  const w = document.createTreeWalker(root, 4), nodes = [];
+  for (let n = w.nextNode(); n; n = w.nextNode()){
+    const p = n.parentNode;
+    if (!p || (p.closest && p.closest('a,button,input,textarea,select,.no-reflink,h1,h2'))) continue;
+    if (n.nodeValue && /[א-ת]{3}\s[א-ת]{1,3},/.test(n.nodeValue)) nodes.push(n);
+  }
+  nodes.forEach(n => {
+    const s = n.nodeValue; let last = 0, m; const frag = document.createDocumentFragment(); re.lastIndex = 0; let any = false;
+    while ((m = re.exec(s))){
+      const book = m[1].replace(/\s+/g, ' ');
+      const parts = [[m.index, m.index + m[0].length - (m[5] || '').length, m[2]]];
+      // ההמשך אחרי ״;״ — אותו ספר, פרק אחר
+      let off = parts[0][1];
+      (m[5] || '').split(';').filter(Boolean).forEach(seg => { const st = s.indexOf(seg, off); parts.push([st + seg.search(/[א-ת]/), st + seg.length, seg.trim().split(',')[0].trim()]); off = st + seg.length; });
+      parts.forEach(([a, b, ch]) => {
+        if (a > last) frag.appendChild(document.createTextNode(s.slice(last, a)));
+        const el = document.createElement('a'); el.href = '#'; el.className = 'xlink reflink'; el.textContent = s.slice(a, b);
+        el.dataset.rbook = book === 'תהילים' ? 'תהלים' : book; el.dataset.rch = ch.replace(/[׳״]/g, '');
+        el.title = 'פתיחה בספריית אוצריא'; frag.appendChild(el); last = b; any = true;
+      });
+    }
+    if (!any) return;
+    if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+    n.parentNode.replaceChild(frag, n);
+  });
+}
+(function(){
+  const _open = openEntryDetail;
+  openEntryDetail = function(){
+    const r = _open.apply(this, arguments);
+    try { if (typeof entryModalInner !== 'undefined') refLinkifyCard(entryModalInner); } catch(_){}
+    return r;
+  };
+  document.addEventListener('click', ev => {
+    const a = ev.target && ev.target.closest && ev.target.closest('a.reflink');
+    if (!a) return; ev.preventDefault();
+    if (typeof openInReader === 'function') openInReader(a.dataset.rbook, 'פרק ' + a.dataset.rch);
+  });
+})();
+
+// #978 — טבלה רחבה (מלכים, שליטים, סדר הדורות, קורא הדורות) צרה מדי בתצוגת הצד: כפתור לפתיחתה בחלון רחב
+function wideTableButtons(root){
+  if (!root) return;
+  root.querySelectorAll('table.pv7-table').forEach(t => {
+    const host = t.closest('div') || t;
+    if (host.previousElementSibling && host.previousElementSibling.classList && host.previousElementSibling.classList.contains('wide-btn-row')) return;
+    host.insertAdjacentHTML('beforebegin', '<p class="wide-btn-row" style="margin:0.4em 0;"><button type="button" class="nf-btn secondary wide-open">⛶ פתיחת הטבלה בחלון רחב</button></p>');
+  });
+}
+(function(){
+  const _open = openEntryDetail;
+  openEntryDetail = function(){
+    const r = _open.apply(this, arguments);
+    try { if (typeof entryModalInner !== 'undefined') setTimeout(() => wideTableButtons(entryModalInner), 0); } catch(_){}
+    return r;
+  };
+  document.addEventListener('click', ev => {
+    const b = ev.target && ev.target.closest && ev.target.closest('.wide-open');
+    if (b){
+      ev.preventDefault();
+      const tbl = b.parentNode.nextElementSibling; if (!tbl) return;
+      const ov = document.createElement('div'); ov.className = 'wide-overlay';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:var(--color-surface);overflow:auto;padding:1em 1.4em;';
+      ov.innerHTML = '<p style="position:sticky;top:0;background:inherit;margin:0 0 0.6em;padding:0.3em 0;"><button type="button" class="nf-btn wide-close">✕ סגירה</button></p>';
+      ov.appendChild(tbl.cloneNode(true));
+      document.body.appendChild(ov);
+      return;
+    }
+    const c = ev.target && ev.target.closest && ev.target.closest('.wide-close');
+    if (c){ ev.preventDefault(); const o = c.closest('.wide-overlay'); if (o) o.remove(); }
+  });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape'){ const o = document.querySelector('.wide-overlay'); if (o) o.remove(); } });
+})();
