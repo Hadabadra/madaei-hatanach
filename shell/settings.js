@@ -11,7 +11,7 @@
 const PREFS_KEY = 'madaei_hatanach_ui_prefs_v1';
 // pubEvents/pubChurban/pubAhead/pubBack — פרסום ליומן של אוצריא. ברירות המחדל
 // 4.16.1: כבויות כברירת מחדל (בקשת בעלת הפרויקט — יש למי שזה מפריע); מפעילים בהגדרות.
-const DEFAULT_PREFS = { look: '2027', theme: 'otzaria', font: 'otzaria', scale: 100, density: 'normal', cardImg: true, entrySide: true, filtersSide: false, filtersClosed: false, resultsPopup: true, divineName: 'he',
+const DEFAULT_PREFS = { look: 'classic', /* 7.2.0 (#1021): ברירת המחדל — המראה הקלאסי */ theme: 'otzaria', font: 'otzaria', scale: 100, density: 'normal', cardImg: true, entrySide: true, filtersSide: false, filtersClosed: false, resultsPopup: true, divineName: 'he',
   dayChange: 'midnight', dayChangeAt: '20:00', pubEvents: false, pubChurban: false, pubAhead: 365, pubBack: 7, shemMode: 'hyphen', shemScope: 'all', shemAggr: true };
 let uiPrefs = Object.assign({}, DEFAULT_PREFS);
 let otzariaTheme = null; // ה-theme האחרון שהתקבל מאוצריא (boot / theme.changed)
@@ -220,7 +220,7 @@ function syncSettingsUI(){
     g.querySelectorAll('.set-opt').forEach(b => b.classList.toggle('active', b.dataset.val === val));
   };
   mark('setUiLang', uiPrefs.uiLang || 'auto');
-  mark('setLook', uiPrefs.look || '2027');
+  mark('setLook', uiPrefs.look || 'classic');
   mark('setBarLabels', uiPrefs.barLabels || 'icons');
   mark('setLookStyle', uiPrefs.lookStyle || 'soft');
   mark('setTheme', uiPrefs.theme);
