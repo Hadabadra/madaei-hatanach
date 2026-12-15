@@ -116,7 +116,7 @@
       if (!b) { el.title = 'החיבור לא נמצא בספריית אוצריא'; return; }
       el.classList.add('work-link'); el.setAttribute('role', 'button'); el.tabIndex = 0;
       el.title = 'פתיחת ״' + (b.title || b.bookId) + '״ בספריית אוצריא';
-      el.addEventListener('click', () => { if (typeof openInReader === 'function') openInReader(b.bookId, ''); else Otzaria.call('reader.open', { bookId: b.bookId }).catch(() => {}); });
+      el.addEventListener('click', () => { if (typeof openInReader === 'function') openInReader(b.bookId, ''); });
     });
   }
   window.worksLinkify = worksLinkify;
