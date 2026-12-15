@@ -200,7 +200,10 @@ function pv7KingBoxHTML(entry){
     + `<div class="mini-note">${KS_NOTE} <a href="#" class="xlink" data-goto-cat="periods" data-goto-entry="מלכי יהודה וישראל, הנביאים והאויבים — טבלה משווה">📊 לטבלה המשווה</a></div></div>`;
 }
 
-// --- ייצוא ״מי חי בשנים…״ (#961) ---
+// --- ייצוא ״מי חי בשנים…״ (#961; 7.2.0: #990, #981) ---
+// 7.2.0: (1) בחירה — העיקריים (ברירת מחדל) או כולם, ומילת סינון; (2) גם כאקסל (CSV עם עמודות שנה למיון);
+// (3) ״כל הזכויות שמורות״ בתחתית כל עמוד מודפס (tfoot חוזר), בראש הגיליון ובשם הקובץ; (4) בלי כפילויות
+// (נבוכדנצר/נבוכדנאצר — אותו אדם ממקורות שונים) ובלי שורות ריקות: תיאור חלופי מהתקופה/הדור/המדריך.
 async function pv7ExportWhoLived(){
   const want = ['people', 'amoraim'].map(id => CATEGORIES.find(c => c.id === id)).filter(Boolean);
   await Promise.all(want.map(c => loadGuideData(c).catch(() => null)));
@@ -208,33 +211,68 @@ async function pv7ExportWhoLived(){
   if (!ans) return;
   const m = String(ans).match(/(\d{1,4})\s*(?:[-–—]\s*(\d{1,4}))?/); if (!m) return;
   const a = +m[1], b = +(m[2] || m[1]);
+  const scopeAns = await Promise.resolve(uiPrompt('מה לכלול?\n1 — העיקריים בלבד (ברירת מחדל): אישי התנ״ך, מלכים ומנהיגים, נשיאים, זוגות, סבוראים וגאונים, ומן התנאים והאמוראים — מי ששנותיו כתובות במפורש (לא משוערות לפי הדור).\n2 — כולם.\nאפשר להוסיף אחרי המספר מילה לסינון (למשל: 2 גאון).', '1'));
+  if (scopeAns === null || scopeAns === undefined) return;
+  const all = /^\s*2/.test(String(scopeAns));
+  const filt = String(scopeAns).replace(/^\s*[12]\s*/, '').trim();
+  const fmtAns = await Promise.resolve(uiPrompt('פורמט:\n1 — דף להדפסה ולקריאה (HTML)\n2 — אקסל (CSV — נפתח באקסל, אפשר למיין לפי השנים)', '1'));
+  if (fmtAns === null || fmtAns === undefined) return;
+  const asCsv = /^\s*2/.test(String(fmtAns));
   const rows = [];
-  const short = e => String(e.role || (e.roles || []).join(', ') || ((e.methods || [])[0] || {}).explanation || '').replace(/<[^>]+>/g, '').slice(0, 140);
+  const clean = t => String(t || '').replace(/\(מתוך תוסף[^)]*\)/g, '').replace(/<[^>]+>/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
+  const short = (e, cat) => clean(e.role || (e.roles || []).join(', ') || ((e.methods || [])[0] || {}).explanation || e.note || '').slice(0, 140)
+    || clean([e.era, e.dor].filter(Boolean).join(' · ')) || (cat === 'people' ? 'אישים בתנ״ך' : 'חכמי התלמוד');
+  const MAIN_CATS = /^(nesiut|schools|savoraim|geonim|umot)$/;
   ['people', 'amoraim'].forEach(cat => (dataCache[cat] || []).forEach(e => {
     const L = typeof lifeOf === 'function' ? lifeOf(e, cat) : null;
-    if (L && !L.period && L.from <= b && L.to >= a) rows.push([L.from, e.name, short(e), (L.approx ? 'בקירוב ' : '') + L.from + '–' + L.to, cat === 'people' ? 'אישים בתנ״ך' : 'אנשים מהתלמוד']);
+    if (!(L && !L.period && L.from <= b && L.to >= a)) return;
+    if (!all && cat === 'amoraim' && L.approx && !MAIN_CATS.test(e.cat || '')) return;
+    rows.push({ from: L.from, to: L.to, name: e.name, desc: short(e, cat), years: (L.approx ? 'בקירוב ' : '') + L.from + '–' + L.to, guide: cat === 'people' ? 'אישים בתנ״ך' : 'אנשים מהתלמוד', unv: !!L.approx });
   }));
   const C = kingsSyncCompute();
-  C.judah.concat(C.israel).forEach(k => { if (k.from <= b && k.to >= a) rows.push([k.from, k.name, 'מלך ' + k.kingdom + ' (' + k.lenTxt + ', ' + k.src + ')', k.from + '–' + k.to + ' (לא אומת)', 'מלכים']); });
-  KINGS_SYNC.rulers.concat(KINGS_SYNC.leaders).forEach(r => { if (r[2] <= b && r[3] >= a) rows.push([r[2], r[0], r[1] + ' (' + r[4] + ')', r[2] + '–' + r[3] + (r[5] ? ' (לא אומת)' : ''), 'מנהיגים ושליטים']); });
-  const seen = new Set(), uniq = rows.sort((x, y) => x[0] - y[0]).filter(r => !seen.has(r[1]) && seen.add(r[1]));
-  const h = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>מי חי בשנים ${a}–${b}</title>
-<style>body{font-family:David,Arial,sans-serif;margin:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 6px;text-align:start;vertical-align:top}th{background:#eee}footer{margin-top:2em;font-size:0.85em;color:#555}</style></head><body>
+  C.judah.concat(C.israel).forEach(k => { if (k.from <= b && k.to >= a) rows.push({ from: k.from, to: k.to, name: k.name, desc: 'מלך ' + k.kingdom + ' (' + k.lenTxt + ', ' + k.src + ')', years: k.from + '–' + k.to + ' (לא אומת)', guide: 'מלכים', unv: true }); });
+  KINGS_SYNC.rulers.concat(KINGS_SYNC.leaders).forEach(r => { if (r[2] <= b && r[3] >= a) rows.push({ from: r[2], to: r[3], name: r[0], desc: r[1] + ' (' + r[4] + ')', years: r[2] + '–' + r[3] + (r[5] ? ' (לא אומת)' : ''), guide: 'מנהיגים ושליטים', unv: !!r[5] }); });
+  // כפילויות: אותו אדם ממקורות שונים (״נבוכדנצר״ / ״נבוכדנאצר מלך בבל״) — שורה אחת, עם התיאור המלא ביותר
+  const key0 = n => String(n || '').replace(/[֑-ׇ]/g, '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+(מלך|המלך|מלכת)\s.*$/, '').replace(/(?!^)[או]/g, '').replace(/\s+/g, ' ').trim();
+  // כינויים מהכרטיסים (נבוכדראצר = נבוכדנאצר וכד׳) מאחדים שורות של אותו אדם
+  const alias = new Map();
+  ['people', 'amoraim'].forEach(cat => (dataCache[cat] || []).forEach(e => (e.aliases || []).forEach(al => { const k = key0(al); if (k && !alias.has(k)) alias.set(k, key0(e.name)); })));
+  const SAME = { 'נבכדרצר': 'נבכדנצר' };   // כתיב אחר של אותו שם בתנ״ך (ירמיהו, יחזקאל)
+  const key = n => { let k = key0(n); k = SAME[k] || k; return alias.get(k) || k; };
+  const byKey = new Map();
+  rows.sort((x, y) => x.from - y.from).forEach(r => { const k = key(r.name); const o = byKey.get(k); if (!o) byKey.set(k, r); else if ((r.desc || '').length > (o.desc || '').length && o.guide !== 'מלכים') byKey.set(k, Object.assign({}, r, { from: o.from })); });
+  let uniq = [...byKey.values()].sort((x, y) => x.from - y.from);
+  if (filt) uniq = uniq.filter(r => (r.name + ' ' + r.desc + ' ' + r.guide).indexOf(filt) !== -1);
+  const rights = EXPORT_CREDIT.line1;
+  const base = 'מי-חי-בשנים-' + a + '-' + b + (filt ? '-' + filt.replace(/[\\/:*?"<>|\s]+/g, '-') : '') + (all ? '-כולם' : '') + ' - כל הזכויות שמורות - עינים למקרא';
+  let text, ext;
+  if (asCsv){
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const lines = [q(rights), q(EXPORT_CREDIT.line2), q('מי חי בשנים ' + a + '–' + b + ' לבריאת העולם' + (filt ? ' · סינון: ' + filt : '') + (all ? ' · כולם' : ' · העיקריים')), '',
+      ['שם', 'תיאור קצר', 'משנה', 'עד שנה', 'שנים (כפי שבתוסף)', 'לא אומת', 'מדריך'].map(q).join(',')]
+      .concat(uniq.map(r => [r.name, r.desc, r.from, r.to, r.years, r.unv ? 'לא אומת' : '', r.guide].map((v, i) => (i === 2 || i === 3) ? v : q(v)).join(',')));
+    text = lines.join('\r\n'); ext = 'csv';
+  } else {
+    const h = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    text = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>מי חי בשנים ${a}–${b} — כל הזכויות שמורות</title>
+<style>body{font-family:David,Arial,sans-serif;margin:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 6px;text-align:start;vertical-align:top}th{background:#eee}thead{display:table-header-group}tfoot{display:table-footer-group}tfoot td{border:none;font-size:0.8em;color:#555;padding-top:8px}footer{margin-top:2em;font-size:0.85em;color:#555}</style></head><body>
+<p style="font-size:0.85em;color:#555;margin:0 0 1em">${h(rights)}</p>
 <h1>מי חי בשנים ${a}–${b} לבריאת העולם</h1>
-<p>${uniq.length} אישים מן המדריכים של ${h(PLUGIN_DISPLAY_NAME)}: אישים בתנ״ך ואנשים מהתלמוד שידועות שנות חייהם, מלכי יהודה וישראל, ומנהיגים ושליטים. השנים לפי סדר עולם רבה ואגרת רב שרירא גאון כפי שבתוסף; מה שמסומן ״בקירוב״ או ״לא אומת״ — לבדיקה.</p>
-<table><thead><tr><th>שם</th><th>תיאור קצר</th><th>שנים</th><th>מדריך</th></tr></thead><tbody>
-${uniq.map(r => `<tr><td>${h(r[1])}</td><td>${h(r[2])}</td><td>${h(r[3])}</td><td>${h(r[4])}</td></tr>`).join('\n')}
+<p>${uniq.length} אישים (${all ? 'כולם' : 'העיקריים'}${filt ? ', סינון: ' + h(filt) : ''}) מן המדריכים של ${h(PLUGIN_DISPLAY_NAME)}: אישים בתנ״ך ואנשים מהתלמוד שידועות שנות חייהם, מלכי יהודה וישראל, ומנהיגים ושליטים. השנים לפי סדר עולם ואגרת רב שרירא גאון; שנה ״בקירוב״ או ״לא אומת״ — משוערת. רשימה זו אינה מכרעת בין השיטות.</p>
+<table><thead><tr><th>שם</th><th>תיאור קצר</th><th>שנים</th><th>מדריך</th></tr></thead>
+<tfoot><tr><td colspan="4">${h(rights)} · ${h(EXPORT_CREDIT.store)}</td></tr></tfoot><tbody>
+${uniq.map(r => `<tr><td>${h(r.name)}</td><td>${h(r.desc)}</td><td>${h(r.years)}</td><td>${h(r.guide)}</td></tr>`).join('\n')}
 </tbody></table>
-<footer>${h(EXPORT_CREDIT.line1)}<br>להורדת התוסף: <a href="${EXPORT_CREDIT.store}">חנות התוספים של אוצריא</a> · <a href="${EXPORT_CREDIT.github}">GitHub</a> (${h(EXPORT_CREDIT.store)} · ${h(EXPORT_CREDIT.github)})</footer></body></html>`;
-  const base = 'מי-חי-בשנים-' + a + '-' + b;
+<footer>${h(rights)}<br>להורדת התוסף: <a href="${EXPORT_CREDIT.store}">חנות התוספים של אוצריא</a> · <a href="${EXPORT_CREDIT.github}">GitHub</a> (${h(EXPORT_CREDIT.store)} · ${h(EXPORT_CREDIT.github)})</footer></body></html>`;
+    ext = 'html';
+  }
   if (typeof saveTextViaDialog === 'function'){
-    const r = await saveTextViaDialog(html, base, 'html', true);
+    const r = await saveTextViaDialog(text, base, ext, true);
     if (r !== null) return;
   }
-  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const blob = new Blob([(asCsv ? '﻿' : '') + text], { type: (asCsv ? 'text/csv' : 'text/html') + ';charset=utf-8' });
   const url = URL.createObjectURL(blob), el = document.createElement('a');
-  el.href = url; el.download = base + '.html'; document.body.appendChild(el); el.click(); el.remove();
+  el.href = url; el.download = base + '.' + ext; document.body.appendChild(el); el.click(); el.remove();
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch(_){} }, 4000);
 }
 
