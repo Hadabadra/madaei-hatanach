@@ -2325,6 +2325,10 @@ body.entry-in-guide .side-nav .entry-tool-btn { padding: .15em .35em; line-heigh
 }
 .hb-navbtn:hover:not(:disabled) { background: var(--color-surface-container-high); }
 .hb-navbtn:disabled { opacity: .4; cursor: default; }
+/* 7.2.0 (#1019): בית + חזרה כחץ קטן */
+.hb-navbtn.hb-home { display: inline-flex; align-items: center; padding: .25em .6em; }
+.hb-navbtn.hb-home svg { width: 1.05em; height: 1.05em; }
+button.hb-backmini { min-width: 0 !important; padding: .1em .55em !important; font-size: .95em !important; line-height: 1.3 !important; border-radius: var(--radius-pill) !important; }
 
 /* 6.21.0 (#755, #756): הסבר מקיף על קטגוריה */
 .cat-about-box { max-width: 46em; }
