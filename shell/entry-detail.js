@@ -258,7 +258,12 @@ const FIELD_LABELS = {
 };
 // #89: תווית שונה לאותו שדה לפי מדריך
 const GUIDE_FIELD_LABELS = { mumim: { region: 'סוג הפסול' }, arachin: { daf: 'דף (ערכין)' } };
-function fieldLabel(catId, k){ return ((GUIDE_FIELD_LABELS[catId] || {})[k]) || FIELD_LABELS[k] || k; }
+function fieldLabel(catId, k){
+  const g = (GUIDE_FIELD_LABELS[catId] || {})[k]; if (g) return g;
+  // 7.3.0: ״daf״ הוצג כמו שהוא (באנגלית) בכל מדריכי המסכתות — פרק במדריכים לפי משנה, דף בשאר
+  if (k === 'daf'){ const c = (typeof CATEGORIES !== 'undefined') ? CATEGORIES.find(x => x.id === catId) : null; return (c && c.unitKind === 'פרק') ? 'פרק' : 'דף'; }
+  return FIELD_LABELS[k] || k;
+}
 const ARRAY_FIELDS = new Set(['aliases','tribes','spouses','children','siblings','roles']);
 const LONG_FIELDS = new Set(['explanation','identification','note','modern']);
 
@@ -276,6 +281,7 @@ const GUIDE_FIELDS = {
   chullin: ['explanation','note','credit'],
   sukkah: ['explanation','note'],
   arachin: ['daf','explanation','note'],
+  'parah': ['daf','explanation','note'],   // #1001
   'avodah-zarah': ['daf','explanation','note'],   // #956
   'mishkan': ['daf','explanation','note'],   // #941
   yehoshua: ['daf','explanation','note'],   // #824

@@ -26,22 +26,34 @@ async function fetchOtzariaBiography(name){
 }
 
 // 5.10.0 — הצגה מלאה יותר, ו**קרדיט חובה** לפי תנאי המאגר: attribution ומקורות (sources) לצד כל ערך.
+// 7.3.0 (#976): שם מהביוגרפיה שיש לו ערך במדריכים (חכמים, אישים, מקומות) — לחיץ ועובר לכרטיס
+function bioLink(name, cats){
+  const n = String(name || '').trim(); if (!n) return '';
+  const nn = x => String(x || '').replace(/["'״׳\s]/g, '');
+  const want = nn(n);
+  for (const c of (cats || ['amoraim', 'people'])){
+    const list = (typeof dataCache !== 'undefined' && dataCache[c]) || [];
+    const e = list.find(x => nn(x.name) === want) || list.find(x => (x.aliases || []).some(a => nn(a) === want));
+    if (e) return `<a href="#" class="xlink" data-goto-cat="${esc(c)}" data-goto-entry="${esc(e.name)}">${esc(n)}</a>`;
+  }
+  return esc(n);
+}
 function biographyHtml(b){
   const arr = v => Array.isArray(v) ? v.filter(Boolean) : [];
-  const names = v => arr(v).map(x => esc(typeof x === 'string' ? x : (x.name || ''))).filter(Boolean);
+  const names = v => arr(v).map(x => bioLink(typeof x === 'string' ? x : (x.name || ''))).filter(Boolean);
   const parts = [];
   if (b.eraLabel) parts.push(esc(b.eraLabel));
   if (b.generation) parts.push('דור: ' + esc(b.generation));
   if (b.birth) parts.push('לידה: ' + esc(b.birth));
   if (b.death) parts.push('פטירה: ' + esc(b.death));
-  if (b.buried) parts.push('מקום קבורה: ' + esc(b.buried));
-  if (arr(b.countries).length) parts.push(esc(arr(b.countries).join(', ')));
+  if (b.buried) parts.push('מקום קבורה: ' + bioLink(b.buried, ['places']));
+  if (arr(b.countries).length) parts.push(arr(b.countries).map(x => bioLink(x, ['places'])).join(', '));
   const text = b.summary || b.biographyShort || '';
   const more = [];
   if (arr(b.roles).length) more.push('<div><b>תפקידים:</b> ' + esc(arr(b.roles).join(' · ')) + '</div>');
-  if (names(b.teachers).length) more.push('<div><b>רבותיו:</b> ' + names(b.teachers).slice(0, 8).join(' · ') + '</div>');
-  if (names(b.students).length) more.push('<div><b>תלמידיו:</b> ' + names(b.students).slice(0, 8).join(' · ') + '</div>');
-  if (arr(b.family).length) more.push('<div><b>משפחה:</b> ' + arr(b.family).slice(0, 8).map(f => esc((f.relation ? f.relation + ': ' : '') + (f.name || ''))).join(' · ') + '</div>');
+  if (names(b.teachers).length) more.push('<div><b>רבותיו:</b> ' + names(b.teachers).slice(0, 20).join(' · ') + '</div>');
+  if (names(b.students).length) more.push('<div><b>תלמידיו:</b> ' + names(b.students).slice(0, 20).join(' · ') + '</div>');
+  if (arr(b.family).length) more.push('<div><b>משפחה:</b> ' + arr(b.family).slice(0, 8).map(f => (f.relation ? esc(f.relation) + ': ' : '') + bioLink(f.name || '')).join(' · ') + '</div>');
   if (arr(b.works).length) more.push('<div><b>חיבורים:</b> ' + arr(b.works).slice(0, 10).map(w => esc(w.title || '')).filter(Boolean).join(' · ') + '</div>');
   if (b.remember) more.push('<div><b>לזכור:</b> ' + esc(b.remember) + '</div>');
   const src = arr(b.sources).map(s => {
@@ -53,7 +65,7 @@ function biographyHtml(b){
     <div class="field-label" style="margin-top:0;">📜 ממאגר הביוגרפיות של אוצריא</div>
     ${parts.length ? `<div class="mini-note" style="margin:0 0 6px;">${parts.join(' · ')}</div>` : ''}
     ${text ? `<p style="margin:0;">${esc(text)}</p>` : ''}
-    ${more.length ? `<details style="margin-top:6px;"><summary style="cursor:pointer;">עוד פרטים</summary><div class="mini-note" style="margin-top:4px;line-height:1.7;">${more.join('')}</div></details>` : ''}
+    ${more.length ? `<details open style="margin-top:6px;"><summary style="cursor:pointer;">רבותיו, תלמידיו, משפחה וחיבורים</summary><div class="mini-note" style="margin-top:4px;line-height:1.7;">${more.join('')}</div></details>` : ''}
     ${credit ? `<div class="mini-note" style="margin-top:6px;opacity:.75;">${credit}</div>` : ''}
   </div>`;
 }

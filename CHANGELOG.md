@@ -2,6 +2,22 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 7.3.0 — ה׳ בטבת תשפ״ז (15/12/2026)
+
+**פרה אדומה, עשר המכות, המבול, נגעים, מקומות ופרעה**
+
+* מדריך חדש: פרה אדומה (מסכת פרה) — הפרה וכשרותה, הכהן השורף, השריפה, האפר ומי חטאת, ההזאה והפרות שנעשו; 19 ערכים, כל ציטוט נבדק מול המשנה ([#1001](https://github.com/Hadabadra/madaei-hatanach/issues/1001))
+* עשר המכות: כרטיס לכל מכה, ומשך המכות לכל השיטות — רש״י, שמות רבה והמשנה בעדויות ([#993](https://github.com/Hadabadra/madaei-hatanach/issues/993))
+* המבול: מידות התיבה ומבנה שלוש הקומות, הצוהר (חלון או אבן טובה), מאה ועשרים שנות בנייה, הנחיתה על הרי אררט ושנה תמימה בתיבה ([#979](https://github.com/Hadabadra/madaei-hatanach/issues/979))
+* נגעים: כל אחד ממצבי ״עשרה בתים״ בכרטיס משלו ([#999](https://github.com/Hadabadra/madaei-hatanach/issues/999)); כרטיס לכל מרכיב בטהרת המצורע והסבר המעשה ([#1000](https://github.com/Hadabadra/madaei-hatanach/issues/1000)); ציור סדר המראות לשתי השיטות — רבי מאיר וחכמים ([#997](https://github.com/Hadabadra/madaei-hatanach/issues/997))
+* מקומות: שיחור — הנילוס או נחל מצרים ([#1007](https://github.com/Hadabadra/madaei-hatanach/issues/1007)); אבה — כל הפירושים, וכרטיסי מושגים: ים, ימה, אגם, נחל, נהר, יאור ([#1008](https://github.com/Hadabadra/madaei-hatanach/issues/1008)); קירומיון — כל ההצעות, בלי הכרעה ([#1009](https://github.com/Hadabadra/madaei-hatanach/issues/1009)); רומי כמקום ([#977](https://github.com/Hadabadra/madaei-hatanach/issues/977))
+* פרעה: שמות הפרעונים לפי ספר הישר ולפי החוקרים (מסומן לא אומת); תוקן — בתיה הופיעה בטעות כאמו, והיא בתו ([#982](https://github.com/Hadabadra/madaei-hatanach/issues/982))
+* שפופרת: המקור מביצה לד ע״א, וקישור למדריך פרה אדומה ([#1002](https://github.com/Hadabadra/madaei-hatanach/issues/1002))
+* ביוגרפיות בכרטיסי החכמים: רבותיו, תלמידיו, משפחה ומקום קבורה — לחיצים לכרטיסים, ופתוחים בכרטיס עצמו ([#976](https://github.com/Hadabadra/madaei-hatanach/issues/976))
+* תוקן: במדריכי המסכתות הופיעה התווית ״daf״ — עכשיו ״פרק״ או ״דף״
+
+_נארז ע״י: C_
+
 ## 7.2.1 — ה׳ בטבת תשפ״ז (15/12/2026)
 
 **תיקון פרסום**

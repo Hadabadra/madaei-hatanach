@@ -45,6 +45,7 @@ const CATEGORIES = [
   { id: 'yehoshua', label: 'יהושע — נחלות וערי מקלט', icon: '🗺️', loaderPath: 'guides/yehoshua/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #824 מדריך ייעודי
   { id: 'mishkan', label: 'שמות — המשכן וכליו', icon: '🕎', loaderPath: 'guides/mishkan/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #941 מדריך ייעודי
   { id: 'avodah-zarah', label: 'עבודה זרה — אלילים ופולחן זר', icon: '🗿', loaderPath: 'guides/avodah-zarah/data/_loader.html', noIdentify: true },   // #956 מדריך ייעודי
+  { id: 'parah', label: 'פרה אדומה', icon: '🐄', loaderPath: 'guides/parah/data/_loader.html', noIdentify: true, unitKind: 'פרק' },   // #1001 מדריך ייעודי
   { id: 'archaeology', label: 'ארכיאולוגיה יהודית', icon: '🏺', loaderPath: 'guides/archaeology/data/_loader.html' },
 ];
 
@@ -80,7 +81,7 @@ const CAT_ICON_IMG = {
   'yechezkel': 'icon/masechtot/yechezkel.png',
   'bamidbar': 'icon/masechtot/bamidbar.png',
   'yehoshua': 'icon/masechtot/yehoshua.png',
-  'mishkan': 'icon/masechtot/mishkan.png', 'avodah-zarah': 'icon/masechtot/avodah-zarah.png',
+  'mishkan': 'icon/masechtot/mishkan.png', 'avodah-zarah': 'icon/masechtot/avodah-zarah.png', 'parah': 'icon/masechtot/parah.png',
   archaeology: 'icon/cats/archaeology.png',
 };
 
