@@ -44,6 +44,20 @@
             entryModalInner.appendChild(box);
           }
         }
+        // #1018 — ״מראות תורה״ למקום המדויק (בקשת המפתח בפורום, 14/12/2026: לא רק המסכת אלא המשנה/העמוד).
+        // רק בכרטיסי מדריכי המסכתות והספרים (לא בכרטיסי חכמים — שם מאות מראי מקום).
+        const cat2 = (typeof catIdOfEntry === 'function' && catIdOfEntry(entry)) || (typeof currentGuideCat !== 'undefined' && currentGuideCat && currentGuideCat.id) || '';
+        if (entry && !/^(people|places|animal|flora|domem|amoraim|umot|arachin)$/.test(cat2) && typeof studyRefPartsOf === 'function'
+            && typeof entryModalInner !== 'undefined' && !entryModalInner.querySelector('.marot-links')){
+          const locs = marotLocsOf(studyRefPartsOf(entry));
+          if (locs.length){
+            const box = document.createElement('div');
+            box.className = 'marot-links mini-note'; box.style.marginTop = '.6em';
+            box.innerHTML = '<b>🧊 המחשה בתוסף ״מראות תורה״:</b> ' + locs.map(l =>
+              '<button type="button" class="hm-btn" data-marot-book="' + esc(l.bookId) + '" data-marot-ref="' + esc(l.currentRef) + '">' + esc(l.label) + ' ›</button>').join(' ');
+            entryModalInner.appendChild(box);
+          }
+        }
       } catch(_){}
       return r;
     };
@@ -52,6 +66,32 @@
   document.addEventListener('click', ev => {
     const b = ev.target && ev.target.closest && ev.target.closest('[data-hm-id]');
     if (!b) return; ev.preventDefault(); ev.stopPropagation(); openHm(b.dataset.hmId);
+  }, true);
+
+  // מראי מקום במשנה ובבבלי → {bookId, currentRef} בפורמט שמראות תורה מקבל (לשונית אודות ← מפתחים שלו)
+  function marotLocsOf(parts){
+    const names = (typeof MASECHTOT_SEDARIM !== 'undefined') ? [].concat(...MASECHTOT_SEDARIM.map(x => x.list)) : [];
+    const nameRe = names.length ? names.slice().sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') : '[^\\s,]+(?: [^\\s,]+)?';
+    const mRe = new RegExp('^משנה,?\\s+(' + nameRe + ')\\s+([א-ת]{1,3}),\\s*([א-ת]{1,3})');
+    const bRe = new RegExp('^(?:תלמוד )?בבלי,?\\s+(' + nameRe + ')\\s+(?:דף\\s+)?([א-ת]{1,4})\\s*(ע"?[אב]|ע״[אב]|[.:])');
+    const out = [], seen = new Set();
+    (parts || []).forEach(p0 => {
+      const p = String(p0 || '').replace(/[\u0591-\u05C7]/g, '').trim();
+      let m = mRe.exec(p), l = null;
+      if (m) l = { bookId: 'משנה ' + m[1], currentRef: m[1] + ', ' + m[2] + ', ' + m[3], label: 'משנה ' + m[1] + ' ' + m[2] + ', ' + m[3] };
+      else if ((m = bRe.exec(p))){ const side = /ב|:/.test(m[3]) ? ':' : '.'; l = { bookId: m[1], currentRef: m[1] + ' ' + m[2] + side, label: m[1] + ' ' + m[2] + side }; }
+      if (l && !seen.has(l.currentRef)){ seen.add(l.currentRef); out.push(l); }
+    });
+    return out.slice(0, 3);
+  }
+  window.marotLocsOf = marotLocsOf;
+  document.addEventListener('click', async ev => {
+    const b = ev.target && ev.target.closest && ev.target.closest('[data-marot-ref]');
+    if (!b) return; ev.preventDefault(); ev.stopPropagation();
+    const p = (typeof marotTorahPlugin === 'function') ? await marotTorahPlugin() : null;
+    if (!p){ if (typeof offerStorePage === 'function') offerStorePage('marot'); return; }
+    Otzaria.call('plugin.openOther', { pluginId: p.pluginId, param: { bookId: b.dataset.marotBook, currentRef: b.dataset.marotRef, source: PLUGIN_DISPLAY_NAME } })
+      .catch(() => Otzaria.call('ui.showError', { message: 'לא ניתן לפתוח את "' + p.name + '" כרגע.' }).catch(() => {}));
   }, true);
 
   // ---- סרגל המדריך: מחברת עירובין + הערך של המסכת באנצ׳ תורנית ----
