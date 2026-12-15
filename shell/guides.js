@@ -558,7 +558,9 @@ function renderGuideGrid(filterText){
   let html = '';
   if (groupByCat){
     // 6.18.0 (#674): כל קטגוריה ניתנת לכיווץ לשם בלבד — לחיצה על הכותרת מכווצת/מרחיבה
-    const collapsed = guideCollapsedSet();
+    // 7.2.0 (#1003): ברירת המחדל בכל המדריכים — הכול מכווץ (עד שהמשתמש פותח קטגוריה; הבחירה נשמרת)
+    let collapsed = guideCollapsedSet();
+    try { if (localStorage.getItem(guideCollapsedKey()) === null) collapsed = new Set(cats.map(c => c.id).concat('__other')); } catch(e){}
     let firstHead = true;
     cats.forEach(c => {
       const items = list.filter(e => inGuideCat(e, c.id));
@@ -571,7 +573,14 @@ function renderGuideGrid(filterText){
       html += `</div>`;
     });
     const uncategorized = list.filter(e => !cats.some(c => c.id === e.cat));
-    uncategorized.forEach(entry => { html += entryCardHTML(entry); flatIdx.push(entry); });
+    // 7.2.0 (#1003): ״השורה האחרונה״ — ערכים בלי קטגוריה — מקבלת גם היא כותרת מתכווצת
+    if (uncategorized.length){
+      const isC = collapsed.has('__other');
+      html += `<div class="entry-section-head sec-toggle${isC ? ' collapsed' : ''}" data-sec="__other" role="button" tabindex="0" aria-expanded="${!isC}" title="לחיצה: ${isC ? 'הרחבה' : 'כיווץ לשם בלבד'}"><span class="sec-chevron" aria-hidden="true">${isC ? '◂' : '▾'}</span><span class="entry-section-num"></span><h3>שונות</h3><span class="entry-section-count">${uncategorized.length}</span></div>`;
+      html += `<div class="entry-section-body${isC ? ' collapsed' : ''}" data-sec-body="__other">`;
+      uncategorized.forEach(entry => { html += entryCardHTML(entry); flatIdx.push(entry); });
+      html += `</div>`;
+    }
   } else {
     list.forEach(entry => { html += entryCardHTML(entry); flatIdx.push(entry); });
   }
@@ -683,7 +692,14 @@ guideBackBtn.addEventListener('click', closeGuideView);
 guideSearchBox.addEventListener('input', () => renderGuideGrid(guideSearchBox.value));
 // 6.18.0 (#674): מצב הכיווץ נשמר לכל מדריך בנפרד
 function guideCollapsedKey(){ return 'mh_collapsed_' + ((currentGuideCat && currentGuideCat.id) || 'x'); }
-function guideCollapsedSet(){ try { return new Set(JSON.parse(localStorage.getItem(guideCollapsedKey()) || '[]')); } catch(e){ return new Set(); } }
+function guideCollapsedSet(){
+  try {
+    const v = localStorage.getItem(guideCollapsedKey());
+    // 7.2.0 (#1003): אין בחירה שמורה = הכול מכווץ (ברירת המחדל) — לפי הכותרות שבמסך
+    if (v === null) return new Set([...guideGrid.querySelectorAll('.sec-toggle')].map(h => h.dataset.sec));
+    return new Set(JSON.parse(v || '[]'));
+  } catch(e){ return new Set(); }
+}
 function guideCollapsedSave(set){ try { localStorage.setItem(guideCollapsedKey(), JSON.stringify([...set])); } catch(e){} }
 guideGrid.addEventListener('click', ev => {
   // 6.21.0 (#755): ⓘ בכותרת הקטגוריה — הסבר מקיף, בלי לכווץ
