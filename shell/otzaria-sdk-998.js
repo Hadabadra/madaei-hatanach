@@ -493,6 +493,8 @@ const STORE_PLUGINS = {
   hamchashot:{ id: 'hamchashot', name: 'לוח המחשות', url: 'https://otzaria.org/forum/topic/3307' },
   // 11/12/2026 — ״דורות הנבואה״: תוסף של מפתח אחר, בהכנה (עדיין לא בחנות ובלי מזהה ידוע). מזוהה לפי השם
   // ברשימת התוספים המותקנים; כשיפורסם — להוסיף כאן id ו-store. לא לוקחים ממנו חומר — רק קישור.
+  // 7.1.0 (#1011) — «המקרא כמסורה»: ״קורא הדורות״ (סדר הדורות לפי הפסוקים) — מקור להשלמות בשנות דור ודור
+  mikra:   { id: 'org.bshlomecha.mikra-kemasora', name: 'המקרא כמסורה', store: '6ad5db0ee10acf2cfe1d42cb' },
   dorot:   { id: '', nameRe: /דורות\s*ה?נבואה/, name: 'דורות הנבואה', pending: true },
 };
 async function openStorePlugin(key, param){

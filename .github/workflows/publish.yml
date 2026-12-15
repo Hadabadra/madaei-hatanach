@@ -271,6 +271,20 @@ jobs:
           files: ${{ steps.fallback.outputs.file }}
           body_path: release-notes.md
 
+      # 7.1.0 (#973) — ״עינים למקרא כמפרש״: מסד ספרים אישי לאוצריא 0.9.99 (שורה לכל פסוק, בחלונית המפרשים).
+      # המשתמש מצרף: הגדרות ← ספרייה ← ״מסדי ספרים אישיים״ ← ״הוסף קובץ מסד״.
+      - name: מסד ״עינים למקרא כמפרש״ — צירוף ל-Release
+        if: steps.meta.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -e
+          node tools/commentary-db/dump-verses.js
+          python3 tools/commentary-db/build.py einayim-lamikra.db
+          gh release upload "$TAG" einayim-lamikra.db --clobber --repo "$GITHUB_REPOSITORY"
+
       # ״עינים למקרא+״ — אותה חבילה עם אריחי מפה אופליין (guides/places/tiles,
       # ~55MB). האריחים אינם בגיט, ולכן נמשכים מחבילת ה-offlinemaps האחרונה
       # שצורפה ל-Release קודם, ומוזרקים לחבילה של הגרסה הנוכחית. אותם שינויי

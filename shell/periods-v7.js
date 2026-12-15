@@ -74,7 +74,8 @@ function pv7ContextHTML(e){
   if (!rows.length) return '';
   return `<h3 style="margin-top:1em;">מי עמד בראש ${Y.by ? esc(Y.by) : 'בשנת ' + esc(periodYearStr(Y.y))}</h3>`
     + `<table class="pv7-ctx" style="border-collapse:collapse;">${rows.join('')}</table>`
-    + `<p class="mini-note">${KS_NOTE} שנות השליטים בבית שני — בקירוב, לפי ספרי ההיסטוריה.</p>`;
+    // #991 — ההערה על חשבון שנות המלכים רק כשיש מלכים בטבלה, וההערה על שליטי בית שני רק כשיש שליטים
+    + ((w.judah.length || w.israel.length || w.rulers.length) ? `<p class="mini-note">${(w.judah.length || w.israel.length) ? KS_NOTE : ''}${w.rulers.length ? ' שנות השליטים בבית שני — בקירוב, לפי ספרי ההיסטוריה.' : ''}</p>` : '');
 }
 function pv7EventExtrasHTML(ev){
   const e = ev.e;

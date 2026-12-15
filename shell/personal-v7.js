@@ -18,6 +18,8 @@ function renderPersonalAbout(){
   <p>מסמנים מילה או פסקה בקורא של אוצריא ובוחרים ״זיהוי בעינים למקרא״ (בתפריט הלחיצה הימנית או בכפתור שבסרגל) — והתוסף מציג את הערכים שנמצאו בה. בהגדרות אפשר לבחור אם לזהות אוטומטית עם הסימון, ואילו כפתורים יופיעו באוצריא.</p>
   <h3>שנות דור ודור, ערך היום ועוד</h3>
   <p>״שנות דור ודור״ מסדר את התקופות מבריאת העולם ועד סוף ימי הגאונים, עם כרטיס לכל מאורע ולכל מלחמה — ובו המנהיג, המלכים, הנביאים והאויבים של אותה שנה. ״ערך היום״ מציג את מה שאירע בתאריך העברי של היום. יש גם עץ משפחה, מפה, מחשבון מטבעות ומידות, וייצוא כרטסת למגיד שיעור.</p>
+  <h3>עינים למקרא כמפרש על הפסוקים</h3>
+  <p>מאוצריא 0.9.99 אפשר לראות את ערכי התוסף בחלונית המפרשים של כל פסוק, כ״עינים למקרא על <ספר>״: לכל פסוק — האישים, המקומות, בעלי החיים, הצמחים והחפצים שבו. מורידים את <a href="https://github.com/Hadabadra/madaei-hatanach/releases/latest/download/einayim-lamikra.db" target="_blank" rel="noopener">קובץ המסד einayim-lamikra.db</a> (מתעדכן בכל גרסה), ובאוצריא: הגדרות ← ספרייה ← ״מסדי ספרים אישיים״ ← ״הוסף קובץ מסד״.</p>
   <h3>מקורות ונאמנות</h3>
   <p>המקורות הם התנ״ך, דברי חז״ל והמפרשים, וספרי עזר שבספריית אוצריא. כל ציטוט נבדק מול הנוסח. מידע שלא היה אפשר לאמת — נכנס ומסומן ״לא אומת״, כדי שמי שמכיר יוכל לתקן; מראה מקום או ציטוט לא נכתבים אם לא נמצאו בפועל. הנתונים נכתבו בסיוע בינה מלאכותית, ולכן חשוב מאוד לדווח על כל טעות.</p>
   <h3>עריכה, דיווח ושיתוף</h3>
@@ -26,6 +28,15 @@ function renderPersonalAbout(){
      <button type="button" class="panel-btn secondary" id="pAboutGh">GitHub — קוד המקור</button></p>
   <p class="p-copy">${esc(EXPORT_CREDIT.line1)}<br>להורדת התוסף: <a href="${esc(st)}" target="_blank" rel="noopener">חנות התוספים של אוצריא</a> · <a href="${esc(gh)}" target="_blank" rel="noopener">GitHub</a><br>
   פיתוח: Hadabadra (חד בדרא), חיים אליעזר שלמה, ושותפים נוספים בגיטהאב. הטקסטים נכתבו ונערכו בסיוע בינה מלאכותית.</p>
+  <h3>קרדיטים</h3>
+  <ul class="p-credits">
+    <li>ספר ״סדר הדורות״ (ר׳ יחיאל היילפרין), ״סדר עולם רבה״, ״אגרת רב שרירא גאון״ וכל ספרי העזר — מתוך <a href="https://github.com/Sivan22/otzaria-library" target="_blank" rel="noopener">ספריית אוצריא</a>.</li>
+    <li>שנות המאורעות לפי הפסוקים — «קורא הדורות» בתוסף <a href="https://otzaria.org/plugins/6ad5db0ee10acf2cfe1d42cb" target="_blank" rel="noopener">«המקרא כמסורה»</a> (Bshlomecha).</li>
+    <li>חלק מהביוגרפיות — התוסף <a href="https://otzaria.org/plugins/6a3b41de42427e3be09afcba" target="_blank" rel="noopener">״ביוגרפיות״</a> (יאיר דניאל).</li>
+    <li>מנוע שמות הקודש — התוסף ״שומר השם״, ברשות מחברו.</li>
+    <li>נוסחי המקורות לבדיקת הציטוטים — <a href="https://www.sefaria.org" target="_blank" rel="noopener">ספריא</a>; תמונות ברישיון חופשי — <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">ויקישיתוף</a> ו-Openverse, עם קרדיט בכל תמונה.</li>
+    <li>מפות — OpenStreetMap ותורמיו; מפות אופליין — Planetiler/OpenMapTiles.</li>
+  </ul>
 </div>`);
   const open = url => { try { if (window.Otzaria && Otzaria.call) return Otzaria.call('app.openUrl', { url }); } catch(_){} window.open(url, '_blank'); };
   personalBody.querySelectorAll('.p-about a[href^="http"]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); open(a.href); }));

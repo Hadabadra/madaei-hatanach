@@ -52,7 +52,9 @@ function linkifyEntryNames(root, self, selfCat){
   nodes.forEach(n => {
     const s = n.nodeValue;
     const words = [];
-    s.replace(/[א-ת][א-ת׳״'"]*[א-ת]|[א-ת]/g, (m, i) => { words.push({ t: m, i, n: normalizeHeb(m) }); return m; });
+    // #984 — שורת קרדיט (״מתוך תוסף ״ביוגרפיות״ של יאיר דניאל…״) אינה שם בתנ״ך: לא מקשרים בתוכה
+    const skip = []; s.replace(/\(?מתוך (?:ה)?תוסף[^)·]*\)?/g, (m, i) => { skip.push([i, i + m.length]); return m; });
+    s.replace(/[א-ת][א-ת׳״'"]*[א-ת]|[א-ת]/g, (m, i) => { if (!skip.some(r => i >= r[0] && i < r[1])) words.push({ t: m, i, n: normalizeHeb(m) }); return m; });
     const hits = [];
     for (let i = 0; i < words.length; i++){
       for (let L = Math.min(xlinkMaxLen, words.length - i); L >= 1; L--){

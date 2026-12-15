@@ -2,6 +2,19 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 7.1.0 — ד׳ בטבת תשפ״ז (14/12/2026)
+
+**סדר הדורות במלואו, השוואה ל«המקרא כמסורה», עינים למקרא כמפרש**
+
+* ספר ״סדר הדורות״ במלואו: כל ערכי ״סדר תנאים ואמוראים״ — 258 חכמים נוספים קושרו לערכם בספר, ו-1,720 חכמים שלא היה להם כרטיס נוספו בקטגוריה ״חכמים נוספים מסדר הדורות״; ״אישים״ (1,082 מחברים) ו״סדר ספרים״ (2,256 ספרים) כקטגוריות במדריך החכמים; ובכל תקופה ב״שנות דור ודור״ — כל השנים שיש להן ערך בספר, עם פתיחת הספר באותה שנה ([#1012](https://github.com/Hadabadra/madaei-hatanach/issues/1012))
+* השוואה ל«קורא הדורות» שבתוסף «המקרא כמסורה» (Bshlomecha): 627 מאורעות לפי הפסוקים נוספו לתקופות, ושנות לידה ופטירה ל-35 אישים — עם קרדיט וכפתור לתוסף; דוח ההשוואה בגיט (docs/השוואה-סדר-הדורות-המקרא-כמסורה.md) ([#1011](https://github.com/Hadabadra/madaei-hatanach/issues/1011))
+* עינים למקרא כמפרש על הפסוקים (אוצריא 0.9.99): קובץ מסד einayim-lamikra.db מצורף לכל גרסה — מצרפים בהגדרות ← ספרייה ← ״מסדי ספרים אישיים״, וערכי התוסף מופיעים בחלונית המפרשים של כל פסוק; הסבר בלשונית ״אודות״ ([#973](https://github.com/Hadabadra/madaei-hatanach/issues/973))
+* קרדיטים בסוף לשונית ״אודות״ — כל המקורות והמאגרים שמהם נלקח חומר ([#994](https://github.com/Hadabadra/madaei-hatanach/issues/994))
+* מראי מקום בתוך הכרטיסים (״מקור: בראשית מז, כח; נ, יג״) לחיצים בכל הכרטיסים ([#980](https://github.com/Hadabadra/madaei-hatanach/issues/980)); טבלה רחבה נפתחת בחלון רחב ([#978](https://github.com/Hadabadra/madaei-hatanach/issues/978)); הערת חשבון המלכים רק בכרטיס שיש בו מלכים ([#991](https://github.com/Hadabadra/madaei-hatanach/issues/991))
+* תיקוני תוכן מדיווחים: איל — אייל אדום ([#985](https://github.com/Hadabadra/madaei-hatanach/issues/985)–[#989](https://github.com/Hadabadra/madaei-hatanach/issues/989)), פרעה ([#982](https://github.com/Hadabadra/madaei-hatanach/issues/982)), אורי בן חור ([#983](https://github.com/Hadabadra/madaei-hatanach/issues/983)), צרפית ([#1010](https://github.com/Hadabadra/madaei-hatanach/issues/1010)), מערת המכפלה ([#1006](https://github.com/Hadabadra/madaei-hatanach/issues/1006)), אדם הראשון ([#1005](https://github.com/Hadabadra/madaei-hatanach/issues/1005)), מות יעקב — קישור למערת המכפלה ([#992](https://github.com/Hadabadra/madaei-hatanach/issues/992)), קרדיט ״ביוגרפיות״ בלי קישור שגוי לדניאל ([#984](https://github.com/Hadabadra/madaei-hatanach/issues/984))
+
+_נארז ע״י: C_
+
 ## 7.0.0 — ב׳ בטבת תשפ״ז (12/12/2026)
 
 **גרסה 7 — שנות דור ודור מחדש, כל המקדשות, אזור אישי חדש**
