@@ -25,6 +25,9 @@ ENTRIES = [
  {'name': 'מראות נגעים — שניים שהן ארבעה', 'cat': 'marot', 'daf': 'א', 'aliases': ['בהרת', 'שאת', 'עזה כשלג', 'כסיד ההיכל'], 'svg': 'marot',
   'explanation': 'מראות נגעים שניים שהן ארבעה: בהרת — עזה כשלג, ושנייה לה כסיד ההיכל; שאת — כקרום ביצה, ושנייה לה כצמר לבן. ארבעת המראות מצטרפים זה עם זה.',
   'src': [m(1, 1, 'מראות נגעים שנים שהן ארבעה', 30), r(1, 'וארבעה מראות יש בצרעת', 40), r(1, 'ארבע מראות נגעים אלו כלן מצטרפין', 20)]},
+ {'name': 'סדר המראות — שתי השיטות', 'cat': 'marot', 'daf': 'א', 'aliases': ['רבי מאיר וחכמים', 'כקרום ביצה', 'כצמר לבן'], 'svg': 'marot2',
+  'explanation': 'בבהרת אין מחלוקת: עזה כשלג, ושנייה לה כסיד ההיכל. בשאת נחלקו: לרבי מאיר — השאת כקרום ביצה ושנייה לה כצמר לבן; לחכמים — השאת כצמר לבן ושנייה לה כקרום ביצה. הציור מראה את סדר המראות לכל שיטה, מן הלבן העז אל הכהה (#997).',
+  'src': [m(1, 1, 'והשאת כקרום ביצה', 30)]},
  {'name': 'הפתוך', 'cat': 'marot', 'daf': 'א', 'aliases': ['אדמדם', 'יין המזוג בשלג'],
   'explanation': 'מראה לבן שמעורבת בו אדמומיות — ״פתוך״. רבי ישמעאל: הפתוך שבשלג כיין המזוג בשלג, והפתוך שבסיד כדם המזוג בחלב.',
   'src': [m(1, 2, 'הפתוך שבשלג', 30), r(1, 'היה במראה הלבן מארבע מראות אלו מקצת אדמומיות', 24)]},
@@ -129,6 +132,19 @@ ENTRIES = [
 
 _F = 'font-family="sans-serif" direction="rtl"'
 SVG = {
+ 'marot2': f'''<svg viewBox="0 0 420 230" {_F}><rect width="420" height="230" fill="#fbf7ee"/>
+<text x="210" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#5a3e1b">סדר המראות — רבי מאיר וחכמים (סכמטי)</text>
+<g font-size="11" text-anchor="middle" fill="#3a2a10">
+<text x="315" y="46" font-weight="700" font-size="12">רבי מאיר</text><text x="105" y="46" font-weight="700" font-size="12">חכמים</text>
+<rect x="250" y="56" width="130" height="30" rx="5" fill="#ffffff" stroke="#c9b48a"/><text x="315" y="75">1. בהרת — כשלג</text>
+<rect x="250" y="94" width="130" height="30" rx="5" fill="#f3f1ea" stroke="#c9b48a"/><text x="315" y="113">2. סיד ההיכל</text>
+<rect x="250" y="132" width="130" height="30" rx="5" fill="#ece6d6" stroke="#c9b48a"/><text x="315" y="151">3. שאת — קרום ביצה</text>
+<rect x="250" y="170" width="130" height="30" rx="5" fill="#e6e0cf" stroke="#c9b48a"/><text x="315" y="189">4. צמר לבן</text>
+<rect x="40" y="56" width="130" height="30" rx="5" fill="#ffffff" stroke="#c9b48a"/><text x="105" y="75">1. בהרת — כשלג</text>
+<rect x="40" y="94" width="130" height="30" rx="5" fill="#f3f1ea" stroke="#c9b48a"/><text x="105" y="113">2. סיד ההיכל</text>
+<rect x="40" y="132" width="130" height="30" rx="5" fill="#e6e0cf" stroke="#c9b48a"/><text x="105" y="151">3. שאת — צמר לבן</text>
+<rect x="40" y="170" width="130" height="30" rx="5" fill="#ece6d6" stroke="#c9b48a"/><text x="105" y="189">4. קרום ביצה</text>
+<text x="210" y="220" font-size="10" fill="#7a6a50">הגוונים להמחשה בלבד — המשנה נגעים א, א</text></g></svg>''',
  'marot': f'''<svg viewBox="0 0 420 210" {_F}><rect width="420" height="210" fill="#fbf7ee"/>
 <text x="210" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#5a3e1b">ארבעה מראות — מן העז אל הכהה (סכמטי)</text>
 <g font-size="11" text-anchor="middle" fill="#3a2a10">
