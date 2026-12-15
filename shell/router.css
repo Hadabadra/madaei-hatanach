@@ -2411,3 +2411,6 @@ button, .card, .chip, .tool-btn, #guideChips, #guideEraChips, #talmudViewBar, #g
 [data-cards-long] .entry-card .entry-card-desc { -webkit-line-clamp: unset; display: block; overflow: visible; font-size: .9em; line-height: 1.55; }
 .entry-card-long { margin-top: .45em; font-size: .88em; line-height: 1.5; color: var(--color-on-surface); }
 .entry-card-long .ecl-row + .ecl-row { margin-top: .25em; }
+
+/* 7.2.0 (#1020): הודעה — צירוף צילום מסך תקול כעת */
+.report-img-broken { margin: .5em 0; padding: .5em .75em; border-radius: var(--radius-sm); background: var(--color-surface-container-high); color: var(--color-on-surface); font-size: .9em; line-height: 1.5; }
