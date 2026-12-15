@@ -94,6 +94,38 @@
       .catch(() => Otzaria.call('ui.showError', { message: 'לא ניתן לפתוח את "' + p.name + '" כרגע.' }).catch(() => {}));
   }, true);
 
+  // ---- 7.2.0 (#975, #976): חיבורי החכם — לחיצים לספר בספריית אוצריא (library.findBooks) ----
+  const workCache = new Map();
+  async function findWorkBook(w){
+    const q = String(w || '').replace(/[״"׳']/g, m => m).replace(/\s*\(.*?\)\s*/g, ' ').replace(/^ספר\s+/, '').trim();
+    if (!q || !(window.Otzaria && Otzaria.call)) return null;
+    if (workCache.has(q)) return workCache.get(q);
+    let hit = null;
+    try {
+      const res = await Otzaria.call('library.findBooks', { query: q, limit: 8 });
+      const list = (res && res.data !== undefined ? res.data : res) || [];
+      const n = t => String(t || '').replace(/[״"׳'\u0591-\u05C7]/g, '').replace(/\s+/g, ' ').trim();
+      hit = list.find(b => n(b.title) === n(q)) || list.find(b => n(b.title).indexOf(n(q)) === 0) || null;
+    } catch(e){}
+    workCache.set(q, hit); return hit;
+  }
+  function worksLinkify(root){
+    (root || document).querySelectorAll('.work-item[data-work]:not([data-checked])').forEach(async el => {
+      el.dataset.checked = '1';
+      const b = await findWorkBook(el.dataset.work);
+      if (!b) { el.title = 'החיבור לא נמצא בספריית אוצריא'; return; }
+      el.classList.add('work-link'); el.setAttribute('role', 'button'); el.tabIndex = 0;
+      el.title = 'פתיחת ״' + (b.title || b.bookId) + '״ בספריית אוצריא';
+      el.addEventListener('click', () => { if (typeof openInReader === 'function') openInReader(b.bookId, ''); else Otzaria.call('reader.open', { bookId: b.bookId }).catch(() => {}); });
+    });
+  }
+  window.worksLinkify = worksLinkify;
+  if (typeof openEntryDetail === 'function'){
+    const _o2 = openEntryDetail;
+    openEntryDetail = function(){ const r = _o2.apply(this, arguments); setTimeout(() => { try { worksLinkify(typeof entryModalInner !== 'undefined' ? entryModalInner : document); } catch(_){} }, 50); return r; };
+    if (_o2.__orig) openEntryDetail.__orig = _o2.__orig;
+  }
+
   // ---- סרגל המדריך: מחברת עירובין + הערך של המסכת באנצ׳ תורנית ----
   function barButton(id, label, title, onClick){
     const bar = document.getElementById('guideViewBar'); if (!bar) return null;

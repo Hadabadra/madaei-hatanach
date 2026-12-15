@@ -2418,3 +2418,4 @@ button, .card, .chip, .tool-btn, #guideChips, #guideEraChips, #talmudViewBar, #g
 /* 7.2.0 (#1016, #1017): קישורים ל״אנצ׳ תורנית״ ול״מחברת עירובין״ */
 .hm-links .hm-btn { background: var(--color-surface-container-high); color: var(--color-primary); border: none; border-radius: var(--radius-pill); padding: .15em .7em; margin: .15em .1em; cursor: pointer; font: inherit; }
 .hm-links .hm-btn:hover { background: var(--color-hover); }
+.work-item.work-link { color: var(--color-primary); cursor: pointer; text-decoration: underline dotted; text-underline-offset: .2em; }

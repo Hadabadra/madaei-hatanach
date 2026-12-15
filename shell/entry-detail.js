@@ -470,7 +470,8 @@ function renderEntryDetailHTML(entry, catIdOverride){
     if (entry.yeshiva) html += `<div class="field-label">מקום לימוד (ישיבה)</div><p>${placeLinkedText(entry.yeshiva)}</p>`;
   }
   // #749/#733: חיבוריו של חכם (גאונים וסבוראים)
-  if (Array.isArray(entry.works) && entry.works.length) html += `<div class="field-label">חיבוריו</div><ul class="works-list">${entry.works.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`;
+  // 7.2.0 (#975, #976): כל חיבור לחיץ — נפתח בספריית אוצריא כשהוא קיים בה (shell/plugin-links.js: worksLinkify)
+  if (Array.isArray(entry.works) && entry.works.length) html += `<div class="field-label">חיבוריו</div><ul class="works-list">${entry.works.map(w => `<li><span class="work-item" data-work="${esc(w)}">${esc(w)}</span></li>`).join('')}</ul>`;
   // #680: מקום קבורה לחכמי התלמוד
   if (entry.burial) html += `<div class="field-label">מקום קבורה</div><p>${placeLinkedText(entry.burial)}</p>`;
   // #750: מקומות קבורה — כל שיטה עם מקור לחיץ, מפה קטנה, קישור למפות ולתמונות המקום (guides/_shared/burials.js)
