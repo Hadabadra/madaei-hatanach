@@ -1063,6 +1063,8 @@ function openPersonalArea(tab){
   document.querySelectorAll('#personalTabs .ptab').forEach(b => {
     b.classList.toggle('active', b.dataset.ptab === activePersonalTab);
   });
+  // 7.2.0 (#1023): זוכרים אם היה מדריך פתוח — סגירת האזור האישי מחזירה אליו ולא לדף הבית
+  if (!personalView.classList.contains('open')) window.__personalFromGuide = guideView.classList.contains('open');
   landing.style.display = 'none';
   guideView.classList.remove('open');
   resultsOverlay.classList.remove('open');
@@ -1073,6 +1075,7 @@ function openPersonalArea(tab){
 function closePersonalArea(){
   returnSettingsPanel();
   personalView.classList.remove('open');
+  if (window.__personalFromGuide){ window.__personalFromGuide = false; guideView.classList.add('open'); return; }
   landing.style.display = '';
 }
 

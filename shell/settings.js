@@ -332,7 +332,13 @@ function wireNikudSettings(){
   });
 }
 
+// 7.2.0 (#1023): איקון ההגדרות פותח את לשונית ״הגדרות״ באזור האישי. לוח ההגדרות בצד שמאל
+// לא נמחק — רק מוסתר (openSettingsDrawer נשאר, למקרה שהאזור האישי אינו זמין).
 function openSettings(){
+  if (typeof openPersonalArea === 'function'){ try { openPersonalArea('settings'); return; } catch(e){} }
+  openSettingsDrawer();
+}
+function openSettingsDrawer(){
   document.getElementById('settingsScrim').classList.add('open');
   document.getElementById('settingsPanel').classList.add('open');
   syncSettingsUI();
