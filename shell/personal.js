@@ -41,6 +41,10 @@ let activePersonalTab = 'bookmarks';
 // נפרס ואומת 10.8.26 — curl/fetch אמיתי דרך הכתובת הזו פתח את
 // github.com/Hadabadra/madaei-hatanach/issues/8 בפועל, עם
 // success:true אמיתי בתשובה (לא ניחוש דרך no-cors).
+// 7.2.0 (#1020): בדיקה ב-15/12/2026 — הממסר פותח Issue אבל התמונות לא מגיעות (קוד ה-Apps Script
+// שרץ הוא הגרסה הישנה בלי תמונות; המקור המעודכן: docs/ממסר-דיווחים-סקריפט.js). אחרי הדבקה מחדש
+// ופריסה כגרסה חדשה של אותה פריסה + טוקן עם Contents: write — להחליף ל-true ולבדוק שוב.
+const REPORT_IMAGES_WORK = false;
 const REPORT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxzlCAZzhaEM68jRqqekW8InrtbSiZrtiiIjgCKOInUvyBG43wLY29MYY6PrbHijpO6/exec';
 const REPORT_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd7NiGDUahnwpaestosEcDxPJoAkYXzVRUa2yB5EiXkLPSWvQ/formResponse';
 // אותו טופס בדיוק, בכתובת הצפייה — זה מה שמעתיקים למי שאין לו חשבון גיטהאב.
@@ -852,6 +856,7 @@ function buildReportPanel(){
     + '<input type="text" id="reportTitle" maxlength="' + REPORT_TITLE_MAX + '" placeholder="כותרת קצרה (רשות — אם ריק, נלקחת מהשורה הראשונה שלמטה)">'
     + '<textarea id="reportDetails" placeholder="מה קרה? איפה? מה ציפיתם שיקרה? ככל שיהיה מפורט יותר — כך קל יותר לתקן.&#10;(אפשר גם להדביק כאן צילום מסך ב-Ctrl+V)"></textarea>'
     + '<input type="email" id="reportReplyEmail" placeholder="אימייל לתשובה (רשות — בלעדיו לא נוכל להשיב לכם)">'
+    + (REPORT_IMAGES_WORK ? '' : '<div class="report-img-broken" role="note">⚠️ <b>צירוף צילום מסך תקול כעת:</b> התמונה נשמרת אצלכם במכשיר אבל <b>אינה מגיעה למפתח</b> (נבדק 15/12/2026, גיטהאב #1020). בינתיים — תארו במילים, או לחצו ״הורדה לקובץ״ ושלחו את הקובץ במייל.</div>')
     + '<div class="report-upload" id="reportUpload" tabindex="0" role="button">'
     +   '🖼️ צירוף צילום מסך — לחיצה, גרירה לכאן, או הדבקה בשדה למעלה'
     +   '<span class="report-upload-sub" id="reportImagesHint"></span>'
@@ -1063,6 +1068,8 @@ function openPersonalArea(tab){
   document.querySelectorAll('#personalTabs .ptab').forEach(b => {
     b.classList.toggle('active', b.dataset.ptab === activePersonalTab);
   });
+  // 7.2.0 (#1023): זוכרים אם היה מדריך פתוח — סגירת האזור האישי מחזירה אליו ולא לדף הבית
+  if (!personalView.classList.contains('open')) window.__personalFromGuide = guideView.classList.contains('open');
   landing.style.display = 'none';
   guideView.classList.remove('open');
   resultsOverlay.classList.remove('open');
@@ -1073,6 +1080,7 @@ function openPersonalArea(tab){
 function closePersonalArea(){
   returnSettingsPanel();
   personalView.classList.remove('open');
+  if (window.__personalFromGuide){ window.__personalFromGuide = false; guideView.classList.add('open'); return; }
   landing.style.display = '';
 }
 

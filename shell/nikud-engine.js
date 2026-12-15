@@ -117,15 +117,22 @@ window.NikudEngine = window.NikudEngine || {};
   // שולחת plugin.suspended, ובמערכות שבהן ההקפאה אינה נייטיבית (macOS/Linux)
   // התוסף אחראי לעצור בעצמו כל עבודה מתמשכת — README §"השהיה ברקע".
   // בלי unwatch, סריקת 11 פורטים כל 3 שניות המשיכה לרוץ לנצח ברקע.
-  let watchTimer = null;
+  // 7.2.0 (#1025): עד עכשיו, כשאין נקדן במחשב (רוב המשתמשים), נסרקו 11 פורטים כל 3 שניות —
+  // 11 קריאות דרך הגשר של אוצריא בכל סבב, שהתחרו בקריאות של פתיחת כרטיס (resolveRef, storage,
+  // ביוגרפיות) והאטו את המעבר בין כרטיסים. עכשיו: נסיגה הדרגתית (3ש׳ ← 6 ← 12 … עד 10 דקות),
+  // ואין סריקה בשנייה הראשונה אחרי פעולת משתמש (לחיצה/מקלדת).
+  let watchTimer = null, fails = 0, lastUser = 0;
+  try { ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { lastUser = Date.now(); }, true)); } catch (e) {}
   function watch() {
     if (watching) return;
     watching = true;
     (async function loop() {
       if (!watching) return;
+      if (Date.now() - lastUser < 1500) { watchTimer = setTimeout(loop, 1500); return; }
       await findActivePort();
       if (!watching) return;
-      watchTimer = setTimeout(loop, activePort ? 15000 : 3000);
+      fails = activePort ? 0 : fails + 1;
+      watchTimer = setTimeout(loop, activePort ? 15000 : Math.min(600000, 3000 * Math.pow(2, Math.min(fails - 1, 8))));
     })();
   }
   function unwatch() {

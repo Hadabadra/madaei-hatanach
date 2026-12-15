@@ -2,6 +2,28 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 7.2.0 — ה׳ בטבת תשפ״ז (15/12/2026)
+
+**בית וחזרה, מראה קלאסי, כרטיסיות מוארכות, לשונית נפרדת, קישורים לתוספים חדשים**
+
+* ברירת המחדל חזרה למראה הקלאסי; המראה החדש נשאר בהגדרות ← מראה ([#1021](https://github.com/Hadabadra/madaei-hatanach/issues/1021))
+* כפתור 🏠 בית בכל סרגל — חזרה ישירה לדף הראשי (גם Alt+Home); ״חזרה״ הפך לחץ קטן ([#1019](https://github.com/Hadabadra/madaei-hatanach/issues/1019))
+* איקון ההגדרות פותח את ההגדרות באזור האישי; הלוח בצד שמאל הוסתר ([#1023](https://github.com/Hadabadra/madaei-hatanach/issues/1023))
+* טיפ בדף הבית: לכל מדריך מגיעים גם מהספרייה הראשית של אוצריא, בחיפוש המילה ״מדריך״ ([#1022](https://github.com/Hadabadra/madaei-hatanach/issues/1022))
+* אפשרות בהגדרות: כרטיסיות מוארכות — ההסבר המלא והזיהוי המודרני בלי לפתוח את הכרטיס ([#1024](https://github.com/Hadabadra/madaei-hatanach/issues/1024))
+* המעבר בין כרטיסים מהיר יותר: חיפוש מנוע הניקוד ברקע כבר לא רץ כל 3 שניות ([#1025](https://github.com/Hadabadra/madaei-hatanach/issues/1025))
+* פתיחת כרטיס או מדריך בלשונית נפרדת של אוצריא — כפתור ⧉ (אוצריא 0.9.99 ומעלה) ([#1026](https://github.com/Hadabadra/madaei-hatanach/issues/1026))
+* צילום מסך בדיווח: נבדק — התמונה לא מגיעה כעת; כתוב על כך בבירור בחלון הדיווח ([#1020](https://github.com/Hadabadra/madaei-hatanach/issues/1020))
+* קישור לתוסף ״אנצ׳ תורנית״ בכל כרטיס שיש לו ערך שם (כ-1,200 ערכים), ובדף המסכת ([#1016](https://github.com/Hadabadra/madaei-hatanach/issues/1016))
+* בעירובין: כפתור לתוסף ״מחברת עירובין״ ([#1017](https://github.com/Hadabadra/madaei-hatanach/issues/1017))
+* ״מראות תורה״: כפתורי המחשה למשנה או לעמוד המדויקים בכרטיסי מדריכי המסכתות ([#1018](https://github.com/Hadabadra/madaei-hatanach/issues/1018))
+* כל המדריכים נפתחים מכווצים לקטגוריות, וגם השורה האחרונה (״שונות״) מתכווצת ([#1003](https://github.com/Hadabadra/madaei-hatanach/issues/1003))
+* מפת המקומות: המפה הקודמת כברירת מחדל, והמפה החדשה בכפתור 🌐 עם הסבר בריחוף ([#1004](https://github.com/Hadabadra/madaei-hatanach/issues/1004))
+* ייצוא ״מי חי בשנים״: גם לאקסל, העיקריים או כולם וסינון, זכויות בכל עמוד, בלי כפילויות ([#990](https://github.com/Hadabadra/madaei-hatanach/issues/990), [#981](https://github.com/Hadabadra/madaei-hatanach/issues/981))
+* חיבורי הגאונים והחכמים לחיצים — נפתחים בספריית אוצריא כשהם בה ([#975](https://github.com/Hadabadra/madaei-hatanach/issues/975), [#976](https://github.com/Hadabadra/madaei-hatanach/issues/976))
+
+_נארז ע״י: C_
+
 ## 7.1.0 — ד׳ בטבת תשפ״ז (14/12/2026)
 
 **סדר הדורות במלואו, השוואה ל«המקרא כמסורה», עינים למקרא כמפרש**

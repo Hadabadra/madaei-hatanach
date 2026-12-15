@@ -71,6 +71,21 @@ function fetchWikiThumbnail(title){
     .catch(() => { wikiThumbCache[title] = null; return null; });
 }
 
+// 7.2.0 (#1024): כרטיסיות מוארכות (הגדרות ← כרטיסיות במדריך) — ההסבר המלא והזיהוי המודרני
+// מוצגים בכרטיסייה עצמה; פסוקים, מקורות וקישורים — בפתיחת הכרטיס.
+function longCardExtra(entry, desc){
+  if (typeof uiPrefs === 'undefined' || uiPrefs.cardsLong !== 'long') return '';
+  const clean = t => { t = String(t || ''); if (typeof stripIssueNotes === 'function') t = stripIssueNotes(t); return t.replace(/\(\[#\d+\]\([^)]*\)\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim(); };
+  const rows = [];
+  (entry.methods || []).forEach(m => {
+    if (!m) return;
+    if (m.modern) rows.push(['זיהוי מודרני', m.modern]);
+    else if (/מודרני|היום/.test(m.label || '') && m.explanation) rows.push([m.label, m.explanation]);
+  });
+  const seen = new Set(), uniq = rows.filter(r => { const k = clean(r[1]); if (!k || seen.has(k) || k === clean(desc)) return false; seen.add(k); return true; }).slice(0, 2);
+  if (!uniq.length) return '';
+  return '<div class="entry-card-long">' + uniq.map(r => '<div class="ecl-row"><b>' + esc(r[0]) + ':</b> ' + esc(clean(r[1])) + '</div>').join('') + '</div>';
+}
 function entryCardHTML(entry, idx){
   // "אנשים מהתלמוד" — כותרת המשנה היא תקופה+דור ("תנא · דור ד׳"), שאין לו
   // מקבילה בשדות של שאר המדריכים.
@@ -88,6 +103,7 @@ function entryCardHTML(entry, idx){
     <div class="entry-card-name">${esc(entry.name)}${entry.__added ? ' <span class="edited-badge" title="נוסף על ידכם במכשיר זה">➕</span>' : (entry.__edited ? ' <span class="edited-badge" title="נערך על ידכם במכשיר זה">✏️</span>' : '')}</div>
     ${sub ? `<div class="entry-card-sub">${esc(sub)}</div>` : ''}
     ${desc ? `<div class="entry-card-desc">${esc(desc)}</div>` : ''}
+    ${longCardExtra(entry, desc)}
   </div>`);
 }
 
@@ -542,7 +558,9 @@ function renderGuideGrid(filterText){
   let html = '';
   if (groupByCat){
     // 6.18.0 (#674): כל קטגוריה ניתנת לכיווץ לשם בלבד — לחיצה על הכותרת מכווצת/מרחיבה
-    const collapsed = guideCollapsedSet();
+    // 7.2.0 (#1003): ברירת המחדל בכל המדריכים — הכול מכווץ (עד שהמשתמש פותח קטגוריה; הבחירה נשמרת)
+    let collapsed = guideCollapsedSet();
+    try { if (localStorage.getItem(guideCollapsedKey()) === null) collapsed = new Set(cats.map(c => c.id).concat('__other')); } catch(e){}
     let firstHead = true;
     cats.forEach(c => {
       const items = list.filter(e => inGuideCat(e, c.id));
@@ -555,7 +573,14 @@ function renderGuideGrid(filterText){
       html += `</div>`;
     });
     const uncategorized = list.filter(e => !cats.some(c => c.id === e.cat));
-    uncategorized.forEach(entry => { html += entryCardHTML(entry); flatIdx.push(entry); });
+    // 7.2.0 (#1003): ״השורה האחרונה״ — ערכים בלי קטגוריה — מקבלת גם היא כותרת מתכווצת
+    if (uncategorized.length){
+      const isC = collapsed.has('__other');
+      html += `<div class="entry-section-head sec-toggle${isC ? ' collapsed' : ''}" data-sec="__other" role="button" tabindex="0" aria-expanded="${!isC}" title="לחיצה: ${isC ? 'הרחבה' : 'כיווץ לשם בלבד'}"><span class="sec-chevron" aria-hidden="true">${isC ? '◂' : '▾'}</span><span class="entry-section-num"></span><h3>שונות</h3><span class="entry-section-count">${uncategorized.length}</span></div>`;
+      html += `<div class="entry-section-body${isC ? ' collapsed' : ''}" data-sec-body="__other">`;
+      uncategorized.forEach(entry => { html += entryCardHTML(entry); flatIdx.push(entry); });
+      html += `</div>`;
+    }
   } else {
     list.forEach(entry => { html += entryCardHTML(entry); flatIdx.push(entry); });
   }
@@ -667,7 +692,14 @@ guideBackBtn.addEventListener('click', closeGuideView);
 guideSearchBox.addEventListener('input', () => renderGuideGrid(guideSearchBox.value));
 // 6.18.0 (#674): מצב הכיווץ נשמר לכל מדריך בנפרד
 function guideCollapsedKey(){ return 'mh_collapsed_' + ((currentGuideCat && currentGuideCat.id) || 'x'); }
-function guideCollapsedSet(){ try { return new Set(JSON.parse(localStorage.getItem(guideCollapsedKey()) || '[]')); } catch(e){ return new Set(); } }
+function guideCollapsedSet(){
+  try {
+    const v = localStorage.getItem(guideCollapsedKey());
+    // 7.2.0 (#1003): אין בחירה שמורה = הכול מכווץ (ברירת המחדל) — לפי הכותרות שבמסך
+    if (v === null) return new Set([...guideGrid.querySelectorAll('.sec-toggle')].map(h => h.dataset.sec));
+    return new Set(JSON.parse(v || '[]'));
+  } catch(e){ return new Set(); }
+}
 function guideCollapsedSave(set){ try { localStorage.setItem(guideCollapsedKey(), JSON.stringify([...set])); } catch(e){} }
 guideGrid.addEventListener('click', ev => {
   // 6.21.0 (#755): ⓘ בכותרת הקטגוריה — הסבר מקיף, בלי לכווץ

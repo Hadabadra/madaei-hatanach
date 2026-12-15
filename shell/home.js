@@ -830,3 +830,11 @@ if (footerReportLink) footerReportLink.addEventListener('click', (e) => {
   e.preventDefault();
   openPersonalArea('drafts');
 });
+
+// 7.2.0 (#1022): טיפ ״חפשו מדריך בספרייה הראשית״ — מוסתר בלחיצה על ✕ (נזכר)
+(function(){
+  const tip = document.getElementById('libTip'); if (!tip) return;
+  try { if (localStorage.getItem('mh_libtip_hidden') === '1') tip.classList.add('hid'); } catch(e){}
+  const x = tip.querySelector('.lib-tip-x');
+  if (x) x.addEventListener('click', () => { tip.classList.add('hid'); try { localStorage.setItem('mh_libtip_hidden', '1'); } catch(e){} });
+})();

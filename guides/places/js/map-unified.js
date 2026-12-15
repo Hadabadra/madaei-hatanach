@@ -1,4 +1,4 @@
-// 6.19.0 — המפה המשותפת היא מפת ברירת המחדל של מפת המקומות (#570, PLAN-3.0 שלב 8, #258).
+// 7.2.0 (#1004) — ברירת המחדל חזרה למפה הקודמת (Leaflet); המשותפת בכפתור. 6.19.0 — המפה המשותפת הייתה ברירת המחדל של מפת המקומות (#570, PLAN-3.0 שלב 8, #258).
 //
 // המפה המשותפת של תוספי אוצריא (MapUI, Hadabadra/Mikvaot shared/map-core) מוצגת במקום מפת Leaflet,
 // באותו מקום בעמוד, עם המקומות שמוצגים עכשיו — אחרי החיפוש, הקטגוריות וסינון התקופות (map-layers.js).
@@ -22,8 +22,13 @@
   const call = (m, p) => { const o = O(); return o && o.call ? o.call(m, p) : Promise.reject(new Error('no-otzaria')); };
   const openLink = u => { const o = O(); if (o && o.call) o.call('app.openUrl', { url: u }).catch(() => {}); else window.open(u, '_blank', 'noopener'); };
 
-  let engine = 'unified';
-  try { if (localStorage.getItem(KEY) === 'classic') engine = 'classic'; } catch(e){}
+  // 7.2.0 (#1004): ברירת המחדל — המפה הקודמת (Leaflet, ״יותר יפה״); המפה החדשה בכפתור 🌐 שבפינת המפה.
+  // פעם אחת לכולם: איפוס לקלאסית; אחר כך הבחירה של המשתמש נשמרת כרגיל.
+  let engine = 'classic';
+  try {
+    if (!localStorage.getItem(KEY + '-720')){ localStorage.setItem(KEY + '-720', '1'); localStorage.setItem(KEY, 'classic'); }
+    if (localStorage.getItem(KEY) === 'unified') engine = 'unified';
+  } catch(e){}
   const saveEngine = () => { try { localStorage.setItem(KEY, engine); } catch(e){} };
 
   const CSS = `
@@ -157,7 +162,7 @@
     if (worldMap._eyesUni) return true; worldMap._eyesUni = true;
     const Ctl = L.Control.extend({ options: { position: 'topleft' }, onAdd(){
       const div = L.DomUtil.create('div', 'leaflet-bar eyes-uni-btn');
-      const a = L.DomUtil.create('a', '', div); a.href = '#'; a.title = 'חזרה למפה המשותפת — מצבי תצוגה, כדור, סיבוב ושכבות של תוספים אחרים'; a.setAttribute('aria-label', 'המפה המשותפת'); a.innerHTML = ICON;
+      const a = L.DomUtil.create('a', '', div); a.href = '#'; a.title = 'מעבר למפה החדשה — המפה המשותפת לתוספי אוצריא: מצבי תצוגה (מפה, כדור הארץ, רחובות), סיבוב, מסך מלא, סינון תקופות בתוך המפה, ושכבות של תוספים אחרים (מקוואות, גבולות עירוב, כיוון תפילה). אפשר לחזור למפה זו בכל עת'; a.setAttribute('aria-label', 'המפה המשותפת'); a.innerHTML = ICON;
       L.DomEvent.disableClickPropagation(div);
       L.DomEvent.on(a, 'click', L.DomEvent.stop).on(a, 'click', () => setEngine('unified'));
       return div;

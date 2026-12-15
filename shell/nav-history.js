@@ -83,18 +83,31 @@
     const i = H.idx + step; if (i < 0 || i >= H.list.length) return;
     H.idx = i; paint(); restore(H.list[i]);
   }
+  // 7.2.0 (#1019) — בית: סוגר כל מסך, כרטיס ואזור אישי, וחוזר לדף הראשי (נרשם בהיסטוריה)
+  function goHome(){
+    try {
+      const e0 = document.getElementById('entryOverlay'); if (e0) e0.classList.remove('open');
+      const pv = document.getElementById('personalView');
+      if (pv && (pv.classList.contains('open') || pv.style.display === 'flex' || pv.style.display === 'block') && typeof closePersonalArea === 'function') closePersonalArea();
+      hideAll();
+    } catch (e){}
+    setTimeout(record, 80);
+  }
+  window.navGoHome = goHome;
   window.navHistoryBack = () => go(-1);
   window.navHistoryForward = () => go(1);
   window.__navState = () => ({ idx: H.idx, list: H.list.map(s => s.t + (s.id ? ':' + s.id : '') + (s.card ? '+card:' + s.card.cat + ':' + s.card.i : '')) });
 
   // ---- כפתורים: בתחילת כל סרגל (בצד ימין), בעיצוב כפתורי הסרגל הקיימים ----
-  const BARS = ['.topbar', '#frameBar', '#guideViewBar', '#talmudViewBar', '#ftPage .ftp-bar'];
+  const BARS = ['.topbar', '#frameBar', '#guideViewBar', '#talmudViewBar', '#personalBar', '#ftPage .ftp-bar'];
   function addButtons(bar){
     if (!bar || bar.querySelector('.hb-nav')) return;
     const g = document.createElement('span'); g.className = 'hb-nav';
-    g.innerHTML = '<button type="button" class="hb-navbtn" data-nav="-1" title="חזרה למסך הקודם (Alt+→)" aria-label="חזרה">→</button>'
+    // 7.2.0 (#1019): כפתור ״בית״ — חזרה ישירה לדף הראשי מכל מסך
+    g.innerHTML = '<button type="button" class="hb-navbtn hb-home" data-home="1" title="בית — לדף הראשי (Alt+Home)" aria-label="בית"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path fill="currentColor" d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></button>'
+      + '<button type="button" class="hb-navbtn" data-nav="-1" title="חזרה למסך הקודם (Alt+→)" aria-label="חזרה">→</button>'
       + '<button type="button" class="hb-navbtn" data-nav="1" title="קדימה למסך הבא (Alt+←)" aria-label="קדימה">←</button>';
-    g.addEventListener('click', ev => { const b = ev.target.closest('[data-nav]'); if (b){ ev.stopPropagation(); go(+b.dataset.nav); } });
+    g.addEventListener('click', ev => { if (ev.target.closest('[data-home]')){ ev.stopPropagation(); goHome(); return; } const b = ev.target.closest('[data-nav]'); if (b){ ev.stopPropagation(); go(+b.dataset.nav); } });
     bar.insertBefore(g, bar.firstChild); paint();
   }
   function paint(){
@@ -102,11 +115,14 @@
     document.querySelectorAll('.hb-nav [data-nav="1"]').forEach(b => { b.disabled = H.idx >= H.list.length - 1; });
   }
   BARS.forEach(sel => addButtons(document.querySelector(sel)));
+  // 7.2.0 (#1019): כפתורי ״→ חזרה״ הישנים — חץ קטן בלבד (הפעולה לא השתנתה)
+  function miniBack(b){ if (!b || b.dataset.mini) return; b.dataset.mini = '1'; b.textContent = '→'; b.title = 'חזרה'; b.setAttribute('aria-label', 'חזרה'); b.classList.add('hb-backmini'); }
+  ['backBtn', 'guideBackBtn', 'talmudBackBtn', 'personalBackBtn'].forEach(id => miniBack(document.getElementById(id)));
 
   let tm = null;
   const WATCH = new Set(['entryOverlay', 'ftPage', 'frameWrap', 'guideView', 'talmudView', 'landing']);
   new MutationObserver(muts => {
-    if (muts.some(m => m.type === 'childList')){ const ftb = document.querySelector('#ftPage .ftp-bar'); if (ftb) addButtons(ftb); }
+    if (muts.some(m => m.type === 'childList')){ const ftb = document.querySelector('#ftPage .ftp-bar'); if (ftb){ addButtons(ftb); miniBack(ftb.querySelector('.ftp-close')); } }
     if (!muts.some(m => m.type === 'attributes' && WATCH.has(m.target.id))) return;
     clearTimeout(tm); tm = setTimeout(record, 60);
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
@@ -114,6 +130,7 @@
   // Alt+חיצים (ב-RTL: Alt+→ = חזרה) וכפתורי העכבר הצדדיים
   document.addEventListener('keydown', ev => {
     if (!ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    if (ev.key === 'Home'){ ev.preventDefault(); goHome(); return; }
     if (ev.key === 'ArrowRight'){ ev.preventDefault(); go(-1); }
     else if (ev.key === 'ArrowLeft'){ ev.preventDefault(); go(1); }
   });

@@ -1,7 +1,7 @@
 {
   "id": "com.chadbedera.madaeihatanach",
   "name": "עינים למקרא",
-  "version": "7.1.0",
+  "version": "7.2.0",
   "description": "מדריך מאוחד לתנ״ך ומשנה/תלמוד: אישים, מקומות, בע״ח, צומח, דומם, בית המקדש, אנשים מהתלמוד ומסכתות — זיהוי אחיד בלחיצה ימנית, תמונות ומפה בלי אינטרנט.",
   "author": "Hadabadra, חיים אליעזר שלמה",
   "homepage": "https://github.com/Hadabadra/madaei-hatanach",
@@ -87,7 +87,8 @@
       "title": "עינים למקרא",
       "order": 40,
       "defaultPinned": true,
-      "iconName": "eye_24_regular"
+      "iconName": "eye_24_regular",
+      "allowMultipleInstances": true
     },
     "startup": {
       "contextMenuItems": [

@@ -64,13 +64,11 @@ function onReaderRefChanged(p){
     await writeOptFlag(READ_OPT_AUTO, true); await writeOptFlag('mh_auto_on_626', true);
     const a = document.getElementById('optAuto'); if (a) a.checked = true;
   }
-  // 6.17.0 — פעם אחת אחרי העדכון: שואלים איזה מראה רוצים (חדש / קלאסי); אפשר לשנות בהגדרות בכל עת
-  if (!(await readOptFlag('mh_look_ask_617', false))){
-    await writeOptFlag('mh_look_ask_617', true);
-    const r = await Otzaria.call('ui.showConfirm', { title: 'עינים למקרא — מראה חדש',
-      content: 'בגרסה זו נוסף מראה חדש ומרווח יותר לתוסף.\n\nלהשתמש במראה החדש?\n• אישור — המראה החדש\n• ביטול — המראה הקלאסי, כמו עד עכשיו\n\nאפשר לעבור בין המראות בכל עת: הגדרות ← מראה.' }).catch(() => null);
-    const want = (r && r.success && r.data && r.data.confirmed === false) ? 'classic' : '2027';
-    if (uiPrefs.look !== want){ uiPrefs.look = want; savePrefs(); applyPrefs(); const s = document.getElementById('setLook'); if (s) s.value = want; }
+  // 7.2.0 (#1021) — פעם אחת לכולם: חזרה למראה הקלאסי כברירת מחדל. המראה החדש נשאר בהגדרות ← מראה.
+  // (שאלת 6.17.0 ״איזה מראה?״ בוטלה — לא נשאלת יותר.)
+  if (!(await readOptFlag('mh_look_classic_720', false))){
+    await writeOptFlag('mh_look_classic_720', true); await writeOptFlag('mh_look_ask_617', true);
+    if (uiPrefs.look !== 'classic'){ uiPrefs.look = 'classic'; savePrefs(); applyPrefs(); const s = document.getElementById('setLook'); if (s) s.value = 'classic'; }
   }
   followOn = await readOptFlag(READ_OPT_FOLLOW, false);
   const el = document.getElementById('optFollow');

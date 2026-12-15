@@ -11,7 +11,7 @@
 const PREFS_KEY = 'madaei_hatanach_ui_prefs_v1';
 // pubEvents/pubChurban/pubAhead/pubBack — פרסום ליומן של אוצריא. ברירות המחדל
 // 4.16.1: כבויות כברירת מחדל (בקשת בעלת הפרויקט — יש למי שזה מפריע); מפעילים בהגדרות.
-const DEFAULT_PREFS = { look: '2027', theme: 'otzaria', font: 'otzaria', scale: 100, density: 'normal', cardImg: true, entrySide: true, filtersSide: false, filtersClosed: false, resultsPopup: true, divineName: 'he',
+const DEFAULT_PREFS = { look: 'classic', /* 7.2.0 (#1021): ברירת המחדל — המראה הקלאסי */ cardsLong: 'short', /* 7.2.0 (#1024) */ theme: 'otzaria', font: 'otzaria', scale: 100, density: 'normal', cardImg: true, entrySide: true, filtersSide: false, filtersClosed: false, resultsPopup: true, divineName: 'he',
   dayChange: 'midnight', dayChangeAt: '20:00', pubEvents: false, pubChurban: false, pubAhead: 365, pubBack: 7, shemMode: 'hyphen', shemScope: 'all', shemAggr: true };
 let uiPrefs = Object.assign({}, DEFAULT_PREFS);
 let otzariaTheme = null; // ה-theme האחרון שהתקבל מאוצריא (boot / theme.changed)
@@ -117,6 +117,7 @@ function applyPrefs(){
   const root = document.documentElement;
   // 6.17.0 — שכבת המראה ״2027״ (shell/look-2027.css); ״קלאסי״ מחזיר את המראה הקודם כמו שהיה
   if (uiPrefs.look === 'classic') root.removeAttribute('data-look'); else root.setAttribute('data-look', '2027');
+  if (uiPrefs.cardsLong === 'long') root.setAttribute('data-cards-long', '1'); else root.removeAttribute('data-cards-long');
   if (uiPrefs.barLabels === 'text') root.setAttribute('data-bar-labels', 'text'); else root.removeAttribute('data-bar-labels');
   // 6.18.0 (#646): סגנונות תצוגה נוספים במראה החדש (shell/look-2027.css)
   if (uiPrefs.lookStyle && uiPrefs.lookStyle !== 'soft') root.setAttribute('data-look-style', uiPrefs.lookStyle); else root.removeAttribute('data-look-style');
@@ -220,7 +221,8 @@ function syncSettingsUI(){
     g.querySelectorAll('.set-opt').forEach(b => b.classList.toggle('active', b.dataset.val === val));
   };
   mark('setUiLang', uiPrefs.uiLang || 'auto');
-  mark('setLook', uiPrefs.look || '2027');
+  mark('setLook', uiPrefs.look || 'classic');
+  mark('setCardsLong', uiPrefs.cardsLong || 'short');
   mark('setBarLabels', uiPrefs.barLabels || 'icons');
   mark('setLookStyle', uiPrefs.lookStyle || 'soft');
   mark('setTheme', uiPrefs.theme);
@@ -260,6 +262,8 @@ function setPref(key, val){
   uiPrefs[key] = val;
   savePrefs();
   applyPrefs();
+  // 7.2.0 (#1024): כרטיסיות מוארכות — המדריך הפתוח נבנה מחדש מיד
+  if (key === 'cardsLong' && typeof renderGuideGrid === 'function' && typeof guideView !== 'undefined' && guideView.classList.contains('open')){ try { renderGuideGrid(guideSearchBox.value); } catch(e){} }
   if (key === 'divineName' || key === 'shemMode' || key === 'shemScope'){ syncSettingsUI(); }
   // #94 — בחירת שפה ידנית: אוצריא עדיין מחזירה he-IL קבוע (Otzaria#758 טרם שוחרר).
   // מעבר לאנגלית חל מיד; חזרה לעברית/אוטומטי דורשת טעינה מחדש (התרגום מחליף טקסט במקום).
@@ -332,7 +336,13 @@ function wireNikudSettings(){
   });
 }
 
+// 7.2.0 (#1023): איקון ההגדרות פותח את לשונית ״הגדרות״ באזור האישי. לוח ההגדרות בצד שמאל
+// לא נמחק — רק מוסתר (openSettingsDrawer נשאר, למקרה שהאזור האישי אינו זמין).
 function openSettings(){
+  if (typeof openPersonalArea === 'function'){ try { openPersonalArea('settings'); return; } catch(e){} }
+  openSettingsDrawer();
+}
+function openSettingsDrawer(){
   document.getElementById('settingsScrim').classList.add('open');
   document.getElementById('settingsPanel').classList.add('open');
   syncSettingsUI();
@@ -356,7 +366,7 @@ function wireSettings(){
   const scrim = document.getElementById('settingsScrim');
   if (scrim) scrim.addEventListener('click', closeSettings);
 
-  [['setUiLang','uiLang'], ['setLook','look'], ['setBarLabels','barLabels'], ['setLookStyle','lookStyle'], ['setTheme','theme'], ['setFont','font'], ['setDensity','density'], ['setDivine','divineName'], ['setShemMode','shemMode'], ['setShemScope','shemScope']].forEach(([id, key]) => {
+  [['setUiLang','uiLang'], ['setLook','look'], ['setCardsLong','cardsLong'], ['setBarLabels','barLabels'], ['setLookStyle','lookStyle'], ['setTheme','theme'], ['setFont','font'], ['setDensity','density'], ['setDivine','divineName'], ['setShemMode','shemMode'], ['setShemScope','shemScope']].forEach(([id, key]) => {
     const g = document.getElementById(id);
     if (!g) return;
     const sel = g.querySelector('select');
