@@ -2405,3 +2405,9 @@ button, .card, .chip, .tool-btn, #guideChips, #guideEraChips, #talmudViewBar, #g
 .lib-tip .lib-tip-x { margin-inline-start: auto; background: transparent; border: none; cursor: pointer; color: var(--color-on-surface); opacity: .6; font-size: 1em; }
 .lib-tip .lib-tip-x:hover { opacity: 1; }
 .lib-tip.hid { display: none; }
+
+/* 7.2.0 (#1024): כרטיסיות מוארכות — טור רחב, ההסבר המלא בלי חיתוך, והזיהוי המודרני */
+[data-cards-long] #guideGrid { grid-template-columns: repeat(auto-fill, minmax(26em, 1fr)); }
+[data-cards-long] .entry-card .entry-card-desc { -webkit-line-clamp: unset; display: block; overflow: visible; font-size: .9em; line-height: 1.55; }
+.entry-card-long { margin-top: .45em; font-size: .88em; line-height: 1.5; color: var(--color-on-surface); }
+.entry-card-long .ecl-row + .ecl-row { margin-top: .25em; }

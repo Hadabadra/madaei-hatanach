@@ -71,6 +71,21 @@ function fetchWikiThumbnail(title){
     .catch(() => { wikiThumbCache[title] = null; return null; });
 }
 
+// 7.2.0 (#1024): כרטיסיות מוארכות (הגדרות ← כרטיסיות במדריך) — ההסבר המלא והזיהוי המודרני
+// מוצגים בכרטיסייה עצמה; פסוקים, מקורות וקישורים — בפתיחת הכרטיס.
+function longCardExtra(entry, desc){
+  if (typeof uiPrefs === 'undefined' || uiPrefs.cardsLong !== 'long') return '';
+  const clean = t => { t = String(t || ''); if (typeof stripIssueNotes === 'function') t = stripIssueNotes(t); return t.replace(/\(\[#\d+\]\([^)]*\)\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim(); };
+  const rows = [];
+  (entry.methods || []).forEach(m => {
+    if (!m) return;
+    if (m.modern) rows.push(['זיהוי מודרני', m.modern]);
+    else if (/מודרני|היום/.test(m.label || '') && m.explanation) rows.push([m.label, m.explanation]);
+  });
+  const seen = new Set(), uniq = rows.filter(r => { const k = clean(r[1]); if (!k || seen.has(k) || k === clean(desc)) return false; seen.add(k); return true; }).slice(0, 2);
+  if (!uniq.length) return '';
+  return '<div class="entry-card-long">' + uniq.map(r => '<div class="ecl-row"><b>' + esc(r[0]) + ':</b> ' + esc(clean(r[1])) + '</div>').join('') + '</div>';
+}
 function entryCardHTML(entry, idx){
   // "אנשים מהתלמוד" — כותרת המשנה היא תקופה+דור ("תנא · דור ד׳"), שאין לו
   // מקבילה בשדות של שאר המדריכים.
@@ -88,6 +103,7 @@ function entryCardHTML(entry, idx){
     <div class="entry-card-name">${esc(entry.name)}${entry.__added ? ' <span class="edited-badge" title="נוסף על ידכם במכשיר זה">➕</span>' : (entry.__edited ? ' <span class="edited-badge" title="נערך על ידכם במכשיר זה">✏️</span>' : '')}</div>
     ${sub ? `<div class="entry-card-sub">${esc(sub)}</div>` : ''}
     ${desc ? `<div class="entry-card-desc">${esc(desc)}</div>` : ''}
+    ${longCardExtra(entry, desc)}
   </div>`);
 }
 
