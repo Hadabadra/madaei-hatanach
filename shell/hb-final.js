@@ -22,7 +22,7 @@
     return 0;
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function openUrl(u) { call('app.openUrl', { url: u }).catch(function () { window.open(u, '_blank', 'noopener'); }); }
+  function openUrl(u) { if (window.hbOpenExternal) return window.hbOpenExternal(u); call('app.openUrl', { url: u }).catch(function () { window.open(u, '_blank', 'noopener'); }); }
   // כתובות בטקסט הופכות לקישור קצר ולחיץ, במקום כתובת ארוכה שנקטעת
   function linkify(s) {
     return esc(s).replace(/\(?(https?:\/\/[^\s)<]+)\)?/g, function (m, u) {

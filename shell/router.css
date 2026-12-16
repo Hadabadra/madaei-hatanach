@@ -2421,3 +2421,24 @@ button, .card, .chip, .tool-btn, #guideChips, #guideEraChips, #talmudViewBar, #g
 .work-item.work-link { color: var(--color-primary); cursor: pointer; text-decoration: underline dotted; text-underline-offset: .2em; }
 /* #711: מראה מקום לחיץ בתוך טקסט ההסבר */
 .inline-ref.clickable { cursor: pointer; color: var(--color-primary); text-decoration: underline dotted; }
+
+/* 7.5.0 (#1052) — שורת הזכויות נשארת קבועה למטה גם כשנכנסים למדריך/לדף אחר.
+   במסך הראשי היא חלק מ-#landingFooter; בכל תצוגה מלאה אחרת מוצגת #hbFixedCredit,
+   והתצוגות מתקצרות בגובה השורה כדי שלא תכסה תוכן. */
+#hbFixedCredit {
+  display: none;
+  position: fixed; right: 0; left: 0; bottom: 0;
+  z-index: 900;
+  height: 1.5em; line-height: 1.5em;
+  text-align: center;
+  font-size: .68em;
+  color: var(--color-on-surface-ghost);
+  background: var(--color-surface-container-high);
+  border-top: 1px solid var(--color-outline-faint);
+  pointer-events: none;
+}
+body:has(#frameWrap.open) #hbFixedCredit,
+body:has(#guideView.open) #hbFixedCredit,
+body:has(#personalView.open) #hbFixedCredit,
+body:has(#talmudView.open) #hbFixedCredit { display: block; }
+#frameWrap, #guideView, #personalView, #talmudView { height: auto; bottom: 1.02em; }

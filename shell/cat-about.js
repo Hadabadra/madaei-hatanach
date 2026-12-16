@@ -60,6 +60,6 @@
     const b = e.target.closest('[data-cat-entry]');
     if (b){ const entry = (currentGuideData || []).find(x => x.name === b.dataset.catEntry); if (entry){ ov.classList.remove('open'); openEntryDetail(entry); } return; }
     const a = e.target.closest('a[data-ext]');
-    if (a){ e.preventDefault(); try { Otzaria.call('app.openUrl', { url: a.href }); } catch (err) { window.open(a.href, '_blank'); } }
+    if (a){ e.preventDefault(); try { if (window.hbOpenExternal) window.hbOpenExternal(a.href, a.textContent); else Otzaria.call('app.openUrl', { url: a.href }); } catch (err) { window.open(a.href, '_blank'); } }
   });
 })();

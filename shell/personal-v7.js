@@ -38,7 +38,7 @@ function renderPersonalAbout(){
     <li>מפות — OpenStreetMap ותורמיו; מפות אופליין — Planetiler/OpenMapTiles.</li>
   </ul>
 </div>`);
-  const open = url => { try { if (window.Otzaria && Otzaria.call) return Otzaria.call('app.openUrl', { url }); } catch(_){} window.open(url, '_blank'); };
+  const open = url => { if (window.hbOpenExternal) return window.hbOpenExternal(url); try { if (window.Otzaria && Otzaria.call) return Otzaria.call('app.openUrl', { url }); } catch(_){} window.open(url, '_blank'); };
   personalBody.querySelectorAll('.p-about a[href^="http"]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); open(a.href); }));
   const sb = document.getElementById('pAboutStore'); if (sb) sb.addEventListener('click', () => open(st));
   const gb = document.getElementById('pAboutGh'); if (gb) gb.addEventListener('click', () => open(gh));
