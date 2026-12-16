@@ -120,12 +120,15 @@
        #landing הוא flex column ו-#landingBody הוא flex:1, ולכן אח שלו נצמד
        לתחתית מאליו בלי position:fixed. שתי השורות אוחדו לשורה אחת דחוסה. -->
   <div id="landingFooter">
-    <span id="copyrightFooter">כל הזכויות שמורות לחד בדרא</span>
+    <span id="copyrightFooter">© עינים למקרא — כל הזכויות שמורות לחד בדרא</span>
     <!-- "שלחו פנייה" הוא קישור פעיל לפאנל הדיווחים (3.2.7) — עד כה זו הייתה
          בקשה בטקסט בלי שום דרך לפעול לפיה מכאן. -->
     <span id="aiDisclaimer" data-i18n="aiDisclaimer">התוכן נכתב בעזרת בינה מלאכותית, ויתכנו בו שגיאות חמורות או ניסוחים שאינם מקובלים — ועימכם הסליחה. אנא <a href="#" id="footerReportLink">שלחו פנייה</a> על כל טעות כזו שמצאתם, בהקדם האפשרי, כדי שנוכל להסיר את המכשול.</span>
   </div>
 </div>
+
+<!-- 7.5.0 (#1052): שורת זכויות קבועה גם בתוך המדריכים, הדף האישי והתלמוד -->
+<div id="hbFixedCredit" aria-hidden="true">© עינים למקרא — כל הזכויות שמורות לחד בדרא</div>
 
 <div id="frameWrap">
   <div id="frameBar">
@@ -467,6 +470,17 @@
         <select id="setBarLabelsSelect" aria-label="כפתורי הסרגל">
           <option value="icons">אייקונים בלבד</option>
           <option value="text">אייקון וטקסט</option>
+        </select>
+      </div>
+    </div>
+    <div class="settings-row">
+      <div class="field-label">קישורים חיצוניים</div>
+      <div class="dropdown-field" id="setExtLinks">
+        <select id="setExtLinksSelect" aria-label="מה לעשות בלחיצה על קישור לאתר חיצוני">
+          <option value="ask">לשאול בכל פעם</option>
+          <option value="browser">לפתוח מיד בדפדפן</option>
+          <option value="html">לשמור בקובץ HTML לחיץ, עם הסבר קצר</option>
+          <option value="txt">לשמור בקובץ טקסט, עם הסבר קצר</option>
         </select>
       </div>
     </div>

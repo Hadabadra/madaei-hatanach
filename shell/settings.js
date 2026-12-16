@@ -12,7 +12,7 @@ const PREFS_KEY = 'madaei_hatanach_ui_prefs_v1';
 // pubEvents/pubChurban/pubAhead/pubBack — פרסום ליומן של אוצריא. ברירות המחדל
 // 4.16.1: כבויות כברירת מחדל (בקשת בעלת הפרויקט — יש למי שזה מפריע); מפעילים בהגדרות.
 const DEFAULT_PREFS = { look: 'classic', /* 7.2.0 (#1021): ברירת המחדל — המראה הקלאסי */ cardsLong: 'short', /* 7.2.0 (#1024) */ theme: 'otzaria', font: 'otzaria', scale: 100, density: 'normal', cardImg: true, entrySide: true, filtersSide: false, filtersClosed: false, resultsPopup: true, divineName: 'he',
-  dayChange: 'midnight', dayChangeAt: '20:00', pubEvents: false, pubChurban: false, pubAhead: 365, pubBack: 7, shemMode: 'hyphen', shemScope: 'all', shemAggr: true };
+  dayChange: 'midnight', dayChangeAt: '20:00', pubEvents: false, pubChurban: false, pubAhead: 365, pubBack: 7, shemMode: 'hyphen', shemScope: 'all', shemAggr: true, extLinks: 'ask' };
 let uiPrefs = Object.assign({}, DEFAULT_PREFS);
 let otzariaTheme = null; // ה-theme האחרון שהתקבל מאוצריא (boot / theme.changed)
 
@@ -224,6 +224,7 @@ function syncSettingsUI(){
   mark('setLook', uiPrefs.look || 'classic');
   mark('setCardsLong', uiPrefs.cardsLong || 'short');
   mark('setBarLabels', uiPrefs.barLabels || 'icons');
+  mark('setExtLinks', uiPrefs.extLinks || 'ask');
   mark('setLookStyle', uiPrefs.lookStyle || 'soft');
   mark('setTheme', uiPrefs.theme);
   mark('setFont', uiPrefs.font);
@@ -366,7 +367,7 @@ function wireSettings(){
   const scrim = document.getElementById('settingsScrim');
   if (scrim) scrim.addEventListener('click', closeSettings);
 
-  [['setUiLang','uiLang'], ['setLook','look'], ['setCardsLong','cardsLong'], ['setBarLabels','barLabels'], ['setLookStyle','lookStyle'], ['setTheme','theme'], ['setFont','font'], ['setDensity','density'], ['setDivine','divineName'], ['setShemMode','shemMode'], ['setShemScope','shemScope']].forEach(([id, key]) => {
+  [['setUiLang','uiLang'], ['setLook','look'], ['setCardsLong','cardsLong'], ['setBarLabels','barLabels'], ['setExtLinks','extLinks'], ['setLookStyle','lookStyle'], ['setTheme','theme'], ['setFont','font'], ['setDensity','density'], ['setDivine','divineName'], ['setShemMode','shemMode'], ['setShemScope','shemScope']].forEach(([id, key]) => {
     const g = document.getElementById(id);
     if (!g) return;
     const sel = g.querySelector('select');

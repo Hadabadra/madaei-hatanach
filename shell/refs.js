@@ -145,23 +145,72 @@ function openInReader(bookId, ref){
 // ---- קישורים חיצוניים ----
 // לא נותנים ל-WebView לנווט ישירות (זה מה שקורס) — שואלים אישור בפופאפ
 // ופותחים בדפדפן המערכת דרך app.openUrl, כמו בתוסף מקומות המקורי.
-async function confirmOpenExternal(url){
+// 7.5.0 (#1050) — הגדרה ״קישורים חיצוניים״ (uiPrefs.extLinks):
+//   ask (ברירת מחדל) — לשאול בכל פעם · browser — לפתוח מיד בדפדפן ·
+//   html — לשמור קובץ HTML לחיץ עם הסבר קצר · txt — לשמור קובץ טקסט עם הסבר קצר.
+function extLinkMode(){
+  try { return (typeof uiPrefs !== 'undefined' && uiPrefs && uiPrefs.extLinks) || 'ask'; } catch(_){ return 'ask'; }
+}
+function extLinkContext(){
+  const t = document.querySelector('#entryDetail h2, .panel-box h2, .detail-title, #frameTitle, #guideViewTitle');
+  return t ? String(t.textContent || '').trim().slice(0, 120) : '';
+}
+function extLinkEsc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+async function saveExternalLinkFile(url, label, kind){
+  let host = url; try { host = new URL(url).hostname || url; } catch(_){}
+  const ctx = extLinkContext();
+  const when = new Date().toLocaleString('he-IL');
+  const what = (label && label.replace(/[↗\s]+$/,'').trim()) || ('קישור לאתר ' + host);
+  let text;
+  if (kind === 'html'){
+    text = '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>' + extLinkEsc(what) + '</title></head>'
+      + '<body style="font-family:Arial,sans-serif;max-width:40em;margin:2em auto;line-height:1.6">'
+      + '<h2>' + extLinkEsc(what) + '</h2>'
+      + '<p><a href="' + extLinkEsc(url) + '">' + extLinkEsc(url) + '</a></p>'
+      + '<p>הקישור נשמר מתוך התוסף ״עינים למקרא״ באוצריא' + (ctx ? ', מתוך: ' + extLinkEsc(ctx) : '') + '. האתר: ' + extLinkEsc(host) + '. נשמר ב-' + extLinkEsc(when) + '.</p>'
+      + '<p>לפתיחה — לחצו על הקישור כשיש חיבור לאינטרנט.</p>'
+      + '<hr><p style="font-size:.85em;color:#666">© כל הזכויות שמורות — עינים למקרא · <a href="https://otzaria.org/plugins/6a671db1dd175558ae6f20ac">בחנות אוצריא</a> · <a href="https://github.com/Hadabadra/madaei-hatanach">בגיטהאב</a></p>'
+      + '</body></html>';
+  } else {
+    text = what + '\r\n' + url + '\r\n\r\n'
+      + 'הקישור נשמר מתוך התוסף ״עינים למקרא״ באוצריא' + (ctx ? ', מתוך: ' + ctx : '') + '.\r\nהאתר: ' + host + '. נשמר ב-' + when + '.\r\n';
+  }
+  const base = 'קישור - ' + (ctx || host);
+  let r = null;
+  if (typeof saveTextViaDialog === 'function') r = await saveTextViaDialog(text, base, kind === 'html' ? 'html' : 'txt', kind !== 'html');
+  if (r === null){
+    // מחוץ לאוצריא או בלי הרשאת קבצים — הורדה רגילה
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: kind === 'html' ? 'text/html' : 'text/plain;charset=utf-8' }));
+      a.download = base + (kind === 'html' ? '.html' : '.txt'); document.body.appendChild(a); a.click(); a.remove();
+      r = a.download;
+    } catch(_){}
+  }
+  if (r && window.Otzaria && Otzaria.call) Otzaria.call('notifications.showInApp', { message: 'הקישור נשמר בקובץ: ' + r, type: 'success' }).catch(() => {});
+}
+async function confirmOpenExternal(url, label){
+  const mode = extLinkMode();
+  if (mode === 'html' || mode === 'txt') return saveExternalLinkFile(url, label, mode);
   if (!(window.Otzaria && typeof Otzaria.call === 'function')){
     window.alert('פתיחת קישורים חיצוניים זמינה רק מתוך אוצריא.');
     return;
   }
-  let hostname = url;
-  try { hostname = new URL(url).hostname || url; } catch(_) { /* ignore */ }
-  const res = await Otzaria.call('ui.showConfirm', {
-    title: 'קישור לאתר חיצוני',
-    content: `הקישור הזה מוביל אל האתר "${hostname}" — מחוץ לתוסף. האם לפתוח אותו בדפדפן המערכת שלכם?\n\n💚 אין לך אינטרנט? אתה שמור, אשריך! אתה מקיים את העולם — המשך כך, שכרך ישולם לך לעולם הבא, אבל תזכה לאכול מפירותיה גם בעולם הזה!`
-  }).catch(() => null);
-  if (!res || !res.success || !res.data || res.data.confirmed !== true) return;
+  if (mode !== 'browser'){
+    let hostname = url;
+    try { hostname = new URL(url).hostname || url; } catch(_) { /* ignore */ }
+    const res = await Otzaria.call('ui.showConfirm', {
+      title: 'קישור לאתר חיצוני',
+      content: `הקישור הזה מוביל אל האתר "${hostname}" — מחוץ לתוסף. האם לפתוח אותו בדפדפן המערכת שלכם?\n\n(בהגדרות ← ״קישורים חיצוניים״ אפשר לבחור לפתוח תמיד בלי לשאול, או לשמור את הקישור בקובץ.)\n\n💚 אין לך אינטרנט? אתה שמור, אשריך! אתה מקיים את העולם — המשך כך, שכרך ישולם לך לעולם הבא, אבל תזכה לאכול מפירותיה גם בעולם הזה!`
+    }).catch(() => null);
+    if (!res || !res.success || !res.data || res.data.confirmed !== true) return;
+  }
   const r = await Otzaria.call('app.openUrl', { url }).catch(() => null);
   if (!r || !r.success){
     await Otzaria.call('ui.showError', { message: 'פתיחת הקישור נכשלה.' }).catch(() => {});
   }
 }
+if (typeof window !== 'undefined') window.hbOpenExternal = confirmOpenExternal;
 
 document.addEventListener('click', (e) => {
   const link = e.target.closest('[data-external-link]');
@@ -170,7 +219,7 @@ document.addEventListener('click', (e) => {
   e.stopPropagation();
   if (!isOnline) return; // נעילת רשת — הכפתור כבר מסומן net-disabled, זו רק הגנה כפולה
   const url = link.getAttribute('data-external-link');
-  if (url) confirmOpenExternal(url);
+  if (url) confirmOpenExternal(url, link.textContent || link.title || '');
   else if (window.Otzaria && Otzaria.call) Otzaria.call('ui.showError', { message: 'קישור זה אינו נגיש מתוך התוסף.' }).catch(() => {});
 }, true); // capture — לתפוס את הלחיצה לפני שהדפדפן מנווט
 
@@ -264,7 +313,7 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
       if (window.Otzaria && Otzaria.call) Otzaria.call('notifications.showInApp', { message: 'הקישור נפתח רק כשאוצריא מחוברת לאינטרנט.', type: 'info' }).catch(() => {});
       return;
     }
-    confirmOpenExternal(href);
+    confirmOpenExternal(href, a.textContent || '');
   }, true);
 }
 const URL_IN_TEXT = /\bhttps?:\/\/[^\s<>"'״)]+[^\s<>"'״).,;:!?]/g;
