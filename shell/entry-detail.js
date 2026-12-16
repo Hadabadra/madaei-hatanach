@@ -413,7 +413,6 @@ function renderEntryDetailHTML(entry, catIdOverride){
     + ` data-bm-cat="${esc(catId || '')}" data-bm-key="${esc(bmKey)}" data-bm-label="${esc(entry.name)}">${bmOn ? '★' : '☆'}</button>`
     + ` <button id="entryPrintBtn" title="הדפסה" class="entry-tool-btn">🖨️</button>`
     + ((window.Otzaria && Otzaria.call) ? ` <button id="entryPdfBtn" title="שמירה כקובץ PDF" class="entry-tool-btn">📄</button>` : '')
-    + ((window.Otzaria && Otzaria.call) ? ` <button id="entryNewTabBtn" title="פתיחת הכרטיס בלשונית נפרדת של אוצריא (אוצריא 0.9.99 ומעלה)" class="entry-tool-btn" data-nt-cat="${esc(catId || '')}">⧉</button>` : '')
     + ` <button id="entryEditBtn" title="עריכת הכרטיס / הוספת מידע" class="entry-tool-btn">✏️</button>`
     + ` <button id="entryReportBtn" title="דיווח על ערך שגוי או כפול (בלי לערוך)" class="entry-tool-btn">🚩</button></h2>`;
   if (!isDisambigEntry(entry)) html += `<div class="entry-sub">כינויים: ${entry.aliases && entry.aliases.length ? esc(entry.aliases.join(', ')) : '<span class="missing-val">— חסר</span>'}</div>`;
@@ -782,9 +781,6 @@ function wireEntryDetail(container, entry, onEdit){
   if (pb) pb.addEventListener('click', (e) => { e.stopPropagation(); printSingleEntry(entry); });
   const pdfb = container.querySelector('#entryPdfBtn');
   if (pdfb) pdfb.addEventListener('click', (e) => { e.stopPropagation(); exportSingleEntryPdf(entry); });
-  // 7.2.0 (#1026): פתיחת הכרטיס בלשונית נפרדת (shell/otzaria-sdk-999.js)
-  const ntb = container.querySelector('#entryNewTabBtn');
-  if (ntb) ntb.addEventListener('click', (e) => { e.stopPropagation(); if (typeof openInNewTab === 'function') openInNewTab({ section: ntb.dataset.ntCat || catIdOfEntry(entry), entry: entry.name }, entry.name); });
   const eb = container.querySelector('#entryEditBtn');
   if (eb) eb.addEventListener('click', (e) => { e.stopPropagation(); onEdit ? onEdit() : openGenericEditForm(entry); });
   // Issue #25: דיווח ממוקד על נתון שגוי/כפול — בלי לפתוח עריכה. עובר דרך פאנל

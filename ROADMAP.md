@@ -45,6 +45,7 @@
 * [#55 — 5.3 (שארית) — ✅ ולידציה בלי פרסום על ענפים ו-PR-ים בוצעה ב-4.13.0; נשאר: לבדוק אם הפרסום מעדכן את תיאור התוסף בחנות](https://github.com/Hadabadra/madaei-hatanach/issues/55)
 * [#124 — 4.7 — אוצריא 0.9.99: לחיצה ימנית בלי סימון + הדפסת הפרק — ✅ בקוד, ממתין לשחרור 0.9.99 ולאימות](https://github.com/Hadabadra/madaei-hatanach/issues/124)
 * [#122 — קורא טקסט חלופי בכרטיסיית ספר (DEFAULT_TEXT_READER) — להערכה, דורש אישור](https://github.com/Hadabadra/madaei-hatanach/issues/122)
+* [#1026 — פתיחה בלשונית נפרדת (⧉) — הוצא מהחבילה ב-7.3.1 כי החנות סימנה את התוסף כדורש אוצריא 0.9.99 ומשתמשי 0.9.98.3 לא יכלו לעדכן; הקוד שמור ב-`_עבודה/parked-0.9.99/`, להחזיר אחרי שאוצריא 0.9.99 תצא](https://github.com/Hadabadra/madaei-hatanach/issues/1026)
 * [#123 — feedback.submitBookCorrection (0.9.99) — להערכה, עדיפות נמוכה](https://github.com/Hadabadra/madaei-hatanach/issues/123)
 
 ### 💬 מדיווחי משתמשים (סבב 6א, 11/11/2026)
