@@ -32,10 +32,7 @@
 
 ### 🆕 מדיווחי 06/12/2026 — נדחה להמשך
 
-* ציטוטי מקורות לחיצים שנפתחים בספרייה [#711](https://github.com/Hadabadra/madaei-hatanach/issues/711).
-* להקדים את ״זיהוי מודרני״ להסבר בכרטיס [#712](https://github.com/Hadabadra/madaei-hatanach/issues/712).
 * כרטיס אחד המשויך לכמה מדריכים (לוטם/לוט/צרי בצומח ובדומם) במקום כרטיסים מקבילים [#717](https://github.com/Hadabadra/madaei-hatanach/issues/717) [#719](https://github.com/Hadabadra/madaei-hatanach/issues/719).
-* ״גדי״ — מחלוקת אם גדי הוא גם כבש וגם עז או רק עז (אבן עזרא שמות כג, יט) — דורש ערך בבעלי חיים [#721](https://github.com/Hadabadra/madaei-hatanach/issues/721).
 
 
 ### 🐛 באגים ואימות על מכשיר
@@ -339,8 +336,6 @@ _בוצעו ב-7.3.0 (15/12/2026) והוסרו מכאן: מדריך פרה אד�
 * מקום קבורה + תמונת קבר לכל אדם (תנ"ך+תלמוד) [#680](https://github.com/Hadabadra/madaei-hatanach/issues/680)
 * מענה למדווחים שאינם בגיט' [#688](https://github.com/Hadabadra/madaei-hatanach/issues/688)
 * 🔁 קבוע: בדיקת הרשאות ויכולות SDK חדשות בכל שחרור של אוצריא [#705](https://github.com/Hadabadra/madaei-hatanach/issues/705)
-* תוכן: דיווח על הערך "מכבנתא" [#711](https://github.com/Hadabadra/madaei-hatanach/issues/711)
-* אחר: גדי [#721](https://github.com/Hadabadra/madaei-hatanach/issues/721)
 * אחר: אנשים מהתנך- גאונים וסובוראים - מאת המפתח הראשי חד בדרא [#723](https://github.com/Hadabadra/madaei-hatanach/issues/723)
 * סבוראים וגאונים — מאות, לא עשרות; חיבוריו של כל אחד, תפקיד ועץ משפחה [#733](https://github.com/Hadabadra/madaei-hatanach/issues/733)
 * עץ משפחה ושדות משפחה מלאים לאנשי התלמוד, כמו באישי התנ״ך [#734](https://github.com/Hadabadra/madaei-hatanach/issues/734)

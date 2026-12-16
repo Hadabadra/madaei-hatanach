@@ -11,7 +11,26 @@ function midrashNote(m){ return (m && (m.note || m.text)) || ''; }
 function fieldBlock(label, value){
   if (value == null || value === '' || (Array.isArray(value) && !value.length)) return '';
   const text = Array.isArray(value) ? value.join(', ') : value;
-  return `<div class="field-label">${esc(label)}</div><p>${esc(text)}</p>`;
+  return `<div class="field-label">${esc(label)}</div><p>${linkifyInlineRefs(text)}</p>`;
+}
+
+// #711: מראה מקום בסוגריים בתוך טקסט חופשי — ״(שבת סב.)״ — לחיץ ונפתח בספרייה.
+// אחרי ״רש״י״ מנסים קודם את רש״י על אותו מקום. מה שלא מזוהה נשאר טקסט רגיל.
+function linkifyInlineRefs(text){
+  const s = String(text == null ? '' : text);
+  if (typeof parseAnyRef !== 'function') return esc(s);
+  let out = '', last = 0;
+  s.replace(/\(([^()]{3,40})\)/g, (m, inner, at) => {
+    const before = s.slice(Math.max(0, at - 8), at);
+    let parsed = null;
+    if (/רש[״"]י\s*$/.test(before)) { try { parsed = parseAnyRef('רש"י על ' + inner.trim()); } catch (e) {} }
+    if (!parsed) { try { parsed = parseAnyRef(inner.trim()); } catch (e) {} }
+    if (!parsed) return m;
+    out += esc(s.slice(last, at)) + `(<span class="inline-ref clickable tribe-ref" data-tbook="${esc(parsed.bookId)}" data-tref="${esc(parsed.ref)}" title="פתח בספרייה">${esc(inner)}</span>)`;
+    last = at + m.length;
+    return m;
+  });
+  return out + esc(s.slice(last));
 }
 
 // shortModernId עבר ל-shell/core.js ב-2.17.2: גם עמוד הרקע (background.html) בונה
@@ -598,7 +617,7 @@ function renderEntryDetailHTML(entry, catIdOverride){
       // הוא ראשון בבלוק, לפני השם הלטיני וההסבר, ולא אחרון כפי שהיה עד 4.9.
       if (m.modern) html += `<p class="modern-id"><strong>זיהוי מודרני:</strong> ${esc(m.modern)}</p>`;
       if (m.latin) html += `<p class="latin">${esc(m.latin)}</p>`;
-      if (m.explanation) html += `<p>${esc(m.explanation)}</p>`;
+      if (m.explanation) html += `<p>${linkifyInlineRefs(m.explanation)}</p>`;
       if (m.geo && m.geo.length >= 2){
         html += `<div class="offline-map" data-geo="${m.geo[0]},${m.geo[1]},${m.geo[2]||7}" data-cat="${esc(entry.cat||'')}" ></div>`;
         const mapsUrl = `https://www.google.com/maps?q=${m.geo[0]},${m.geo[1]}`;

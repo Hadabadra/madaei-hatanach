@@ -2419,3 +2419,5 @@ button, .card, .chip, .tool-btn, #guideChips, #guideEraChips, #talmudViewBar, #g
 .hm-links .hm-btn { background: var(--color-surface-container-high); color: var(--color-primary); border: none; border-radius: var(--radius-pill); padding: .15em .7em; margin: .15em .1em; cursor: pointer; font: inherit; }
 .hm-links .hm-btn:hover { background: var(--color-hover); }
 .work-item.work-link { color: var(--color-primary); cursor: pointer; text-decoration: underline dotted; text-underline-offset: .2em; }
+/* #711: מראה מקום לחיץ בתוך טקסט ההסבר */
+.inline-ref.clickable { cursor: pointer; color: var(--color-primary); text-decoration: underline dotted; }
