@@ -89,6 +89,17 @@ async function openBooksPage(){
   return r;
 }
 
+// #1061: צורה ״רופפת״ של מילה לחיפוש סלחני — בלי ו/י/א שאינן בראש מילה, בלי כפילות אותיות, אותיות סופיות כרגילות
+function looseHeb(s){
+  return String(s || '')
+    .replace(/[\u0591-\u05C7]/g, '')
+    .replace(/[״׳"'`\-־–.,()]/g, ' ')
+    .replace(/[ךםןףץ]/g, c => ({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'})[c])
+    .split(/\s+/).filter(Boolean)
+    .map(w => w[0] + w.slice(1).replace(/[ויא]/g, '').replace(/(.)\1+/g, '$1'))
+    .join(' ');
+}
+
 (function(){
   // הכרטיס בעמוד הבית: ״בחירת ספר״ ← ״ספרים וסופרים״
   const card = document.getElementById('bookChooserCard');
@@ -114,7 +125,12 @@ async function openBooksPage(){
       currentGuideData = currentGuideData.filter(e => !SFARIM_CATS.includes(e.cat));
       if (catsCache.amoraim) catsCache.amoraim = catsCache.amoraim.filter(c => !SFARIM_CATS.includes(c.id));
     }
-    _render(filterText);
+    // #1061: חיפוש סלחני לכתיב בדף ״ספרים וסופרים״ — מלא/חסר (ו/י באמצע מילה), אותיות סופיות, גרשיים ומקפים
+    if (booksPageOpen() && filterText && typeof normalizeHeb === 'function'){
+      const _norm = normalizeHeb;
+      normalizeHeb = s => looseHeb(_norm(s));
+      try { _render(filterText); } finally { normalizeHeb = _norm; }
+    } else _render(filterText);
     if (booksPageOpen()) guideGrid.insertAdjacentHTML('afterbegin', booksPageHeaderHTML());
   };
 
