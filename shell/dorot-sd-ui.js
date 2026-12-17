@@ -26,6 +26,17 @@ function mkTableHTML(p){
       + `<td style="white-space:nowrap;"><a href="#" class="xlink mk-verse" data-ref="${esc(e.src)}">${esc(e.src)}</a></td></tr>`).join('')
     + `</tbody></table></div>` + mkCreditHTML();
 }
+function allDatesTableHTML(){
+  const rows = [], perOf = y => { const p = PERIODS.find(q => y >= q.from && y <= q.to); return p ? p.name : ''; };
+  if (typeof DOROT_MK_EVENTS === 'object') Object.keys(DOROT_MK_EVENTS).forEach(pn => DOROT_MK_EVENTS[pn].forEach(e => rows.push({ y: e.y, y2: e.y2, t: e.t, src: 'קורא הדורות', ref: e.src, per: pn })));
+  if (typeof SD_YEARS !== 'undefined') SD_YEARS.forEach(r => rows.push({ y: r[0], t: r[2], src: 'סדר הדורות', idx: r[1], per: perOf(r[0]) }));
+  rows.sort((a, b) => a.y - b.y || (a.src < b.src ? -1 : 1));
+  return `<p class="mini-note">${rows.length} שורות. ״קורא הדורות״ — מוצמד לפסוק; ״סדר הדורות״ — פתיחת הספר באותה שנה.</p>`
+    + `<div style="overflow-x:auto;"><table class="pv7-table" style="border-collapse:collapse;width:100%;"><thead><tr><th>שנה</th><th>מה היה</th><th>תקופה</th><th>מקור</th></tr></thead><tbody>`
+    + rows.map(e => `<tr><td style="white-space:nowrap;">${esc(periodYearStr(e.y))}${e.y2 ? '–' + esc(periodYearStr(e.y2)) : ''}</td><td>${esc(e.t)}</td><td>${esc(e.per || '')}</td><td style="white-space:nowrap;">`
+      + (e.ref ? `<a href="#" class="xlink mk-verse" data-ref="${esc(e.ref)}">${esc(e.ref)}</a>` : `<button type="button" class="nf-btn secondary sdy-open" data-sd-index="${e.idx}" style="padding:0.15em 0.6em;">📜 ${esc(e.src)}</button>`)
+      + `</td></tr>`).join('') + `</tbody></table></div>` + mkCreditHTML();
+}
 function sdyRange(p){
   // התקופה האחרונה ממשיכה עד סוף הספר (שנת ה׳תנ״ו), כדי שכל שנות הספר יופיעו
   const last = PERIODS[PERIODS.length - 1] === p;
@@ -60,6 +71,13 @@ function sdyTableHTML(p){
           role: '📖 ' + nMk + ' מאורעות · מתוך «המקרא כמסורה»', methods: [{ explanation: 'מאורעות התקופה לפי סדר הדורות, כל אחד מוצמד לפסוק — מתוך «קורא הדורות» שבתוסף «המקרא כמסורה». כאן רק מה שאין עדיין בכרטיסי המאורעות שלנו.' }],
           note: 'מקור: «המקרא כמסורה» (Bshlomecha) — סדר הדורות', __table: 'mk', __p: p });
       });
+      // #1060 — קטגוריה בסוף המדריך: טבלה מרוכזת של כל התאריכים משני המקורות, וסינון לכרטיסים שלהם
+      if (r.cats && !r.cats.some(c => c.id === 'dorot-all')){
+        r.cats.push({ id: 'dorot-all', num: numToHeb(r.cats.length + 1), label: 'סדר הדורות וקורא הדורות — טבלה מרוכזת', blurb: 'כל התאריכים משני המקורות, בטבלה אחת' });
+        r.data.push({ name: 'כל התאריכים — סדר הדורות וקורא הדורות', aliases: ['טבלה מרוכזת', 'קורא הדורות', 'סדר הדורות'], cat: 'dorot-all',
+          role: '📊 טבלה אחת לכל התקופות', methods: [{ explanation: 'כל השנים מ״סדר הדורות״ (סדר ימות עולם) ומ״קורא הדורות״ (המקרא כמסורה), לפי סדר השנים, עם שם התקופה. לסינון הכרטיסים של שני המקורות בכל תקופה — חפשו ״קורא הדורות״ או ״סדר הדורות״ בתיבת החיפוש של המדריך.' }],
+          note: 'מקור: סדר הדורות, סדר ימות עולם; «המקרא כמסורה» (Bshlomecha)', __table: 'all' });
+      }
     } catch(_){}
     return r;
   };
@@ -67,12 +85,13 @@ function sdyTableHTML(p){
   openEntryDetail = function(entry){
     const res = _open.apply(this, arguments);
     try {
-      if (!entry || !entry.__table || (entry.__table !== 'sdy' && entry.__table !== 'mk')) return res;
+      if (!entry || !entry.__table || !/^(sdy|mk|all)$/.test(entry.__table)) return res;
       if (typeof entryModalInner === 'undefined' || entryModalInner.querySelector('.sdy-extras')) return res;
       const box = document.createElement('div'); box.className = 'sdy-extras';
-      const html = entry.__table === 'sdy' ? sdyTableHTML(entry.__p) : mkTableHTML(entry.__p);
+      const html = entry.__table === 'all' ? allDatesTableHTML() : entry.__table === 'sdy' ? sdyTableHTML(entry.__p) : mkTableHTML(entry.__p);
       box.innerHTML = typeof maskDivineName === 'function' ? maskDivineName(html) : html;
       entryModalInner.appendChild(box);
+      nameLinkifyTable(box);
     } catch(_){}
     return res;
   };
@@ -141,11 +160,45 @@ function refLinkifyCard(root){
     n.parentNode.replaceChild(frag, n);
   });
 }
+// #1057 — מקורות בלי פסוק (״שמות יד–טו״, ״סדר עולם רבה, פרק ה״, ״אגרת רב שרירא גאון״) — גם הם לחיצים: הספר נפתח בפרק.
+const SRC_BOOKS = ['סדר עולם רבה', 'סדר עולם זוטא', 'סדר הדורות', 'אגרת רב שרירא גאון', 'יוסיפון', 'קדמוניות היהודים', 'מלחמת היהודים', 'מקבים א', 'מקבים ב', 'מגילת אנטיוכוס', 'מגילת תענית'];
+function srcLinkifyCard(root){
+  if (!root || !document.createTreeWalker || typeof TANAKH_BOOKS === 'undefined') return;
+  const esc2 = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s');
+  const tan = TANAKH_BOOKS.concat(['תהילים']).sort((a, b) => b.length - a.length).map(esc2).join('|');
+  const oth = SRC_BOOKS.slice().sort((a, b) => b.length - a.length).map(esc2).join('|');
+  const re = new RegExp('(' + oth + ')(?:,?\\s(?:פרק|פרקים|חלק)\\s([א-ת]{1,3}[׳״]?))?|(' + tan + ')\\s([א-ת]{1,3}[׳״]?)(?=[\\s;.)–-]|$)(?!,)', 'g');
+  const w = document.createTreeWalker(root, 4), nodes = [];
+  for (let n = w.nextNode(); n; n = w.nextNode()){
+    const p = n.parentNode;
+    if (!p || (p.closest && p.closest('a,button,input,textarea,select,.no-reflink,h1,h2,h3'))) continue;
+    if (n.nodeValue && /מקור|סדר עולם|אגרת|[א-ת]{3}\s[א-ת]{1,3}[–-]/.test(n.nodeValue)) nodes.push(n);
+  }
+  nodes.forEach(n => {
+    const s = n.nodeValue; let last = 0, m, any = false; const frag = document.createDocumentFragment(); re.lastIndex = 0;
+    if (!/מקור/.test(s) && !/(סדר עולם|אגרת רב שרירא)/.test(s)) return;
+    while ((m = re.exec(s))){
+      const book = (m[1] || m[3]).replace(/\s+/g, ' '), ch = (m[2] || m[4] || '').replace(/[׳״]/g, '');
+      if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+      const el = document.createElement('a'); el.href = '#'; el.className = 'xlink srclink'; el.textContent = m[0];
+      el.dataset.book = book === 'תהילים' ? 'תהלים' : book; el.dataset.ref = ch ? 'פרק ' + ch : '';
+      el.title = 'פתיחה בספריית אוצריא'; frag.appendChild(el); last = m.index + m[0].length; any = true;
+    }
+    if (!any) return;
+    if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+    n.parentNode.replaceChild(frag, n);
+  });
+}
+document.addEventListener('click', ev => {
+  const a = ev.target && ev.target.closest && ev.target.closest('a.srclink');
+  if (!a) return; ev.preventDefault();
+  if (typeof openInReader === 'function') openInReader(a.dataset.book, a.dataset.ref || '');
+});
 (function(){
   const _open = openEntryDetail;
   openEntryDetail = function(){
     const r = _open.apply(this, arguments);
-    try { if (typeof entryModalInner !== 'undefined') refLinkifyCard(entryModalInner); } catch(_){}
+    try { if (typeof entryModalInner !== 'undefined') { refLinkifyCard(entryModalInner); srcLinkifyCard(entryModalInner); } } catch(_){}
     return r;
   };
   document.addEventListener('click', ev => {
@@ -188,3 +241,34 @@ function wideTableButtons(root){
   });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape'){ const o = document.querySelector('.wide-overlay'); if (o) o.remove(); } });
 })();
+
+// #1055 — שמות אישים בטבלאות ״קורא הדורות״ ו״סדר הדורות״ — לחיצים לכרטיס האישי (אישים בתנ״ך / אנשים מהתלמוד).
+// רק שמות שיש להם ערך, מילה שלמה, באורך 3 אותיות לפחות; שם שמופיע בשני המדריכים — לפי אישים בתנ״ך.
+async function nameLinkifyTable(box){
+  try {
+    for (const id of ['people', 'amoraim']) { const c = typeof CATEGORIES !== 'undefined' && CATEGORIES.find(x => x.id === id); if (c && !dataCache[id]) await loadGuideData(c); }
+  } catch(_){}
+  const map = new Map();
+  ['amoraim', 'people'].forEach(c => (dataCache[c] || []).forEach(e => {
+    [e.name].concat(e.aliases || []).forEach(n => { n = String(n || '').trim(); if (n.length >= 3 && !/[()]/.test(n)) map.set(n, [c, e.name]); });
+  }));
+  if (!map.size) return;
+  const names = [...map.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const re = new RegExp('(^|[\\s,.;:״"\'(\\[־-])(' + names.join('|') + ')(?=$|[\\s,.;:״"\')\\]־-])', 'g');
+  box.querySelectorAll('table.pv7-table td:nth-child(2)').forEach(td => {
+    const w = document.createTreeWalker(td, 4), nodes = [];
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (!(n.parentNode.closest && n.parentNode.closest('a,button'))) nodes.push(n);
+    nodes.forEach(n => {
+      const s = n.nodeValue; let last = 0, m, any = false; const frag = document.createDocumentFragment(); re.lastIndex = 0;
+      while ((m = re.exec(s))){
+        const st = m.index + m[1].length, [c, name] = map.get(m[2]);
+        if (st > last) frag.appendChild(document.createTextNode(s.slice(last, st)));
+        const a = document.createElement('a'); a.href = '#'; a.className = 'xlink'; a.dataset.gotoCat = c; a.dataset.gotoEntry = name; a.textContent = m[2];
+        frag.appendChild(a); last = st + m[2].length; any = true;
+      }
+      if (!any) return;
+      if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  });
+}
