@@ -71,13 +71,7 @@ function sdyTableHTML(p){
           role: '📖 ' + nMk + ' מאורעות · מתוך «המקרא כמסורה»', methods: [{ explanation: 'מאורעות התקופה לפי סדר הדורות, כל אחד מוצמד לפסוק — מתוך «קורא הדורות» שבתוסף «המקרא כמסורה». כאן רק מה שאין עדיין בכרטיסי המאורעות שלנו.' }],
           note: 'מקור: «המקרא כמסורה» (Bshlomecha) — סדר הדורות', __table: 'mk', __p: p });
       });
-      // #1060 — קטגוריה בסוף המדריך: טבלה מרוכזת של כל התאריכים משני המקורות, וסינון לכרטיסים שלהם
-      if (r.cats && !r.cats.some(c => c.id === 'dorot-all')){
-        r.cats.push({ id: 'dorot-all', num: numToHeb(r.cats.length + 1), label: 'סדר הדורות וקורא הדורות — טבלה מרוכזת', blurb: 'כל התאריכים משני המקורות, בטבלה אחת' });
-        r.data.push({ name: 'כל התאריכים — סדר הדורות וקורא הדורות', aliases: ['טבלה מרוכזת', 'קורא הדורות', 'סדר הדורות'], cat: 'dorot-all',
-          role: '📊 טבלה אחת לכל התקופות', methods: [{ explanation: 'כל השנים מ״סדר הדורות״ (סדר ימות עולם) ומ״קורא הדורות״ (המקרא כמסורה), לפי סדר השנים, עם שם התקופה. לסינון הכרטיסים של שני המקורות בכל תקופה — חפשו ״קורא הדורות״ או ״סדר הדורות״ בתיבת החיפוש של המדריך.' }],
-          note: 'מקור: סדר הדורות, סדר ימות עולם; «המקרא כמסורה» (Bshlomecha)', __table: 'all' });
-      }
+      // 7.9.0 (#1071): הטבלה המרוכזת אינה עוד כרטיס — היא מוצגת פתוחה בתחתית המדריך (ר׳ למטה)
     } catch(_){}
     return r;
   };
@@ -272,3 +266,52 @@ async function nameLinkifyTable(box){
     });
   });
 }
+
+
+// 7.9.0 (#1071): ״כל התאריכים — סדר הדורות וקורא הדורות״ — טבלה פתוחה בתחתית מדריך ״שנות דור ודור״
+// (כמו המפה במדריך המקומות): מתקפלת, ⛶ חלון רחב, ושמות לחיצים לכרטיס. ובכל כרטיס של אדם — השורות שבהן הוא נזכר.
+(function(){
+  if (typeof renderGuideGrid !== 'function') return;
+  const _r = renderGuideGrid;
+  renderGuideGrid = function(){
+    const res = _r.apply(this, arguments);
+    try {
+      if (typeof periodsPageOpen === 'function' && periodsPageOpen() && !guideGrid.querySelector('.dorot-all-box')){
+        const box = document.createElement('details'); box.className = 'dorot-all-box card-like'; box.open = true;
+        box.style.cssText = 'grid-column:1/-1;margin-top:1em;';
+        const html = '<summary style="cursor:pointer;font-weight:600;padding:0.4em 0;">📊 כל התאריכים — סדר הדורות וקורא הדורות</summary>' + allDatesTableHTML();
+        box.innerHTML = typeof maskDivineName === 'function' ? maskDivineName(html) : html;
+        guideGrid.appendChild(box);
+        wideTableButtons(box); nameLinkifyTable(box);
+      }
+    } catch(_){}
+    return res;
+  };
+  function rowsFor(entry){
+    const names = [entry.name].concat(entry.aliases || []).map(n => String(n || '').trim()).filter(n => n.length >= 3 && !/[()]/.test(n));
+    if (!names.length) return [];
+    const re = new RegExp('(^|[\\s,.;:״"\'(\\[־-])(' + names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?=$|[\\s,.;:״"\')\\]־-])');
+    const out = [];
+    if (typeof DOROT_MK_EVENTS === 'object') Object.keys(DOROT_MK_EVENTS).forEach(pn => DOROT_MK_EVENTS[pn].forEach(e => { if (re.test(e.t)) out.push({ y: e.y, y2: e.y2, t: e.t, ref: e.src, src: 'קורא הדורות' }); }));
+    if (typeof SD_YEARS !== 'undefined') SD_YEARS.forEach(r => { if (re.test(r[2])) out.push({ y: r[0], t: r[2], idx: r[1], src: 'סדר הדורות' }); });
+    return out.sort((a, b) => a.y - b.y).slice(0, 60);
+  }
+  const _open = openEntryDetail;
+  openEntryDetail = function(entry, catId){
+    const res = _open.apply(this, arguments);
+    try {
+      const cid = catId || (typeof currentGuideCat !== 'undefined' && currentGuideCat && currentGuideCat.id);
+      if (!entry || entry.__table || !/^(people|amoraim)$/.test(cid) || typeof entryModalInner === 'undefined' || entryModalInner.querySelector('.person-dates')) return res;
+      const rows = rowsFor(entry); if (!rows.length) return res;
+      const box = document.createElement('div'); box.className = 'person-dates';
+      const html = '<h4 style="margin:1em 0 0.3em;">📅 בסדר הדורות ובקורא הדורות</h4><p class="mini-note">שורות שבהן נזכר השם — לא אומת שמדובר באותו אדם.</p>'
+        + '<div style="overflow-x:auto;"><table class="pv7-table" style="border-collapse:collapse;width:100%;"><thead><tr><th>שנה</th><th>מה היה</th><th>מקור</th></tr></thead><tbody>'
+        + rows.map(e => `<tr><td style="white-space:nowrap;">${esc(periodYearStr(e.y))}${e.y2 ? '–' + esc(periodYearStr(e.y2)) : ''}</td><td>${esc(e.t)}</td><td style="white-space:nowrap;">`
+          + (e.ref ? `<a href="#" class="xlink mk-verse" data-ref="${esc(e.ref)}">${esc(e.ref)}</a>` : `<button type="button" class="nf-btn secondary sdy-open" data-sd-index="${e.idx}" style="padding:0.15em 0.6em;">📜 ${esc(e.src)}</button>`)
+          + '</td></tr>').join('') + '</tbody></table></div>';
+      box.innerHTML = typeof maskDivineName === 'function' ? maskDivineName(html) : html;
+      entryModalInner.appendChild(box);
+    } catch(_){}
+    return res;
+  };
+})();
