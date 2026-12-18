@@ -267,14 +267,7 @@ function enrichEntryDetail(container, entry){
   if (typeof wireVersePrintRange === 'function') wireVersePrintRange(container, entry);   // 4.7.0, אוצריא 0.9.99
   wireVerseNotes(container, entry);
   if (typeof wireEntryOtzariaActions === 'function') wireEntryOtzariaActions(container, entry, catId);   // 4.4.0
-  // 4.2.0 — tools.gematria: גימטריה של שם הערך
-  if (entry.name && !container.querySelector('.otz-gematria')){
-    Otzaria.call('tools.gematria', { text: String(entry.name) }).then(res => {
-      const d = otzData(res);
-      if (!d || !d.value || !container.isConnected || container.querySelector('.otz-gematria')) return;
-      container.insertAdjacentHTML('beforeend', `<p class="mini-note otz-gematria" style="margin-top:10px;">🔢 גימטריה: ${esc(entry.name)} = ${d.value}</p>`);
-    }).catch(() => {});
-  }
+  // 7.7.0 (#1069): הגימטריה של שם הערך הוסרה מהכרטיס — משוב: לא קשורה לתוכן
   markUnresolvedSources(container, entry);
 }
 

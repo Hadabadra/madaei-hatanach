@@ -66,7 +66,7 @@ function booksPageHeaderHTML(){
   const gates = [['tanakh', '📖', 'תנ״ך'], ['mishna', '📕', 'משנה'], ['bavli', '📚', 'בבלי'], ['yerushalmi', '📗', 'ירושלמי'], ['midrash', '📜', 'מדרשים'], ['parasha', '🕮', 'פרשת השבוע']];
   return `<div class="books-page-head" style="grid-column:1/-1;">
     <p class="panel-hint" style="margin:0 0 0.4em;">במה לומדים עכשיו? בחרו — ונציג את כל הערכים שיש להם מקור במה שתבחרו. למטה: ספרים ומחברים מ״סדר הדורות״ ומספריית אוצריא.</p>
-    <div class="book-choice-grid" style="margin-bottom:0.5em;">${gates.map(g => `<button type="button" class="book-choice bp-gate" data-bp-gate="${g[0]}"><span class="bc-icon">${g[1]}</span><span class="bc-label">${g[2]}</span></button>`).join('')}
+    <div class="book-choice-grid bp-gates" style="margin-bottom:0.5em;grid-template-columns:repeat(auto-fill,minmax(9em,1fr));">${gates.map(g => `<button type="button" class="book-choice bp-gate" data-bp-gate="${g[0]}"><span class="bc-icon">${g[1]}</span><span class="bc-label">${g[2]}</span></button>`).join('')}
       <button type="button" class="book-choice bp-gate" data-bp-row="openPageRow"><span class="bc-icon">📖</span><span class="bc-label">הספר הפתוח</span></button>
       <button type="button" class="book-choice bp-gate" data-bp-row="libraryBookRow"><span class="bc-icon">🔎</span><span class="bc-label">ספר מהספרייה</span></button></div>
     ${BOOKS_LIB ? '' : '<p class="mini-note" id="booksLibNote">⏳ טוען את רשימת ספרי הספרייה…</p>'}
