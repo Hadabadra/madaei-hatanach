@@ -326,7 +326,18 @@ function searchEntriesByName(q, limit){
       });
     }
   }
-  return starts.concat(contains).slice(0, limit || 12);
+  return guideHits(q, norm).concat(starts, contains).slice(0, limit || 12);
+}
+
+// 7.7.0 (#1066): גם המדריכים עצמם בתוצאות — לפי שמם, או כל המדריכים בחיפוש ״מדריך״
+function guideHits(q, norm){
+  const all = /^מדריכ/.test(norm);
+  const list = (CATEGORIES || []).map(c => ({ label: c.label, icon: c.icon, open: () => openGuide(c.id) }));
+  if (typeof openDatesPage === 'function') list.push({ label: 'ערך היום', icon: '📅', open: openDatesPage });
+  if (typeof openBooksPage === 'function') list.push({ label: 'ספרים וסופרים', icon: '📚', open: openBooksPage });
+  if (typeof openPeriodsPage === 'function') list.push({ label: 'שנות דור ודור (תקופות)', icon: '⏳', open: openPeriodsPage });
+  return list.filter(g => all || normalizeHeb(g.label).includes(norm))
+    .map(g => ({ catId: '', catLabel: 'מדריך', catIcon: g.icon, name: g.label, via: g.label, open: g.open }));
 }
 
 // ההתנהגות הזו זהה בשער ובתוך כל מדריך, ולכן היא פונקציה אחת ולא שני עותקים (2.12.0):
@@ -376,6 +387,7 @@ function attachLiveSearch(opts){
     close();
     input.value = '';
     if (opts.onBeforePick) opts.onBeforePick();
+    if (h.open) { h.open(); return; }   // 7.7.0 (#1066): מדריך שלם, לא ערך
     openGuide(h.catId, h.name);
   }
 
