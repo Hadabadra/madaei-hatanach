@@ -36,28 +36,51 @@ async function loadLibraryBooks(){
   return booksLibLoading;
 }
 
+// 7.10.0 (#1068): שתי קטגוריות בלבד — ספרים, מחברים — מאוחדות משני המקורות (״סדר הדורות״ וספריית אוצריא) בלי כפילויות.
+// התאמה לפי שם ״רופף״ (looseHeb, בלי ״ר׳/רבי/רב״ בתחילת שם מחבר). לכל כרטיס: המקורות, המחבר, הנושא, המקום בספרייה, לשון סדר הדורות,
+// פתיחה באוצריא כשהספר בספרייה, וחיפוש בהיברובוקס. סינון לפי מקור — בכפתורים שבראש הדף (BOOKS_SRC).
+let BOOKS_SRC = 'all';   // all | sd | lib
+// מפתח האיחוד: בלי ניקוד, גרשיים וסימנים, אותיות סופיות כרגילות, ובלי ״ר׳/רבי/רבינו״ — אבל בלי להשמיט ו/י (כדי לא לאחד ספרים שונים)
+const bpKey = s => String(s || '').replace(/[\u0591-\u05C7]/g, '').replace(/ד?ר(בי|בינו|בנו)?['׳]?\s*(?=[א-ת])/g, m => /^ד/.test(m) ? 'ד' : '').replace(/["״׳'`.,()\-־–]/g, ' ')
+  .replace(/[ךםןףץ]/g, c => ({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'})[c]).replace(/\s+/g, ' ').trim();
 function buildBooksPageData(){
-  const data = [];
-  (dataCache.amoraim || []).forEach(e => { if (SFARIM_CATS.includes(e.cat)) data.push(e); });
-  const lib = BOOKS_LIB || [];
-  const authors = new Map();
+  const books = new Map(), authors = new Map(), lib = BOOKS_LIB || [];
+  const add = (map, key, mk) => { if (!key) return null; if (!map.has(key)) map.set(key, mk()); return map.get(key); };
+  (dataCache.amoraim || []).forEach(e => {
+    if (!SFARIM_CATS.includes(e.cat)) return;
+    const isBook = e.cat === 'sd-sfarim', map = isBook ? books : authors;
+    const k = bpKey(e.name), had = map.has(k);
+    const c = add(map, k, () => Object.assign({}, e, { cat: isBook ? 'books' : 'authors', __src: new Set(), __lib: [], aliases: (e.aliases || []).slice(), midrash: (e.midrash || []).slice() }));
+    if (had && c !== e) (e.midrash || []).forEach(m => c.midrash.push(m));   // אותו שם פעמיים בסדר הדורות — כרטיס אחד, כל הערכים בו
+    c.__src.add('sd');
+  });
   lib.forEach(b => {
-    data.push({ name: b.title, aliases: [], cat: 'otz-books', role: (b.author ? '✍ ' + b.author : '') + (b.topics ? (b.author ? ' · ' : '') + b.topics : ''),
-      methods: [{ explanation: 'בספריית אוצריא: ' + (b.path || '/').replace(/^\//, '').replace(/\//g, ' ← ') + '.' + (b.author ? ' מחבר: ' + b.author + '.' : '') }],
-      note: '', __bookId: b.bookId });
-    if (b.author) b.author.split(/\s*[,;]\s*|\s+ו(?=[א-ת]{2,}\s)/).filter(a => a.length > 1).forEach(a => { if (!authors.has(a)) authors.set(a, []); authors.get(a).push(b); });
+    const c = add(books, bpKey(b.title), () => ({ name: b.title, aliases: [], cat: 'books', __src: new Set(), __lib: [], methods: [], note: '' }));
+    c.__src.add('lib'); c.__lib.push(b); if (!c.__bookId) c.__bookId = b.bookId;
+    if (b.author) b.author.split(/\s*[,;]\s*|\s+ו(?=[א-ת]{2,}\s)/).filter(x => x.length > 1).forEach(an => {
+      const a = add(authors, bpKey(an), () => ({ name: an, aliases: [], cat: 'authors', __src: new Set(), __lib: [], methods: [], note: '' }));
+      a.__src.add('lib'); a.__lib.push(b);
+    });
   });
-  [...authors.keys()].sort((a, b) => a.localeCompare(b, 'he')).forEach(a => {
-    const books = authors.get(a);
-    data.push({ name: a, aliases: [], cat: 'otz-authors', role: '📚 ' + books.length + ' ספרים בספרייה',
-      methods: [{ explanation: 'ספריו בספריית אוצריא: ' + books.slice(0, 60).map(b => b.title).join(' · ') + (books.length > 60 ? ' · …' : '') }],
-      note: '', __authorBooks: books.map(b => b.bookId) });
-  });
+  const SRC = { sd: 'סדר הדורות', lib: 'ספריית אוצריא' }, data = [];
+  const finish = (c, isBook) => {
+    if (BOOKS_SRC !== 'all' && !c.__src.has(BOOKS_SRC)) return;
+    const srcs = [...c.__src].map(x => SRC[x]).join(' + ');
+    const lb = c.__lib[0], ex = [];
+    ex.push('מקור: ' + srcs + '.');
+    if (isBook && lb){ if (lb.author) ex.push('מחבר: ' + lb.author + '.'); if (lb.topics) ex.push('נושא: ' + lb.topics + '.'); ex.push('בספריית אוצריא: ' + (lb.path || '/').replace(/^\//, '').replace(/\//g, ' ← ') + '.'); }
+    if (!isBook && c.__lib.length) ex.push('ספריו בספריית אוצריא (' + c.__lib.length + '): ' + c.__lib.slice(0, 60).map(b => b.title).join(' · ') + (c.__lib.length > 60 ? ' · …' : ''));
+    if (c.__src.has('sd')) ex.push('לשון ״סדר הדורות״ מובאת למטה; ״📜 בסדר הדורות״ פותח את הערך בספר.');
+    ex.push('שנת הדפסה, מקום ומשפחה — כשהם כתובים בלשון המקור; אין להם עדיין שדה נפרד.');
+    const role = (isBook ? '📕 ספר' : '✍ מחבר') + ' · ' + srcs + (isBook && lb && lb.author ? ' · ' + lb.author : '') + (!isBook && c.__lib.length ? ' · ' + c.__lib.length + ' ספרים בספרייה' : '');
+    const o = Object.assign({}, c, { role, methods: [{ explanation: ex.join(' ') }], __hb: 'https://hebrewbooks.org/home.aspx?search=' + encodeURIComponent(c.name) });
+    delete o.__src; delete o.__lib; data.push(o);
+  };
+  [...books.values()].sort((a, b) => a.name.localeCompare(b.name, 'he')).forEach(c => finish(c, true));
+  [...authors.values()].sort((a, b) => a.name.localeCompare(b.name, 'he')).forEach(c => finish(c, false));
   const cats = [
-    { id: 'sd-ishim', num: 'א', label: 'מחברים — ״אישים״ שבסדר הדורות', blurb: 'הראשונים והאחרונים שנרשמו בחלק ״אישים״ שבספר ״סדר הדורות״ — מי היה ומה חיבר, בלשון הספר.' },
-    { id: 'sd-sfarim', num: 'ב', label: 'ספרים — ״סדר ספרים״ שבסדר הדורות', blurb: 'הספרים שנרשמו בחלק ״סדר ספרים״ שבספר ״סדר הדורות״ — מי חיבר כל ספר ועל מה, בלשון הספר.' },
-    { id: 'otz-books', num: 'ג', label: 'ספרי ספריית אוצריא', blurb: 'כל הספרים שבספרייה שלכם, עם המחבר והנושא כפי שרשומים בספרייה (גם קטלוגים חיצוניים שהוספתם, כמו היברובוקס ואוצר החכמה).' },
-    { id: 'otz-authors', num: 'ד', label: 'מחברים בספריית אוצריא', blurb: 'כל המחברים הרשומים בספרייה, ולכל אחד — ספריו שבספרייה.' }
+    { id: 'books', num: 'א', label: 'ספרים', blurb: 'כל הספרים — מ״סדר ספרים״ שבסדר הדורות ומספריית אוצריא שלכם (כולל קטלוגים חיצוניים), מאוחדים: ספר שמופיע בשניהם — כרטיס אחד.' },
+    { id: 'authors', num: 'ב', label: 'מחברים', blurb: 'כל המחברים — מ״אישים״ שבסדר הדורות ומספריית אוצריא, מאוחדים, ולכל אחד ספריו שבספרייה.' }
   ];
   return { data, cats };
 }
@@ -69,6 +92,7 @@ function booksPageHeaderHTML(){
     <div class="book-choice-grid bp-gates" style="margin-bottom:0.5em;grid-template-columns:repeat(auto-fill,minmax(9em,1fr));">${gates.map(g => `<button type="button" class="book-choice bp-gate" data-bp-gate="${g[0]}"><span class="bc-icon">${g[1]}</span><span class="bc-label">${g[2]}</span></button>`).join('')}
       <button type="button" class="book-choice bp-gate" data-bp-row="openPageRow"><span class="bc-icon">📖</span><span class="bc-label">הספר הפתוח</span></button>
       <button type="button" class="book-choice bp-gate" data-bp-row="libraryBookRow"><span class="bc-icon">🔎</span><span class="bc-label">ספר מהספרייה</span></button></div>
+    <div class="bp-src" style="display:flex;gap:0.4em;flex-wrap:wrap;margin:0 0 0.5em;align-items:center;"><span class="mini-note">מקור:</span>${[['all', 'הכל'], ['sd', 'סדר הדורות'], ['lib', 'ספריית אוצריא']].map(x => `<button type="button" class="nf-btn ${BOOKS_SRC === x[0] ? '' : 'secondary'}" data-bp-src="${x[0]}" style="padding:0.2em 0.8em;">${x[1]}</button>`).join('')}</div>
     ${BOOKS_LIB ? '' : '<p class="mini-note" id="booksLibNote">⏳ טוען את רשימת ספרי הספרייה…</p>'}
   </div>`;
 }
@@ -138,6 +162,9 @@ function looseHeb(s){
   openEntryDetail = function(entry){
     const r = _open.apply(this, arguments);
     try {
+      if (entry && entry.__hb && typeof entryModalInner !== 'undefined' && !entryModalInner.querySelector('.bp-hb')){
+        entryModalInner.insertAdjacentHTML('beforeend', `<p><button type="button" class="nf-btn secondary bp-hb" data-bp-url="${esc(entry.__hb)}">🔎 חיפוש בהיברובוקס</button></p>`);
+      }
       if (entry && entry.__bookId && typeof entryModalInner !== 'undefined' && !entryModalInner.querySelector('.bp-open')){
         entryModalInner.insertAdjacentHTML('beforeend', `<p><button type="button" class="nf-btn bp-open" data-bp-book="${esc(entry.__bookId)}">📖 פתיחת הספר בספריית אוצריא</button></p>`);
       }
@@ -150,3 +177,11 @@ function looseHeb(s){
     if (typeof openInReader === 'function') openInReader(b.dataset.bpBook, '');
   });
 })();
+
+// 7.10.0 (#1068): סינון לפי מקור, וחיפוש בהיברובוקס
+document.addEventListener('click', ev => {
+  const s = ev.target && ev.target.closest && ev.target.closest('[data-bp-src]');
+  if (s){ ev.preventDefault(); BOOKS_SRC = s.dataset.bpSrc; openBooksPage(); return; }
+  const u = ev.target && ev.target.closest && ev.target.closest('[data-bp-url]');
+  if (u){ ev.preventDefault(); const url = u.dataset.bpUrl; if (window.hbOpenExternal) window.hbOpenExternal(url); else if (window.Otzaria && Otzaria.call) Otzaria.call('app.openUrl', { url }).catch(() => window.open(url, '_blank', 'noopener')); else window.open(url, '_blank', 'noopener'); }
+});
