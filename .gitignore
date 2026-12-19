@@ -54,3 +54,6 @@ node_modules/
 _עבודה/assets/v5-images/*.webp
 _עבודה/assets/joshua-cache/
 __pycache__/
+
+# 7.11.0: לשון הקודש — מחולץ בזמן האריזה (tools/fetch-kli.sh)
+kli/

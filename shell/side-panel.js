@@ -10,8 +10,9 @@
   const WIDE = () => window.matchMedia('(min-width: 900px)').matches;
   // #guideView הוא position:fixed ולכן offsetParent שלו תמיד null — בודקים את המחלקה open
   const resPage = () => { const r = document.getElementById('resultsOverlay'); return document.body.classList.contains('results-page') && !!(r && r.classList.contains('open')); };
-  const inGuide = () => { if (resPage()) return true; const g = document.getElementById('guideView'); return !!(g && g.classList.contains('open')); };
-  const grid = () => document.getElementById(resPage() ? 'resultsList' : 'guideGrid');
+  const srOpen = () => document.body.classList.contains('sr-open');   // 7.11.0 (#1080): מצב הקריאה
+  const inGuide = () => { if (srOpen() || resPage()) return true; const g = document.getElementById('guideView'); return !!(g && g.classList.contains('open')); };
+  const grid = () => document.getElementById(srOpen() ? 'srText' : resPage() ? 'resultsList' : 'guideGrid');
   // החלונית מתחילה מתחת לסרגל העליון ולמסננים, כדי שהם יישארו לכל הרוחב
   const setTop = () => { const g = grid(); if (g) document.documentElement.style.setProperty('--side-top', Math.max(0, g.getBoundingClientRect().top) + 'px'); };
   let curCard = null;
@@ -35,7 +36,7 @@
 
   grip.addEventListener('pointerdown', ev => {
     ev.preventDefault(); grip.setPointerCapture(ev.pointerId);
-    const move = e => { w = e.clientX; applyW(); };   // החלונית מוצמדת לשמאל
+    const move = e => { w = document.body.classList.contains('sr-right') ? window.innerWidth - e.clientX : e.clientX; applyW(); };   // החלונית מוצמדת לשמאל (או לימין במצב הקריאה)
     const up = () => { grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up);
       try { localStorage.setItem('mh.sideW', String(w)); } catch(e){} };
     grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up);

@@ -279,9 +279,11 @@ New-Item -ItemType Directory -Path $stageDir | Out-Null
 # עכשיו מעתיקים רק את מה שבאמת נטען בזמן ריצה — הוודא מול index.html,
 # background.html ו-manifest.json. שום קובץ נשלח אחר לא מפנה ל-assets/docs/tools.
 # הרשימה הזו חייבת להישאר זהה ל-!/-entries ב-.otzignore (ר' בדיקה 2ד למטה).
-$includeItems = @('manifest.json', 'index.html', 'background.html', 'icon', 'shell', 'guides')
+# 7.11.0 (#1081): kli/ (לשון הקודש) — מחולץ ע״י tools/fetch-kli.sh; אם חסר — מדלגים באזהרה
+$includeItems = @('manifest.json', 'index.html', 'background.html', 'icon', 'shell', 'guides', 'kli')
 foreach ($item in $includeItems) {
   $src = Join-Path $root $item
+  if ($item -eq 'kli' -and -not (Test-Path $src)) { Write-Warning "kli/ חסר — הריצו tools/fetch-kli.sh (bash) כדי לכלול את לשון הקודש"; continue }
   if (-not (Test-Path $src)) { throw "פריט מוצר חובה חסר מהשורש: $item" }
   Copy-Item $src -Destination (Join-Path $stageDir $item) -Recurse -Force
 }
