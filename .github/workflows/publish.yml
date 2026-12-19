@@ -138,6 +138,12 @@ jobs:
       # ופרסום לחנות. אין שלב build — קבצי הנתונים כבר בגיט.
       # מוגבל ל-2 דקות (לבקשת בעלת הפרויקט) וממשיכים: ה-Release נוצר בכל מקרה (שלב
       # ״אריזה ל-Release״ למטה). עד 4.17.0 הוא נתקע תמיד — ר׳ ההערה על הבדיקה שלמעלה.
+      # 7.11.0 (#1081): לשון הקודש בתוך עינים למקרא — מחולץ מהשחרור האחרון של KLI-MULON לפני האריזה
+      - name: הורדת לשון הקודש (kli/)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/fetch-kli.sh
+
       - name: ולידציה, קיפול ופרסום
         id: otzaria
         timeout-minutes: 2
@@ -187,6 +193,7 @@ jobs:
           out="$id-$version.otzplugin"
           rm -rf /tmp/stage && mkdir -p /tmp/stage
           cp -r manifest.json index.html background.html icon shell guides /tmp/stage/
+          [[ -d kli ]] && cp -r kli /tmp/stage/
           rm -f /tmp/stage/guides/*/view.html /tmp/stage/guides/places/css/app.css /tmp/stage/guides/places/js/app.js /tmp/stage/guides/places/README.md
           rm -rf /tmp/stage/guides/places/tiles
           rm -f "$out"

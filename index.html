@@ -7,6 +7,7 @@
 <title>עינים למקרא</title>
 <link rel="stylesheet" href="shell/router.css">
 <link rel="stylesheet" href="shell/look-2027.css">
+<link rel="stylesheet" href="shell/study-reader.css">
 <!-- מפה אופלין (Leaflet + Natural Earth) - נטענת כאן פעם אחת, בלי אינטרנט, לשימוש בכרטיסי מקומות -->
 <link rel="stylesheet" href="guides/places/css/map.css">
 <link rel="stylesheet" href="guides/places/css/map-search.css">
@@ -21,7 +22,7 @@
     <h1>עינים למקרא</h1>
     <div class="vs-verse">״גל עיני ואביטה נפלאות מתורתך״ (תהלים קיט, יח)</div>
     <div class="vs-rule">— ❖ —</div>
-    <div class="vs-icons"><figure><img src="icon/cats/people.png" alt=""><figcaption>אישי התנ״ך</figcaption></figure><figure><img src="icon/cats/places.png" alt=""><figcaption>מקומות</figcaption></figure><figure><img src="icon/cats/animal.png" alt=""><figcaption>בעלי חיים</figcaption></figure><figure><img src="icon/cats/flora.png" alt=""><figcaption>צמחים</figcaption></figure><figure><img src="icon/cats/domem.png" alt=""><figcaption>דומם</figcaption></figure><figure><img src="icon/cats/beithamikdash.png" alt=""><figcaption>בית המקדש</figcaption></figure><figure><img src="icon/cats/archaeology.png" alt=""><figcaption>ארכיאולוגיה</figcaption></figure><figure><img src="icon/cats/amoraim.png" alt=""><figcaption>אנשי התלמוד</figcaption></figure><figure><img src="icon/cats/periods.png" alt=""><figcaption>שנות דור ודור</figcaption></figure><figure><img src="icon/cats/dailyevent.png" alt=""><figcaption>ערך היום</figcaption></figure><figure><img src="icon/cats/talmud-tools.png" alt=""><figcaption>ציורים וכלי עזר</figcaption></figure><figure><img src="icon/cats/study.png" alt=""><figcaption>בחירת ספר</figcaption></figure><figure><img src="icon/cats/personal.png" alt=""><figcaption>האזור האישי</figcaption></figure></div>
+    <div class="vs-icons"><figure><img src="icon/cats/people.png" alt=""><figcaption>אישי התנ״ך</figcaption></figure><figure><img src="icon/cats/places.png" alt=""><figcaption>מקומות</figcaption></figure><figure><img src="icon/cats/animal.png" alt=""><figcaption>בעלי חיים</figcaption></figure><figure><img src="icon/cats/flora.png" alt=""><figcaption>צמחים</figcaption></figure><figure><img src="icon/cats/domem.png" alt=""><figcaption>דומם</figcaption></figure><figure><img src="icon/cats/beithamikdash.png" alt=""><figcaption>בית המקדש</figcaption></figure><figure><img src="icon/cats/archaeology.png" alt=""><figcaption>ארכיאולוגיה</figcaption></figure><figure><img src="icon/cats/amoraim.png" alt=""><figcaption>אנשי התלמוד</figcaption></figure><figure><img src="icon/cats/periods.png" alt=""><figcaption>שנות דור ודור</figcaption></figure><figure><img src="icon/cats/dailyevent.png" alt=""><figcaption>ערך היום</figcaption></figure><figure><img src="icon/cats/talmud-tools.png" alt=""><figcaption>ציורים וכלי עזר</figcaption></figure><figure><img src="icon/cats/study.png" alt=""><figcaption>בחירת ספר</figcaption></figure><figure><img src="icon/cats/reader.png" alt=""><figcaption>קריאה ולימוד</figcaption></figure><figure><img src="icon/cats/leshon.png" alt=""><figcaption>לשון הקודש</figcaption></figure></div>
     <p class="vs-text">כל מה שנזכר בתנ״ך ובדברי חז״ל — אישים ומקומות, בעלי חיים וצמחים, כלים ומטבעות, בית המקדש וכליו, התנאים והאמוראים, התקופות והמאורעות — מזוהה ומוסבר במקום שבו הוא נלמד, עם מראי מקום מדויקים הפותחים את הספר בספרייה.</p>
     <p class="vs-text">התוסף נועד להאיר את עיני הלומד: שהפסוק והסוגיה ייראו מול עיניו כמות שהם — מי היה האיש, היכן שכן המקום, מה היה הכלי — כדי שהלימוד יהיה ברור, מאיר ומדויק.</p>
     <div class="vs-rule">✦ ❧ ✦</div>
@@ -49,6 +50,7 @@
       <button id="homeSearchBtn" type="button" title="זיהוי">זיהוי</button>
       <div id="homeSearchDrop" class="hs-drop"></div>
     </div>
+    <button id="topPersonalBtn" class="tool-btn" type="button" title="האזור האישי, מה חדש וההגדרות" aria-label="האזור האישי וההגדרות">👤</button>
     <button id="topReportBtn" class="tool-btn" type="button" title="פנייה למפתח (דיווח, הצעה, משוב)" aria-label="פנייה למפתח">✉️</button>
   </div>
 
@@ -63,7 +65,10 @@
        ובחירת ספר. הוצאו מהרשת המרכזית לבקשת המשתמש, כדי שהרשת הממורכזת
        תישאר תוכן בלבד. -->
   <aside id="sideRail">
-    <div class="card" id="personalCard"><img class="icon-img" src="icon/cats/personal.png" alt="" onerror="this.outerHTML='&lt;span class=\'icon\'&gt;🗂️&lt;/span&gt;'"><span class="label">האזור האישי שלי</span></div>
+    <!-- 7.11.0 (#1081): ״האזור האישי״ עבר לכפתור בסרגל העליון (#topPersonalBtn); במקומו — לשון הקודש ומצב הקריאה -->
+    <div class="card" id="kliCard"><img class="icon-img" src="icon/cats/leshon.png" alt=""><span class="label">לשון הקודש</span></div>
+    <div class="card" id="readerCard"><img class="icon-img" src="icon/cats/reader.png" alt=""><span class="label">קריאה ולימוד עם הערכים</span></div>
+    <div class="card" id="personalCard" hidden><img class="icon-img" src="icon/cats/personal.png" alt=""><span class="label">האזור האישי שלי</span></div>
     <!-- 6.27.0 (#884): ״ציורים וכלי עזר״ עבר לסרגל הצד, כדי ששורת ״לימוד״ לא תישבר -->
     <div class="card" id="talmudCard"><img class="icon-img" src="icon/cats/talmud-tools.png" alt="" onerror="this.outerHTML='&lt;span class=\'icon\'&gt;📚&lt;/span&gt;'"><span class="label">ציורים וכלי עזר</span></div>
     <div class="card" id="bookChooserCard"><img class="icon-img" src="icon/cats/study.png" alt="" onerror="this.outerHTML='&lt;span class=\'icon\'&gt;📚&lt;/span&gt;'"><span class="label">בחירת ספר</span></div>
@@ -791,6 +796,7 @@
 <script src="shell/books-page.js"></script>
 <script src="shell/open-books.js"></script>
 <script src="shell/side-panel.js"></script>
+<script src="shell/study-reader.js"></script>
 <script src="shell/personal.js"></script>
 <script src="shell/personal-v7.js"></script>
 <script src="shell/settings.js"></script>

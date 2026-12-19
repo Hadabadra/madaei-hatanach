@@ -888,6 +888,12 @@ async function handleToolbarOpenClick(payload){
       loc = await currentReaderBook();
     }
     if (!loc) return;
+    // 7.11.0 (#1080): ברירת המחדל — הספר נפתח במצב הקריאה במקום, עם הערכים בצד.
+    // האפשרות הישנה (עמוד זיהוי) — בהגדרות: ״כפתור עינים למקרא בסרגל הקורא״.
+    if (loc.type !== 'pdf' && window.StudyReader && (typeof uiPrefs === 'undefined' || uiPrefs.toolbarMode !== 'identify')){
+      await StudyReader.open({ bookId: loc.bookId, title: loc.title }, loc.index);
+      return;
+    }
     await identifyReaderLocation(loc);
   } catch(e){
     await Otzaria.call('ui.showError', {

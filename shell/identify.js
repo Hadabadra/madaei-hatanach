@@ -675,11 +675,13 @@ async function identify(rawText, opts){
 
   const floor = opts.includePossible ? SCORE.FLOOR : SCORE.LIKELY;
   const best = new Map(); // catId|name -> result
+  const spansOf = new Map(); // 7.11.0 (#1080): מיקומי ההתאמה בטקסט — למצב הקריאה
   for (const g of groups){
     for (const c of g.cands){
       const s = Math.max(0, Math.min(1, c.score, c.cap === undefined ? 1 : c.cap));
       if (s < floor) continue;
       const key = c.cat.id + '|' + c.entry.name;
+      if (opts.withSpans){ const a = spansOf.get(key) || []; if (!a.some(x => x.i === g.i)) a.push({ i: g.i, len: g.len, score: s }); spansOf.set(key, a); }
       const prev = best.get(key);
       if (prev && prev.score >= s) continue;
       best.set(key, {
@@ -690,6 +692,7 @@ async function identify(rawText, opts){
     }
   }
   const results = Array.from(best.values());
+  if (opts.withSpans){ results.forEach(r => { r.spans = spansOf.get(r.catId + '|' + r.name) || []; }); return results; }
 
   // חיפוש גם בתוך דפי ה-HTML המותאמים שנשמרו (תוכן טקסטואלי בלבד, אחרי הסרת תגיות).
   const customMatches = await identifyInCustomPages(normalizeHeb(rawText));
