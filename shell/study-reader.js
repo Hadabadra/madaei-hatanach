@@ -379,6 +379,12 @@
     if (m.kind === 'K'){ const p = text.querySelector('[data-i="' + m.line + '"]'); showKli(m.name || m.word, p ? p.textContent.slice(0, 400) : ''); return; }
     kliBack();
     if (typeof openEntryDetail === 'function') openEntryDetail(m.entry);
+    // 7.12.0 (#1084): בלימוד ליד ספר — בראש כל כרטיס המדריך שהוא שייך אליו, לחיץ
+    const inner = document.querySelector('#entryOverlay .entry-modal-inner') || (typeof entryModalInner !== 'undefined' ? entryModalInner : null);
+    if (inner && m.cat){ const pl = document.createElement('p'); pl.className = 'sr-parent';
+      pl.innerHTML = '📚 מתוך המדריך: <a href="#">' + esc(m.catLabel || m.cat) + ' ›</a>';
+      pl.querySelector('a').addEventListener('click', ev => { ev.preventDefault(); hide(); if (typeof openGuide === 'function') openGuide(m.cat, m.name); });
+      inner.prepend(pl); }
     bothStrip(m);
   }
   // מילה שיש לה גם ערך בעינים למקרא וגם פירוש בלשון הקודש — שני ההסברים: הכרטיס, ומתחתיו פס עם פירוש המילה
