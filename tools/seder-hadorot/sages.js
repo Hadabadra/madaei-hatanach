@@ -20,6 +20,9 @@ const norm = s => strip(s).replace(/[֑-ׇ]/g, '').replace(/\(.*?\)/g, ' ').repl
 const byName = new Map();
 a.data.forEach((e, i) => [e.name.replace(/\s*\(\d+\)\s*$/, ''), ...(e.aliases || [])].forEach(n => {
   const k = norm(n); if (!k) return; if (!byName.has(k)) byName.set(k, new Set()); byName.get(k).add(i); }));
+const SD_NOT_NAMES = ['כתב', 'כתב היוחסין', 'היוחסין', 'וכתב', 'יען', 'ויען', 'ובתענית', 'ומקושיות', 'באשר', 'ודע', 'דע',
+  'בעירובין', 'בקדושין', 'בגיטין', 'והנה', 'הנה', 'ונראה', 'ויש', 'אבל', 'אלא', 'ובתורת', 'ואסדר', 'א"ר', "בתוס'", 'ומצאתי',
+  'והיה', 'ויהי', 'ועפ"ז', 'עיין', 'בשם', 'במדרש', 'אלו', 'בש"ר', 'אמר', 'ובערוך', 'והוא', 'הנזכרים'];
 const linked = new Set(a.data.filter(e => e.sdIndex != null).map(e => e.sdIndex));
 const heads = [];
 for (let i = st + 1; i < en; i++){
@@ -43,6 +46,9 @@ for (const s of heads){
   const short = s.body.length < 140;
   if (short && /(^|\s)(ע"ל|עיין|ע' ל|ע"ש|עי' ל|ע' ר)/.test(s.body)) { stubs++; continue; }
   if (!s.body) { stubs++; continue; }
+  // #1091: פסקת-המשך שפותחת במילה מודגשת (״ויהי״, ״והנה״, ״כתב היוחסין״…) אינה חכם — שייכת לערך שלפניה.
+  // ר׳ tools/fixes/reports-2012.js (הרשימה זהה), שהעביר את לשונן לערך הקודם.
+  if (SD_NOT_NAMES.includes(s.h)) { stubs++; continue; }
   const name = s.h.replace(/^\(ר'\)\s*/, "ר' ").replace(/^ר' /, 'רבי ').replace(/^ר /, 'רבי ');
   const quote = s.body.length > 900 ? s.body.slice(0, 900).replace(/\s\S*$/, '') + '…' : s.body;
   if (a.data.some(e => e.sdIndex === s.i)) continue;
