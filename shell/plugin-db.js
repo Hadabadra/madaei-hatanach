@@ -3,8 +3,8 @@
    (fetch של קובץ מקומי אינו עובד ב-WebView של אוצריא). מכאן:
    • ״שמירת המסד למחשב״ — כותב את הקובץ בדיאלוג ״שמור בשם״ (fs.beginBinaryWrite / fs.commitUserFileWrite);
    • ההוראות לצירוף (אין ב-SDK פעולה שמצרפת מסד — רק המשתמש בהגדרות אוצריא);
-   • מצב: מצורף? איזו גרסה? יש עדכון? (library.listAttachedDatabases, 0.9.99). העדכונים עצמם — מתוך אוצריא,
-     מהמניפסט החתום שב-Release ״db-latest״ (tools/commentary-db/db-update.py).
+   • העדכונים — מתוך אוצריא, מהמניפסט החתום שב-Release ״db-latest״ (tools/commentary-db/db-update.py).
+     (מצב ״מצורף/גרסה״ דרך library.listAttachedDatabases — רק כשמינימום האפליקציה יהיה 0.9.99.)
    הגדרה: window.PLUGIN_DB_CFG = { libId, name, file, script, latest }  — משותף לעינים למקרא וללשון הקודש. */
 (function(){
   const C = () => window.PLUGIN_DB_CFG || {};
@@ -55,23 +55,12 @@
     }
   }
 
-  async function status(){
-    if (!hasOtz()) return null;
-    try {
-      const r = data(await Otzaria.call('library.listAttachedDatabases', {}));
-      const list = Array.isArray(r) ? r : (r && (r.databases || r.items)) || [];
-      const id = C().libId;
-      return { known: true, db: list.find(d => d && (d.libraryId === id || d.library_id === id || d.id === id)) || null };
-    } catch(_){ return { known: false }; }
-  }
-
   async function render(el){
     if (!el) return;
     const cfg = C(), nc = cfg.noteClass || 'mini-note', b1 = cfg.btnClass || 'panel-btn', b2 = cfg.btn2Class || 'panel-btn secondary';
     el.innerHTML = `<div class="plugin-db-card">
       <h4 style="margin:0 0 0.4em;">📚 ״${h(cfg.name)}״ כספר בספריית אוצריא</h4>
       <p class="${nc}" style="margin:0 0 0.5em;">המסד נמצא בתוך קבצי התוסף. מצרפים אותו פעם אחת, ואוצריא מציגה את ״${h(cfg.name)}״ בחלונית המפרשים ליד הפסוקים, ומעדכנת אותו בעצמה כשיוצאת גרסה חדשה (נדרשת אוצריא 0.9.99 ומעלה).</p>
-      <div class="plugin-db-status ${nc}" style="margin:0 0 0.5em;">בודק אם המסד מצורף…</div>
       <ol class="${nc}" style="margin:0 1.2em 0.6em;padding:0;">
         <li>״שמירת המסד למחשב״ ובוחרים תיקייה קבועה (לא ״הורדות״, שמתנקה).</li>
         <li>באוצריא: הגדרות ← ספרייה ← ״מסדי ספרים אישיים״ ← ״הוסף קובץ מסד״, ובוחרים את הקובץ.</li>
@@ -85,11 +74,7 @@
     el.querySelector('.plugin-db-link').addEventListener('click', () => {
       if (hasOtz()) Otzaria.call('app.openUrl', { url: cfg.latest }).catch(() => window.open(cfg.latest, '_blank')); else window.open(cfg.latest, '_blank');
     });
-    const st = el.querySelector('.plugin-db-status'), s = await status();
-    if (!s || !s.known) st.textContent = 'אי אפשר לבדוק מכאן אם המסד מצורף (נדרשת אוצריא 0.9.99).';
-    else if (!s.db) st.textContent = 'המסד עדיין לא מצורף לאוצריא.';
-    else st.textContent = '✓ המסד מצורף' + (s.db.dbVersion ? ' · גרסה ' + s.db.dbVersion : '') + (s.db.updateAvailable ? ' · יש עדכון — עדכנו מהגדרות ← ספרייה ← ״מסדי ספרים אישיים״' : '');
   }
 
-  window.PluginDB = { render, saveDb, status };
+  window.PluginDB = { render, saveDb };
 })();

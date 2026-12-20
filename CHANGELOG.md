@@ -8,7 +8,7 @@
 
 * **טבלת מלכי יהודה וישראל בתחתית ״שנות דור ודור״:** ליד טבלת ״כל התאריכים״, פתוחה כברירת מחדל, עם ⛶ לחלון רחב — מלכי יהודה, מלכי ישראל בימיהם, הנביאים, האויבים והמלחמות. [#1108](https://github.com/Hadabadra/madaei-hatanach/issues/1108)
 * **טבלאות מסודרות:** קווי אורך ורוחב ברורים, מסגרת, שורת כותרת שנשארת למעלה בגלילה ושורות לסירוגין — בכל טבלאות שנות דור ודור ובטבלת התאריכים שבכרטיס אדם. [#1108](https://github.com/Hadabadra/madaei-hatanach/issues/1108)
-* **המסד ״עינים למקרא כמפרש״ בתוך התוסף:** באזור האישי ← אודות — ״שמירת המסד למחשב״, הוראות לצירוף באוצריא, והאם הוא כבר מצורף ובאיזו גרסה (אוצריא 0.9.99). קישור קבוע להורדה ישירה: https://github.com/Hadabadra/madaei-hatanach/releases/download/db-latest/einayim-lamikra.db [#1108](https://github.com/Hadabadra/madaei-hatanach/issues/1108)
+* **המסד ״עינים למקרא כמפרש״ בתוך התוסף:** באזור האישי ← אודות — ״שמירת המסד למחשב״, הוראות לצירוף באוצריא (אוצריא 0.9.99). קישור קבוע להורדה ישירה: https://github.com/Hadabadra/madaei-hatanach/releases/download/db-latest/einayim-lamikra.db [#1108](https://github.com/Hadabadra/madaei-hatanach/issues/1108)
 * **עדכון המסד מתוך אוצריא:** המסד מצהיר על מקור עדכונים חתום, כמו מסדים רשמיים — אוצריא מציעה לעדכן אותו בשורת המסד כשיוצאת גרסה חדשה. [#1108](https://github.com/Hadabadra/madaei-hatanach/issues/1108)
 
 _נארז ע״י: C_
