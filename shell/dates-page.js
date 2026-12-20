@@ -105,12 +105,14 @@ function datesPageHeaderHTML(){
   const dateLine = sel
     ? `לפי התאריך שנבחר ביומן של אוצריא (${esc(sel.toLocaleDateString('he-IL'))}) · <a href="#" id="dpBackToToday">חזרה להיום</a>`
     : `היום ${esc(gregDateStr())}`;
-  // 7.12.0 (#1084): שלושת התאריכים והשעה בשורה אחת, באותו גובה; ⓘ ליד כל אחד — הסבר בחלונית
+  // 7.12.0 (#1084): התאריכים והשעה בשורה אחת, באותו גובה; ⓘ ליד כל אחד — הסבר בחלונית
+  // 7.15.0 (#1118): חמש משבצות נמוכות בשורה אחת — בריאה, לועזי, שטרות, חורבן, השעה; טיימר החורבן הגבוה כבר לא בעמוד
   const info = k => `<button type="button" class="dp-info" data-dpinfo="${k}" title="מה זה?" aria-label="הסבר">ⓘ</button>`;
   const years = `<div class="dp-dates">`
     + `<span class="dp-d"><small>לבריאת העולם ${info('heb')}</small><b>${esc(t.dayLetters)}' ${esc(t.monthName)} ה׳${esc(hebYearStr(t.raw.year))}</b></span>`
     + `<span class="dp-d"><small>${sel ? 'התאריך שנבחר ביומן' : 'התאריך הלועזי'} ${info('greg')}</small><b>${esc(sel ? sel.toLocaleDateString('he-IL') : gregDateStr())}</b></span>`
     + `<span class="dp-d"><small>למנין שטרות ${info('shtarot')}</small><b>שנת ${shtarotYear(t.raw.year)}</b></span>`
+    + `<span class="dp-d"><small>לחורבן הבית ${info('churban')}</small><b>שנת ${churbanYear(t.raw.year)}</b></span>`
     + `<span class="dp-d"><small>השעה כעת</small><b id="dpClock">${new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</b></span>`
     + `</div>`;
   // #826 — גרשיים עבריים (״ ׳) ולא מירכאות: המירכאה קטעה את החיפוש אחרי האות הראשונה (״כ״ במקום ״כ״ח כסלו״)
@@ -119,14 +121,12 @@ function datesPageHeaderHTML(){
   return `<div class="dates-page-head" style="grid-column:1/-1;">
     ${years}
     ${sel ? `<p class="panel-hint" style="margin:0 0 0.5em;">${dateLine}</p>` : ''}
-    <div class="dp-timer-slot"></div>
     <p class="dp-actions">
       <button type="button" class="nf-btn secondary" id="dpOtzCal" title="פאנל הכלים של אוצריא — שם נמצא לוח השנה">📅 לוח השנה של אוצריא</button>
       <button type="button" class="nf-btn secondary" id="dpSearchLib" data-q="${esc(q)}">🔎 חיפוש ״${esc(q)}״ בספרייה</button>
       <button type="button" class="nf-btn secondary" id="dpHilula" title="לוח ימי ההילולא של גדולי ישראל">🕯 ימי ההילולא — ״יומא דהילולא״ ↗</button>
       <button type="button" class="nf-btn secondary" id="dpKidush" title="איורים ללוח העברי: מופעי הירח, המולד ומהלך השמש">🌙 הלוח העברי — ״קידוש החודש״ ↗</button>
       ${moed ? `<button type="button" class="nf-btn secondary" id="dpMoadim" title="מקורות לכל מועד מתוך ספריית אוצריא">📚 ${esc(moed.inDays ? 'לקראת ' + moed.name : moed.name)} — ״מועדי ישראל״ ↗</button>` : ''}
-      <button type="button" class="nf-btn secondary" id="dpAdd">＋ הוספת מאורע</button>
       <button type="button" class="nf-btn secondary" id="dpPrintToday" title="הדפסת מאורעות היום">🖨️ היום</button>
       <button type="button" class="nf-btn secondary" id="dpPrintAll" title="הדפסת כל המאורעות לפי חודש">🖨️ הכל</button>
     </p>
@@ -136,7 +136,8 @@ function datesPageHeaderHTML(){
 const DP_INFO = {
   heb: ['התאריך העברי — לבריאת העולם', 'הלוח העברי מונה את השנים מבריאת העולם, והחודשים לפי מולד הלבנה. השנה העברית מתחלפת בראש השנה (א׳ תשרי), והיום מתחלף בערב — לכן אפשר לבחור בהגדרות מתי מתחלף ״ערך היום״ (בחצות, בשקיעה או בצאת הכוכבים). חודש אדר מוכפל בשנה מעוברת (אדר א׳ ואדר ב׳), כדי שהמועדים יחולו בעונתם.'],
   greg: ['התאריך הלועזי', 'התאריך לפי הלוח הכללי הנהוג בעולם, שבו היום מתחלף בחצות. הוא מוצג כדי להקל על ההתמצאות; כל המאורעות בעמוד מסודרים לפי התאריך העברי. אם בחרתם תאריך ביומן של אוצריא — העמוד מציג את המאורעות של אותו יום.'],
-  shtarot: ['מנין שטרות', 'מנין השנים שהיה נהוג בישראל בשטרות (גיטין, כתובות ושטרי מכר) במשך דורות רבים, מתחילת מלכות יוון. לכן השנה למנין שטרות היא השנה העברית פחות 3448. הגמרא (עבודה זרה י ע״א) מזכירה ש״בגולה אין מונין אלא למלכי יוונים״; המנין נזכר בפוסקים בדיני כתיבת גיטין.']
+  shtarot: ['מנין שטרות', 'מנין השנים שנהגו בו בישראל בשטרות — גיטין, כתובות ושטרי מכר — במשך דורות רבים. הוא מתחיל בתחילת מלכות יוון (״בגולה אין מונין אלא למלכי יוונים״ — עבודה זרה י ע״א). השנה הראשונה למנין שטרות היא שנת ג׳תמ״ט לבריאת העולם, ולכן: השנה למנין שטרות = השנה העברית פחות 3449. למשל, השנה ה׳תשפ״ז היא שנת 2338 לשטרות.'],
+  churban: ['לחורבן הבית', 'מנין השנים מחורבן הבית השני, שחרב בתשעה באב שנת ג׳תתכ״ח לבריאת העולם (לפי החשבון המקובל, סדר עולם). מוצגת השנה הנוכחית במנין זה: השנה העברית פחות 3828.']
 };
 function dpInfoDialog(k){
   const v = DP_INFO[k]; if (!v) return;
@@ -155,14 +156,13 @@ function wireDatesPageHeader(root){
   }); }
   const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
   // טיימר החורבן: אותו צומת של החלונית הישנה מועבר לכאן (מזהי ttYears וכו׳ נשארים ייחודיים)
-  const slot = root.querySelector('.dp-timer-slot'), timer = document.getElementById('templeTimer');
-  if (slot && timer) { slot.appendChild(timer); updateTempleTimer(); }
+  // 7.15.0 (#1118): במקום הטיימר — משבצת ״לחורבן הבית״ בשורת התאריכים
   on('dpBackToToday', (e) => { e.preventDefault(); dailySelectedDate = null; refreshDatesPage(); });
   on('dpSearchLib', () => { try { Otzaria.call('reader.openSearchTab', { query: $('dpSearchLib').dataset.q, autoSearch: true }).catch(() => {}); } catch (e) {} });
   on('dpHilula', () => { if (typeof openStorePlugin === 'function') openStorePlugin('hilula'); });
   on('dpKidush', () => { if (typeof openStorePlugin === 'function') openStorePlugin('kidush'); });
   on('dpMoadim', () => { if (typeof openStorePlugin === 'function') openStorePlugin('moadim'); });
-  on('dpAdd', () => openDateEventForm(null));
+  // 7.15.0 (#1118): ״הוספת מאורע״ עבר ל״הוספת ערך חדש״ בסרגל הראשי (אפשרות ״ערך היום״)
   on('dpPrintToday', () => printDailyToday());
   on('dpPrintAll', () => printAllDateEvents());
   on('dpReport', (e) => { e.preventDefault(); openPersonalArea('drafts'); });

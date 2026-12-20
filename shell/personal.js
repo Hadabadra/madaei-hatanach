@@ -176,8 +176,12 @@ function withTimeout(promise, ms, label){
 // "סביבה" — גרסת התוסף מהמניפסט שנארז (לא קבוע בקוד שיתיישן) + גרסת אוצריא.
 // לעולם לא זורקת ולעולם לא נתקעת: הגרוע ביותר הוא מחרוזת עם "—".
 let reportEnvCache = null;
+// 7.15.0 (#1118): דיווח בזמן קריאה בספר (מצב קריאה) — הספר והמקום המדויק מצורפים אוטומטית
+function readingCtx(){
+  try { const r = window.StudyReader && StudyReader.isOpen() && StudyReader.where && StudyReader.where(); return r ? '\nנכתב בזמן קריאה: ' + r : ''; } catch(e){ return ''; }
+}
 async function reportEnv(){
-  if (reportEnvCache) return reportEnvCache;
+  if (reportEnvCache) return reportEnvCache + readingCtx();
   let plug = '—', otz = '—';
   // EMBEDDED_PLUGIN_VERSION (guides/_shared/version-embedded.js), לא
   // fetch('manifest.json') - זה נכשל בפועל בתוך ה-WebView של אוצריא, ר' bridge.js.
@@ -196,7 +200,7 @@ async function reportEnv(){
     } catch(e){}
   }
   reportEnvCache = 'עינים למקרא ' + plug + ' · אוצריא ' + otz;
-  return reportEnvCache;
+  return reportEnvCache + readingCtx();
 }
 
 function reportNotify(message, type){

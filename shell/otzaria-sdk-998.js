@@ -295,10 +295,11 @@ async function wireEntryOtzariaActions(container, entry, catId){
   {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'panel-btn secondary';
-    b.textContent = '📖 פירוש ודקדוק ב״לשון הקודש״ ↗';
-    b.title = 'פתיחת השם בתוסף לשון הקודש (שורש, פירוש, דקדוק)';
+    b.textContent = '📖 פירוש ודקדוק ב״לשון הקודש״';
+    b.title = 'לשון הקודש ארוז בתוך עינים למקרא — נפתח כאן, גם בלי התוסף (שורש, פירוש, דקדוק)';
     const word = String(entry.name).replace(/\s*\(.*\)\s*$/, '').trim();
-    b.addEventListener('click', () => {
+    b.addEventListener('click', () => {   // 7.15.0 (#1118): בלי תלות בתוסף לשון הקודש
+      if (window.MHKliPage) return MHKliPage(word);
       Otzaria.call('plugin.openOther', { pluginId: 'milon-klei-kodesh', param: { word: word, source: PLUGIN_DISPLAY_NAME } })
         .then(r => { if (r && r.success === false) throw r; })
         .catch(() => offerStorePage('leshon'));
