@@ -984,6 +984,8 @@ function openReportPanel(preset){
   if (preset && preset.kind) kind.value = preset.kind;
   if (preset && preset.title != null) title.value = preset.title;
   if (preset && preset.details != null) details.value = preset.details;
+  // #1083: נושא אוטומטי (שם המדריך הפתוח) — רק כשהשדה ריק או שעדיין עומד בו הנושא האוטומטי הקודם
+  if (preset && preset.autoTitle && (!title.value.trim() || title.value === ov.__autoTitle)){ title.value = preset.autoTitle; ov.__autoTitle = preset.autoTitle; }
   reportImages = [];                 // פתיחה חדשה = דיווח חדש, בלי תמונות שנשארו
   renderReportImages();
   // מילוי מראש של הכתובת ששמורה מהדיווח הקודם — היא חובה, ואין טעם לבקש אותה
@@ -993,7 +995,7 @@ function openReportPanel(preset){
     readReplyEmail().then(v => { if (v && !emailBox.value) emailBox.value = v; }).catch(() => {});
   }
   ov.classList.add('open');
-  setTimeout(() => { try { title.focus(); } catch(e){} }, 30);
+  setTimeout(() => { try { title.focus(); const n = title.value.length; title.setSelectionRange(n, n); } catch(e){} }, 30);
 }
 
 async function submitReportPanel(){
@@ -1005,7 +1007,10 @@ async function submitReportPanel(){
   // כותרת רשות (מפרט 4.0, ג.4.4 - איחוד הלשוניות): אם נשארה ריקה, נגזרת
   // מהשורה הראשונה של הפירוט - בדיוק כמו שהתנהגה לשונית "משוב" הישנה.
   const effectiveTitle = title.value.trim() || details.value.trim().split('\n')[0];
-  if (!effectiveTitle){ window.alert('יש לכתוב כותרת או פירוט.'); details.focus(); return; }
+  // #1083: נשאר רק הנושא האוטומטי (״מדריך: … — ״) — משלימים אותו מהשורה הראשונה של הפירוט
+  const firstLine = details.value.trim().split('\n')[0];
+  const fullTitle = (ov.__autoTitle && title.value === ov.__autoTitle) ? (ov.__autoTitle + firstLine).replace(/\s*—\s*$/, '') : effectiveTitle;
+  if (!effectiveTitle || (fullTitle !== effectiveTitle && !firstLine)){ window.alert('יש לכתוב כותרת או פירוט.'); details.focus(); return; }
   // 3.3.4 — הכתובת חובה. בלעדיה הדיווח נפתח כ-Issue אנונימי ואי אפשר לחזור
   // לשולח אפילו כשהתשובה קיימת, וזה היה המצב ברוב הדיווחים עד כה.
   const emailBox = ov.querySelector('#reportReplyEmail');
@@ -1022,13 +1027,13 @@ async function submitReportPanel(){
     const replyEmail = emailBox.value.trim();
     await saveReplyEmail(replyEmail);     // כדי שלא נבקש אותה שוב בדיווח הבא
     const detailsWithReply = details.value + '\n\n---\nאימייל לתשובה: ' + replyEmail;
-    await sendReport(ov.querySelector('#reportKind').value, effectiveTitle, detailsWithReply, reportImages);
+    await sendReport(ov.querySelector('#reportKind').value, fullTitle, detailsWithReply, reportImages);
   } finally {
     btn.disabled = false;
     btn.textContent = label;
   }
   // גם אם רק נכנס לתור — הטופס התרוקן והפאנל נסגר, כי הדיווח כבר שמור.
-  title.value = '';
+  title.value = ''; ov.__autoTitle = '';
   details.value = '';
   // הכתובת נשארת בשדה בכוונה — היא חובה וזהה בין דיווח לדיווח.
   reportImages = [];
@@ -1304,11 +1309,31 @@ function editReportBody(e){
   return lines.join('\n');
 }
 
-function editsBulkBody(edits){
-  return 'עריכות מקומיות מעינים למקרא — ' + edits.length + ' כרטיסים\n\n'
+function editsBulkBody(edits, part){
+  return 'עריכות מקומיות מעינים למקרא — ' + edits.length + ' כרטיסים' + (part ? ' (' + part + ')' : '') + '\n\n'
     + edits.map(e => '* **' + ((e.rec.entry && e.rec.entry.name) || e.origName) + '** ('
         + catLabelOf(e.catId) + ') — נשמר ' + fmtDate(e.rec.savedAt)).join('\n')
-    + '\n\n---\n\n' + edits.map(editReportBody).join('\n\n---\n\n');
+    + '\n\n---\n\n' + edits.map(editReportBodyFit).join('\n\n---\n\n');
+}
+
+// 7.13.0 (#1099): ממשק הדיווח של אוצריא חותך כל דיווח ל-5000 תווים (ושלנו ל-REPORT_DETAILS_MAX). שליחה מרוכזת של 18 כרטיסים
+// עם ה-JSON המלא הגיעה חתוכה אחרי הכרטיס הראשון — וכל ה-18 סומנו ״נשלח״. עכשיו: כרטיס ארוך נשלח בלי נספח ה-JSON,
+// והשליחה המרוכזת מתחלקת לכמה דיווחים, כל אחד בגבול; מסומן ״נשלח״ רק מה שיצא בפועל.
+const EDIT_REPORT_FIT = 4300;   // מקום גם לפרטי הסביבה ולכתובת לתשובה, בתוך 5000
+function editReportBodyFit(e){
+  const full = editReportBody(e);
+  if (full.length <= EDIT_REPORT_FIT) return full;
+  const short = full.replace(/\n<details><summary>הכרטיס המלא כ-JSON<\/summary>[\s\S]*$/, '\n_(הכרטיס המלא כ-JSON לא צורף — ארוך מדי לדיווח אחד; השדות שלמעלה הם תוכן הכרטיס)_');
+  return short.length <= EDIT_REPORT_FIT ? short : short.slice(0, EDIT_REPORT_FIT - 1) + '…';
+}
+function editsBulkChunks(edits){
+  const chunks = []; let cur = [];
+  edits.forEach(e => {
+    if (cur.length && editsBulkBody(cur.concat([e])).length > EDIT_REPORT_FIT){ chunks.push(cur); cur = []; }
+    cur.push(e);
+  });
+  if (cur.length) chunks.push(cur);
+  return chunks;
 }
 
 function downloadEdits(edits, baseName){
@@ -1331,13 +1356,18 @@ function renderPersonalEdits(){
   bulkBtn.className = 'panel-btn';
   bulkBtn.textContent = '📨 שליחת כל העריכות למפתח (' + edits.length + ')';
   bulkBtn.addEventListener('click', async () => {
-    const ok = await sendToDev('עריכות מקומיות (' + edits.length + ' כרטיסים)', editsBulkBody(edits), 'עריכות מקומיות');
     // סימון קבוצתי: כל מה שיצא בפועל מסומן כנשלח, ולכן לא ייצא שוב בשליחה
-    // הבאה כל עוד לא נערך מחדש.
-    if (ok){
-      edits.forEach(e => markEntryEditSent(e.catId, e.origName, editDiffHash(editReportBody(e))));
-      renderPersonalBody();
+    // הבאה כל עוד לא נערך מחדש. #1099: בחלקים, כל חלק בגבול האורך — ומסומן רק מה שנשלח.
+    const chunks = editsBulkChunks(edits);
+    let sentAny = false;
+    for (let i = 0; i < chunks.length; i++){
+      const part = chunks.length > 1 ? 'חלק ' + (i + 1) + ' מתוך ' + chunks.length : '';
+      const ok = await sendToDev('עריכות מקומיות (' + chunks[i].length + ' כרטיסים' + (part ? ', ' + part : '') + ')', editsBulkBody(chunks[i], part), 'עריכות מקומיות');
+      if (!ok) break;
+      chunks[i].forEach(e => markEntryEditSent(e.catId, e.origName, editDiffHash(editReportBody(e))));
+      sentAny = true;
     }
+    if (sentAny) renderPersonalBody();
   });
   bulk.appendChild(bulkBtn);
   // אותה בעיה שנפתרה בהצעות: "שליחה" לבדה מניחה חיבור לרשת. מי שהמחשב שלו
@@ -1372,7 +1402,7 @@ function renderPersonalEdits(){
               window.alert('העריכה הזו כבר נשלחה. אם שיניתם משהו נוסף מאז — היא תישלח שוב.');
               return;
             }
-            const ok = await sendToDev(editReportTitle(e), editReportBody(e), 'עריכת כרטיס');
+            const ok = await sendToDev(editReportTitle(e), editReportBodyFit(e), 'עריכת כרטיס');
             if (ok){ markEntryEditSent(e.catId, e.origName, bodyHash); renderPersonalBody(); }
           } },
         { label: '💾 הורדה', secondary: true, onClick: () => downloadEdits([e],
@@ -1926,4 +1956,23 @@ setTimeout(() => {
 // 6.10.1 (#506): כפתור קטן בסרגל העליון — פנייה למפתח בלי להיכנס לאזור האישי
 { const tb = document.getElementById('topReportBtn'); if (tb) tb.addEventListener('click', () => openReportPanel()); }
 // 6.11.0 (#530) — אותו כפתור בכל הסרגלים (מדריך, ציורים וכלי עזר, אזור אישי, מסגרת)
-document.querySelectorAll('.bar-report-btn').forEach(b => b.addEventListener('click', () => openReportPanel()));
+// 7.13.0 (#1083): מסרגל של מדריך/מסך — הנושא ממולא מראש בשם המדריך או המסך הפתוח (ואפשר לערוך)
+function reportContextTitle(btn){
+  try {
+    const bar = btn && btn.closest && btn.closest('#guideViewBar, #talmudViewBar, #frameBar, #personalBar');
+    if (!bar) return '';
+    const txt = el => String((el && el.textContent) || '').replace(/\s+/g, ' ').trim();
+    if (bar.id === 'guideViewBar'){
+      const lbl = (typeof currentGuideCat !== 'undefined' && currentGuideCat && currentGuideCat.label) || txt(document.getElementById('guideViewTitle'));
+      return lbl ? 'מדריך: ' + lbl + ' — ' : '';
+    }
+    if (bar.id === 'frameBar'){ const t = txt(document.getElementById('frameTitle')); return t ? t + ' — ' : ''; }
+    if (bar.id === 'personalBar') return 'האזור האישי — ';
+    const h = bar.querySelector('h1, h2, [id$="Title"]'); const t = txt(h);
+    return t ? t + ' — ' : '';
+  } catch(_){ return ''; }
+}
+document.querySelectorAll('.bar-report-btn').forEach(b => b.addEventListener('click', () => {
+  const t = reportContextTitle(b);
+  openReportPanel(t ? { autoTitle: t } : undefined);
+}));

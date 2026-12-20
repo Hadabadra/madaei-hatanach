@@ -49,7 +49,8 @@ function buildBooksPageData(){
   (dataCache.amoraim || []).forEach(e => {
     if (!SFARIM_CATS.includes(e.cat)) return;
     const isBook = e.cat === 'sd-sfarim', map = isBook ? books : authors;
-    const k = bpKey(e.name), had = map.has(k);
+    // #1083: מחבר מסדר הדורות בצורת ״רמב״ם, רבינו משה בר מיימן״ — המפתח לפי השם הקצר, כדי שיתאחד עם ״רמב״ם״ שבספרייה
+    const k = bpKey(isBook ? e.name : String(e.name).split(',')[0]), had = map.has(k);
     const c = add(map, k, () => Object.assign({}, e, { cat: isBook ? 'books' : 'authors', __src: new Set(), __lib: [], aliases: (e.aliases || []).slice(), midrash: (e.midrash || []).slice() }));
     if (had && c !== e) (e.midrash || []).forEach(m => c.midrash.push(m));   // אותו שם פעמיים בסדר הדורות — כרטיס אחד, כל הערכים בו
     c.__src.add('sd');
@@ -69,15 +70,22 @@ function buildBooksPageData(){
     const lb = c.__lib[0], ex = [];
     ex.push('מקור: ' + srcs + '.');
     if (isBook && lb){ if (lb.author) ex.push('מחבר: ' + lb.author + '.'); if (lb.topics) ex.push('נושא: ' + lb.topics + '.'); ex.push('בספריית אוצריא: ' + (lb.path || '/').replace(/^\//, '').replace(/\//g, ' ← ') + '.'); }
-    if (!isBook && c.__lib.length) ex.push('ספריו בספריית אוצריא (' + c.__lib.length + '): ' + c.__lib.slice(0, 60).map(b => b.title).join(' · ') + (c.__lib.length > 60 ? ' · …' : ''));
+    if (!isBook && c.__lib.length) ex.push('ספריו בספריית אוצריא: ' + c.__lib.length + ' (ברשימה הלחיצה למטה).');
     if (c.__src.has('sd')) ex.push('לשון ״סדר הדורות״ מובאת למטה; ״📜 בסדר הדורות״ פותח את הערך בספר.');
     ex.push('שנת הדפסה, מקום ומשפחה — כשהם כתובים בלשון המקור; אין להם עדיין שדה נפרד.');
     const role = (isBook ? '📕 ספר' : '✍ מחבר') + ' · ' + srcs + (isBook && lb && lb.author ? ' · ' + lb.author : '') + (!isBook && c.__lib.length ? ' · ' + c.__lib.length + ' ספרים בספרייה' : '');
     const o = Object.assign({}, c, { role, methods: [{ explanation: ex.join(' ') }], __hb: 'https://hebrewbooks.org/home.aspx?search=' + encodeURIComponent(c.name) });
+    // #1083: קישורים בין ספר למחבריו ובין מחבר לספריו — לכרטיס שלהם בעמוד הזה
+    if (isBook && lb && lb.author) o.__authors = Array.from(new Set(c.__lib.map(b => b.author).filter(Boolean).join(', ')
+      .split(/\s*[,;]\s*|\s+ו(?=[א-ת]{2,}\s)/).filter(x => x.length > 1).map(an => { const a = authors.get(bpKey(an)); return a ? a.name : null; }).filter(Boolean)));
+    if (!isBook && c.__lib.length) o.__books = Array.from(new Set(c.__lib.map(b => { const k = books.get(bpKey(b.title)); return k ? k.name : null; }).filter(Boolean)));
     delete o.__src; delete o.__lib; data.push(o);
   };
   [...books.values()].sort((a, b) => a.name.localeCompare(b.name, 'he')).forEach(c => finish(c, true));
   [...authors.values()].sort((a, b) => a.name.localeCompare(b.name, 'he')).forEach(c => finish(c, false));
+  // קישור רק לכרטיס שמוצג בסינון הנוכחי
+  const shown = new Set(data.map(x => x.name));
+  data.forEach(x => { if (x.__authors) x.__authors = x.__authors.filter(n => shown.has(n) && n !== x.name); if (x.__books) x.__books = x.__books.filter(n => shown.has(n) && n !== x.name); });
   const cats = [
     { id: 'books', num: 'א', label: 'ספרים', blurb: 'כל הספרים — מ״סדר ספרים״ שבסדר הדורות ומספריית אוצריא שלכם (כולל קטלוגים חיצוניים), מאוחדים: ספר שמופיע בשניהם — כרטיס אחד.' },
     { id: 'authors', num: 'ב', label: 'מחברים', blurb: 'כל המחברים — מ״אישים״ שבסדר הדורות ומספריית אוצריא, מאוחדים, ולכל אחד ספריו שבספרייה.' }
@@ -165,6 +173,14 @@ function looseHeb(s){
       if (entry && entry.__hb && typeof entryModalInner !== 'undefined' && !entryModalInner.querySelector('.bp-hb')){
         entryModalInner.insertAdjacentHTML('beforeend', `<p><button type="button" class="nf-btn secondary bp-hb" data-bp-url="${esc(entry.__hb)}">🔎 חיפוש בהיברובוקס</button></p>`);
       }
+      // #1083: ספר ← מחבריו, מחבר ← ספריו — לחיצה פותחת את הכרטיס (ומשם ״📖 פתיחת הספר״)
+      if (entry && (entry.__authors || entry.__books) && typeof entryModalInner !== 'undefined' && !entryModalInner.querySelector('.bp-links')){
+        const lk = n => `<a href="#" class="xlink bp-goto" data-bp-name="${esc(n).replace(/"/g, '&quot;')}">${esc(n)}</a>`;   // שמות עם גרשיים (רמב״ם/רמב"ם)
+        const a = entry.__authors || [], b = entry.__books || [];
+        const html = (a.length ? `<p><b>✍ ${a.length > 1 ? 'המחברים' : 'המחבר'}:</b> ${a.map(lk).join(' · ')}</p>` : '')
+          + (b.length ? `<p><b>📕 ספריו (${b.length}):</b> ${b.slice(0, 120).map(lk).join(' · ')}${b.length > 120 ? ' · …' : ''}</p>` : '');
+        if (html) entryModalInner.insertAdjacentHTML('beforeend', `<div class="bp-links">${html}</div>`);
+      }
       if (entry && entry.__bookId && typeof entryModalInner !== 'undefined' && !entryModalInner.querySelector('.bp-open')){
         entryModalInner.insertAdjacentHTML('beforeend', `<p><button type="button" class="nf-btn bp-open" data-bp-book="${esc(entry.__bookId)}">📖 פתיחת הספר בספריית אוצריא</button></p>`);
       }
@@ -172,6 +188,8 @@ function looseHeb(s){
     return r;
   };
   document.addEventListener('click', ev => {
+    const g = ev.target && ev.target.closest && ev.target.closest('.bp-goto');
+    if (g){ ev.preventDefault(); if (typeof openEntryCardByName === 'function') openEntryCardByName(g.dataset.bpName); return; }
     const b = ev.target && ev.target.closest && ev.target.closest('.bp-open');
     if (!b) return; ev.preventDefault();
     if (typeof openInReader === 'function') openInReader(b.dataset.bpBook, '');
