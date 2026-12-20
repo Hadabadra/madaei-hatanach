@@ -361,9 +361,13 @@ function openGenericEditForm(entry, catIdOverride){
 // חדשה לשם; ערך שנוצר כאן נשמר כמו כל עריכה אחרת (<cat>_edits_v1, "העריכות שלי").
 function openGenericProposeForm(prefillName){
   const safeText = esc(prefillName || '');
-  const defaultCatId = currentGuideCat ? currentGuideCat.id : CATEGORIES[0].id;
+  // 7.15.0 (#1118): המדריך הפתוח נבחר אוטומטית; ״ערך היום״ — אפשרות נוספת (מאורע בתאריך), ונבחרת כשעמוד ערך היום פתוח
+  const openId = (typeof currentGuideCat !== 'undefined' && currentGuideCat) ? currentGuideCat.id : '';
+  const onDates = openId === 'dates' || !!document.querySelector('.dates-page-head');
+  const defaultCatId = onDates ? '__dates' : (CATEGORIES.some(c => c.id === openId) ? openId : CATEGORIES[0].id);
   const catOptions = CATEGORIES.map(c =>
-    `<option value="${c.id}"${c.id === defaultCatId ? ' selected' : ''}>${c.icon} ${esc(c.label)}</option>`).join('');
+    `<option value="${c.id}"${c.id === defaultCatId ? ' selected' : ''}>${c.icon} ${esc(c.label)}</option>`).join('')
+    + (typeof openDateEventForm === 'function' ? `<option value="__dates"${defaultCatId === '__dates' ? ' selected' : ''}>📅 ערך היום — מאורע בתאריך</option>` : '');
   entryModalInner.innerHTML = `
     <h2>${prefillName ? '"' + safeText + '" אינו קיים עדיין במדריך' : 'הוספת ערך חדש'}</h2>
     <div class="entry-sub">בחרו מדריך ושם, ואז ממלאים את הכרטיס המלא — מקורות, זיהוי, תמונה — בדיוק כמו בעריכת ערך קיים.</div>
@@ -384,8 +388,11 @@ function openGenericProposeForm(prefillName){
   document.getElementById('genNfCat').addEventListener('change', (ev) => {
     document.getElementById('genNfDisambigRow').style.display = ev.target.value === 'people' ? 'flex' : 'none';
   });
+  const syncDates = () => { const d = document.getElementById('genNfCat').value === '__dates'; const n = document.getElementById('genNfName'); if (n) n.closest && (n.style.display = d ? 'none' : ''); const l = n && n.previousElementSibling; if (l) l.style.display = d ? 'none' : ''; };
+  document.getElementById('genNfCat').addEventListener('change', syncDates); syncDates();
   document.getElementById('genNfContinue').addEventListener('click', async () => {
     const catId = document.getElementById('genNfCat').value;
+    if (catId === '__dates'){ entryOverlay.classList.remove('open'); openDateEventForm(null); return; }
     const name = document.getElementById('genNfName').value.trim();
     if (!name){ window.alert('יש למלא שם'); return; }
     const cat = CATEGORIES.find(c => c.id === catId);

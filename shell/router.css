@@ -2464,3 +2464,8 @@ body:has(#talmudView.open) #hbFixedCredit { display: block; }
 .dp-info-box { position: relative; max-width: 30em; background: var(--color-surface); border-radius: var(--radius-lg, .8em); padding: 1em 1.2em; box-shadow: 0 .5em 1.5em var(--color-shadow); }
 .dp-info-box h3 { margin: 0 0 .4em; } .dp-info-box p { margin: 0; line-height: 1.6; }
 .dp-info-x { position: absolute; top: .5em; left: .6em; background: none; border: 0; font: inherit; cursor: pointer; color: var(--color-on-surface-variant); }
+/* 7.15.0 (#1118): ערך היום — חמש משבצות נמוכות בשורה אחת */
+.dp-dates { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4em; }
+.dp-d { min-height: 0; padding: .25em .55em; }
+.dp-d b { font-size: .98em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 40em) { .dp-dates { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

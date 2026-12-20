@@ -19,7 +19,7 @@
   // ---------- מבנה ----------
   const view = document.createElement('div');
   view.id = 'srView';
-  const fbHtml0 = '<div class="sr-kli-fb" hidden><p>לשון הקודש לא נטען בתוך עינים למקרא במחשב הזה.</p><button type="button" class="sr-b" data-kli-plugin>פתיחה בתוסף ״לשון הקודש״</button></div>';
+  const fbHtml0 = '<div class="sr-kli-fb" hidden><p>לשון הקודש לא נטען כאן בחלונית.</p><button type="button" class="sr-b" data-kli-page>פתיחה בעמוד מלא — בתוך עינים למקרא</button></div>';
   view.innerHTML = `
     <div id="srBar">
       <button type="button" id="srBack" title="חזרה לעמוד הבית">→ חזרה</button>
@@ -37,7 +37,7 @@
       <button type="button" class="sr-b" id="srFlip" title="העברת החלונית לצד השני">⇄ צד</button>
       <button type="button" class="sr-b" id="srOtz" title="פתיחת המקום בקורא של אוצריא">↗ באוצריא</button>
     </div>
-    <div id="srBody"><div id="srText" tabindex="0"><p class="sr-empty">בחרו ספר מהספרייה — והערכים יופיעו לצדו.</p></div></div>
+    <div id="srBody"><nav id="srTocSide" hidden aria-label="ניווט בספר"><div class="sr-toch"><b>ניווט בספר</b><button type="button" class="sr-b" id="srTocX" title="סגירת הניווט">✕</button></div><div id="srTocList"></div></nav><div id="srText" tabindex="0"><p class="sr-empty">בחרו ספר מהספרייה — והערכים יופיעו לצדו.</p></div></div>
     <aside id="srSide">
       <div class="sr-grip" title="גרירה לשינוי רוחב"></div>
       <div id="srSideList">
@@ -112,9 +112,12 @@
     document.body.classList.toggle('kli-fail', !!on);
     document.querySelectorAll('.sr-kli-fb').forEach(e => { e.hidden = !on; });
   }
-  const fbHtml = '<div class="sr-kli-fb" hidden><p>לשון הקודש לא נטען בתוך עינים למקרא במחשב הזה.</p><button type="button" class="sr-b" data-kli-plugin>פתיחה בתוסף ״לשון הקודש״</button></div>';
-  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kli-plugin]'); if (!b) return;
-    if (typeof openStorePlugin === 'function') openStorePlugin('leshon', kliLastWord ? { word: kliLastWord } : {}); });
+  const fbHtml = '<div class="sr-kli-fb" hidden><p>לשון הקודש לא נטען כאן בחלונית.</p><button type="button" class="sr-b" data-kli-page>פתיחה בעמוד מלא — בתוך עינים למקרא</button></div>';
+  // 7.15.0 (#1118): לשון הקודש ארוז בתוך עינים למקרא (kli/) — כשהחלונית לא נטענת, פותחים אותו כעמוד מלא באותו חלון,
+  // בלי מסגרת ובלי תלות בתוסף ״לשון הקודש״. כפתור ״חזרה לעינים למקרא״ בראש העמוד.
+  const kliPage = (w, raw) => { const q = new URLSearchParams({ host: 'eyes' }); if (w) q.set('w', w); if (raw) q.set('raw', raw); location.href = 'kli/index.html?' + q.toString(); };
+  window.MHKliPage = kliPage;
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kli-page],[data-kli-plugin]'); if (!b) return; kliPage(kliLastWord); });
   function ensureKli(){
     if (kliFrame) return;
     kliFrame = document.createElement('iframe');
@@ -123,7 +126,7 @@
     kliFrame.addEventListener('error', () => { kliFailed = true; kliFb(true); });
     document.body.appendChild(kliFrame);   // לא מעבירים בין הורים (העברה טוענת מחדש) — ממקמים ב-CSS: בחלונית או במסך מלא
     const t0 = Date.now();
-    const ping = () => { if (kliReady) return; if (Date.now() - t0 > 40000){ kliFailed = true; kliFb(true); return; } kliReq('ping', {}, 1500); setTimeout(ping, 2000); };
+    const ping = () => { if (kliReady) return; if (Date.now() - t0 > 15000){ kliFailed = true; kliFb(true); return; } kliReq('ping', {}, 1500); setTimeout(ping, 2000); };
     setTimeout(ping, 1500);
   }
   const kliFull = on => { const f = () => kliReq('full', { on: !!on }); if (kliReady) f(); else { const t = setInterval(() => { if (kliReady){ clearInterval(t); f(); } }, 300); setTimeout(() => clearInterval(t), 60000); } };
@@ -219,6 +222,7 @@
     cur.secStart = s; cur.secEnd = e; cur.index = i;
     const last = ls.get('last', {}); last.index = i; ls.set('last', last);
     $('#srTitle').textContent = '📖 ' + cur.title + (secTitle() ? ' — ' + secTitle() : '');
+    if (window.__srDrawToc && !$('#srTocSide').hidden) window.__srDrawToc();
     render().then(() => { const el = text.querySelector('[data-i="' + i + '"]'); if (el) el.classList.add('sr-cur'); if (el && i > s) el.scrollIntoView({ block: 'center' }); else text.scrollTop = 0; });
   }
   const secTitle = () => { let h = ''; if (cur && cur.toc) cur.toc.forEach(t => { if (t.idx <= cur.secStart) h = t.text; }); return h; };
@@ -487,12 +491,19 @@
   });
 
   // ---------- תוכן עניינים ----------
-  $('#srToc').addEventListener('click', () => {
-    if (!cur) { pick(); return; }
-    $('#srLib').hidden = false; $('#srLibCrumbs').innerHTML = '<b>' + esc(cur.title) + ' — תוכן העניינים</b>';
-    $('#srLibQ').value = '';
-    $('#srLibList').innerHTML = cur.toc.length ? cur.toc.map(t => '<button type="button" class="sr-lrow" style="padding-inline-start:' + (0.6 + t.lvl * 1.2) + 'em" data-toc="' + t.idx + '">' + esc(t.text) + '</button>').join('') : '<p class="sr-note">לספר אין תוכן עניינים.</p>';
-  });
+  // 7.15.0 (#1118): הניווט בספר בחלונית צד קבועה (כמו בקורא של אוצריא), לא בחלון צף; הפרק הנוכחי מסומן
+  function drawToc(){
+    const box = $('#srTocList'); if (!box) return;
+    if (!cur) { box.innerHTML = '<p class="sr-note">לא נפתח ספר.</p>'; return; }
+    box.innerHTML = cur.toc.length ? cur.toc.map(t => '<button type="button" class="sr-lrow' + (t.idx === cur.secStart ? ' on' : '') + '" style="padding-inline-start:' + (0.6 + t.lvl * 1.1) + 'em" data-toc="' + t.idx + '">' + esc(t.text) + '</button>').join('') : '<p class="sr-note">לספר אין תוכן עניינים — ‹ הקודם / הבא › עוברים בין קטעים.</p>';
+    const on = box.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  }
+  const tocShow = v => { $('#srTocSide').hidden = !v; ls.set('tocSide', !!v); if (v) drawToc(); };
+  window.__srDrawToc = drawToc;
+  $('#srToc').addEventListener('click', () => tocShow($('#srTocSide').hidden));
+  $('#srTocX').addEventListener('click', () => tocShow(false));
+  $('#srTocList').addEventListener('click', ev => { const t = ev.target.closest('[data-toc]'); if (t) goTo(Number(t.dataset.toc)); });
+  if (ls.get('tocSide', true)) $('#srTocSide').hidden = false;
   $('#srLibList').addEventListener('click', ev => { const t = ev.target.closest('[data-toc]'); if (t){ hideLib(); goTo(Number(t.dataset.toc)); } }, true);
 
   // ---------- הגדרות בסרגל ----------
@@ -527,7 +538,8 @@
     pick, hide,
     // 7.12.0 (#1084): כניסה מהכרטיס — לספרייה (עם ״נפתחו לאחרונה״ למעלה), לא ישר לספר האחרון
     resume(){ libPath = []; pick(); },
-    isOpen: () => view.classList.contains('open')
+    isOpen: () => view.classList.contains('open'),
+    where: () => cur ? curRefText() + ' · bookId: ' + cur.bookId : ''   // 7.15.0 (#1118): לדיווחים
   };
 })();
 
@@ -537,7 +549,9 @@
   kv.id = 'kliView';
   kv.innerHTML = '<div id="kliBar"><button type="button" id="kliBackBtn">→ חזרה</button><img src="icon/cats/leshon.png" alt=""><b>לשון הקודש</b><small>פירוש וניתוח לשון הקודש — בתוך עינים למקרא</small></div>' + (window.MHKli ? MHKli.fb : '');
   document.body.appendChild(kv);
+  // 7.15.0 (#1118): לשון הקודש המלא נפתח תמיד כעמוד באותו חלון (kli/index.html?host=eyes) — בלי מסגרת, כך שייפתח בכל מחשב
   const openKli = () => {
+    if (window.MHKliPage) return MHKliPage('');
     if (window.StudyReader && StudyReader.isOpen()) StudyReader.hide();
     if (window.MHKli){ MHKli.ensure(); MHKli.full(true); }
     kv.classList.add('open'); document.body.classList.add('kli-full');

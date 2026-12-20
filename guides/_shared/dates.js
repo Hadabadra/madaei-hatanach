@@ -386,8 +386,10 @@ function effectiveNow(){
   if (th == null || (now.getHours() * 60 + now.getMinutes()) < th) return now;
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12);
 }
-// #775: מנין שטרות = השנה העברית פחות 3448
-function shtarotYear(hebYear){ return hebYear - 3448; }
+// #775, 7.15.0 (#1118): מנין שטרות = השנה העברית פחות 3449 (שנה 1 לשטרות = ג׳תמ״ט; ה׳תשפ״ד = 2335)
+function shtarotYear(hebYear){ return hebYear - 3449; }
+// 7.15.0 (#1118): השנה הנוכחית למנין החורבן — הבית השני חרב בשנת ג׳תתכ״ח (סדר עולם)
+function churbanYear(hebYear){ return hebYear - 3828; }
 function todayHebrew(){
   const now = effectiveNow();
   const raw = gregToHebDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
