@@ -2459,7 +2459,7 @@ body:has(#talmudView.open) #hbFixedCredit { display: block; }
 .dp-d b { font-size: 1.05em; color: var(--color-primary); font-weight: 700; }
 .dp-info { background: none; border: 0; padding: 0 .15em; font: inherit; color: var(--color-on-surface-variant); cursor: pointer; line-height: 1; }
 .dp-info:hover { color: var(--color-primary); }
-.dp-info-dlg { position: fixed; inset: 0; z-index: 1400; background: rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; }
+.dp-info-dlg { position: fixed; inset: 0; z-index: 1400; background: var(--color-scrim-light); display: flex; align-items: center; justify-content: center; }
 .dp-info-dlg[hidden] { display: none; }
 .dp-info-box { position: relative; max-width: 30em; background: var(--color-surface); border-radius: var(--radius-lg, .8em); padding: 1em 1.2em; box-shadow: 0 .5em 1.5em var(--color-shadow); }
 .dp-info-box h3 { margin: 0 0 .4em; } .dp-info-box p { margin: 0; line-height: 1.6; }
