@@ -322,3 +322,9 @@
   vertical-align: top;
 }
 .pv7-table thead th { background: color-mix(in srgb, var(--color-on-surface) 5%, transparent); }
+/* #1108: טבלה מסודרת עם קווי אורך ורוחב ברורים — מסגרת, כותרת דביקה ושורות לסירוגין. */
+.pv7-table { border: 0.0625em solid var(--color-outline); }
+.pv7-table th, .pv7-table td { border-color: var(--color-outline-variant, var(--color-outline)); }
+.pv7-table thead th { position: sticky; top: 0; z-index: 1; background: var(--color-surface-container-high, var(--color-surface)); border-bottom: 0.125em solid var(--color-outline); text-align: start; }
+.pv7-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--color-on-surface) 3%, transparent); }
+.dorot-bottom-box > div[style*="overflow-x"] { max-height: 70vh; overflow-y: auto; }

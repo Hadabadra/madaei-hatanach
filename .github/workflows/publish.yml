@@ -139,6 +139,15 @@ jobs:
       # מוגבל ל-2 דקות (לבקשת בעלת הפרויקט) וממשיכים: ה-Release נוצר בכל מקרה (שלב
       # ״אריזה ל-Release״ למטה). עד 4.17.0 הוא נתקע תמיד — ר׳ ההערה על הבדיקה שלמעלה.
       # 7.11.0 (#1081): לשון הקודש בתוך עינים למקרא — מחולץ מהשחרור האחרון של KLI-MULON לפני האריזה
+      # #1108 — המסד בתוך קבצי התוסף: נבנה לפני האריזה ונארז כ-shell/plugin-db-data.js (בסיס 64, נטען רק בלחיצה).
+      - name: מסד ״עינים למקרא כמפרש״ — בנייה והטמעה בחבילה
+        continue-on-error: true
+        run: |
+          set -e
+          node tools/commentary-db/dump-verses.js
+          DB_UPDATE_PUBKEY='Tpm9zSIKqM/wbENGFEnYA3D8z4XSfHLYjf6KsxMn7+c=' python3 tools/commentary-db/build.py einayim-lamikra.db
+          python3 -c "import base64;open('shell/plugin-db-data.js','w').write('window.PLUGIN_DB_B64=\"'+base64.b64encode(open('einayim-lamikra.db','rb').read()).decode()+'\";\n')"
+          ls -la shell/plugin-db-data.js
       - name: הורדת לשון הקודש (kli/)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -288,9 +297,32 @@ jobs:
           TAG: ${{ steps.meta.outputs.tag }}
         run: |
           set -e
-          node tools/commentary-db/dump-verses.js
-          python3 tools/commentary-db/build.py einayim-lamikra.db
+          if [ ! -f einayim-lamikra.db ]; then
+            node tools/commentary-db/dump-verses.js
+            DB_UPDATE_PUBKEY='Tpm9zSIKqM/wbENGFEnYA3D8z4XSfHLYjf6KsxMn7+c=' python3 tools/commentary-db/build.py einayim-lamikra.db
+          fi
           gh release upload "$TAG" einayim-lamikra.db --clobber --repo "$GITHUB_REPOSITORY"
+
+      # #1108: קישור הורדה קבוע (db-latest) + עדכון המסד מתוך אוצריא (מניפסט חתום, docs/personal_databases.md).
+      # בלי הסוד DB_UPDATE_KEY — רק הקישור הקבוע; החתימה מדולגת.
+      - name: מסד — קישור קבוע ועדכון מתוך אוצריא
+        continue-on-error: true
+        if: steps.meta.outcome == 'success'
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          DB_UPDATE_KEY: ${{ secrets.DB_UPDATE_KEY }}
+        run: |
+          set -e
+          [ -f einayim-lamikra.db ] || exit 0
+          gh release view db-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create db-latest --repo "$GITHUB_REPOSITORY" --title "עינים למקרא כמפרש — מסד אחרון (קישור קבוע)" --notes "הורדה ישירה של המסד העדכני: https://github.com/Hadabadra/madaei-hatanach/releases/download/db-latest/einayim-lamikra.db" --latest=false
+          gh release upload db-latest einayim-lamikra.db --clobber --repo "$GITHUB_REPOSITORY"
+          if [ -n "$DB_UPDATE_KEY" ]; then
+            pip install -q pynacl
+            python3 tools/commentary-db/db-update.py pack einayim-lamikra.db dbup "https://github.com/Hadabadra/madaei-hatanach/releases/download/$TAG" "עינים למקרא כמפרש $TAG"
+            gh release upload "$TAG" dbup/*.db.zst --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload db-latest dbup/manifest.json dbup/manifest.json.sig --clobber --repo "$GITHUB_REPOSITORY"
+          fi
 
       # ״עינים למקרא+״ — אותה חבילה עם אריחי מפה אופליין (guides/places/tiles,
       # ~55MB). האריחים אינם בגיט, ולכן נמשכים מחבילת ה-offlinemaps האחרונה

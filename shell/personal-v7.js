@@ -20,6 +20,7 @@ function renderPersonalAbout(){
   <p>״שנות דור ודור״ מסדר את התקופות מבריאת העולם ועד סוף ימי הגאונים, עם כרטיס לכל מאורע ולכל מלחמה — ובו המנהיג, המלכים, הנביאים והאויבים של אותה שנה. ״ערך היום״ מציג את מה שאירע בתאריך העברי של היום. יש גם עץ משפחה, מפה, מחשבון מטבעות ומידות, וייצוא כרטסת למגיד שיעור.</p>
   <h3>עינים למקרא כמפרש על הפסוקים</h3>
   <p>מאוצריא 0.9.99 אפשר לראות את ערכי התוסף בחלונית המפרשים של כל פסוק, כ״עינים למקרא על <ספר>״: לכל פסוק — האישים, המקומות, בעלי החיים, הצמחים והחפצים שבו. מורידים את <a href="https://github.com/Hadabadra/madaei-hatanach/releases/latest/download/einayim-lamikra.db" target="_blank" rel="noopener">קובץ המסד einayim-lamikra.db</a> (מתעדכן בכל גרסה), ובאוצריא: הגדרות ← ספרייה ← ״מסדי ספרים אישיים״ ← ״הוסף קובץ מסד״.</p>
+  <div id="pAboutDb" style="margin:0.6em 0;"></div>
   <h3>מקורות ונאמנות</h3>
   <p>המקורות הם התנ״ך, דברי חז״ל והמפרשים, וספרי עזר שבספריית אוצריא. כל ציטוט נבדק מול הנוסח. מידע שלא היה אפשר לאמת — נכנס ומסומן ״לא אומת״, כדי שמי שמכיר יוכל לתקן; מראה מקום או ציטוט לא נכתבים אם לא נמצאו בפועל. הנתונים נכתבו בסיוע בינה מלאכותית, ולכן חשוב מאוד לדווח על כל טעות.</p>
   <h3>עריכה, דיווח ושיתוף</h3>
@@ -41,6 +42,7 @@ function renderPersonalAbout(){
   const open = url => { if (window.hbOpenExternal) return window.hbOpenExternal(url); try { if (window.Otzaria && Otzaria.call) return Otzaria.call('app.openUrl', { url }); } catch(_){} window.open(url, '_blank'); };
   personalBody.querySelectorAll('.p-about a[href^="http"]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); open(a.href); }));
   const sb = document.getElementById('pAboutStore'); if (sb) sb.addEventListener('click', () => open(st));
+  if (window.PluginDB) PluginDB.render(document.getElementById('pAboutDb'));   // #1108 — המסד בתוך קבצי התוסף
   const gb = document.getElementById('pAboutGh'); if (gb) gb.addEventListener('click', () => open(gh));
 }
 

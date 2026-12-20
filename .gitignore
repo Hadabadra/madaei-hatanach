@@ -57,3 +57,4 @@ __pycache__/
 
 # 7.11.0: לשון הקודש — מחולץ בזמן האריזה (tools/fetch-kli.sh)
 kli/
+shell/plugin-db-data.js
