@@ -799,7 +799,7 @@ TEMPLE_DESTRUCTION.setUTCFullYear(70); // 4 ביולי 70 לספירה - תוק�
 // בטעות בחודש אוגוסט/אלול, לא ביולי/אב.
 let templeTimerInterval = null;
 function updateTempleTimer(){
-  const now = new Date();
+  const now = new Date(); { const c = document.getElementById('dpClock'); if (c) c.textContent = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }); }
   let y = now.getUTCFullYear() - TEMPLE_DESTRUCTION.getUTCFullYear();
   let m = now.getUTCMonth() - TEMPLE_DESTRUCTION.getUTCMonth();
   let d = now.getUTCDate() - TEMPLE_DESTRUCTION.getUTCDate();

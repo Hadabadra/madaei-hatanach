@@ -105,16 +105,23 @@ function datesPageHeaderHTML(){
   const dateLine = sel
     ? `לפי התאריך שנבחר ביומן של אוצריא (${esc(sel.toLocaleDateString('he-IL'))}) · <a href="#" id="dpBackToToday">חזרה להיום</a>`
     : `היום ${esc(gregDateStr())}`;
-  const years = `<div class="dp-years"><span class="dp-year"><b>${esc(t.dayLetters)}' ${esc(t.monthName)} ה׳${esc(hebYearStr(t.raw.year))}</b> לבריאת העולם</span>`
-    + `<span class="dp-year"><b>שנת ${shtarotYear(t.raw.year)}</b> למנין שטרות</span></div>`;
+  // 7.12.0 (#1084): שלושת התאריכים והשעה בשורה אחת, באותו גובה; ⓘ ליד כל אחד — הסבר בחלונית
+  const info = k => `<button type="button" class="dp-info" data-dpinfo="${k}" title="מה זה?" aria-label="הסבר">ⓘ</button>`;
+  const years = `<div class="dp-dates">`
+    + `<span class="dp-d"><small>לבריאת העולם ${info('heb')}</small><b>${esc(t.dayLetters)}' ${esc(t.monthName)} ה׳${esc(hebYearStr(t.raw.year))}</b></span>`
+    + `<span class="dp-d"><small>${sel ? 'התאריך שנבחר ביומן' : 'התאריך הלועזי'} ${info('greg')}</small><b>${esc(sel ? sel.toLocaleDateString('he-IL') : gregDateStr())}</b></span>`
+    + `<span class="dp-d"><small>למנין שטרות ${info('shtarot')}</small><b>שנת ${shtarotYear(t.raw.year)}</b></span>`
+    + `<span class="dp-d"><small>השעה כעת</small><b id="dpClock">${new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</b></span>`
+    + `</div>`;
   // #826 — גרשיים עבריים (״ ׳) ולא מירכאות: המירכאה קטעה את החיפוש אחרי האות הראשונה (״כ״ במקום ״כ״ח כסלו״)
   const q = datesSearchQuery(t.dayLetters, t.monthName);
   const moed = typeof upcomingMoed === 'function' ? upcomingMoed(sel || new Date()) : null;
   return `<div class="dates-page-head" style="grid-column:1/-1;">
     ${years}
-    <p class="panel-hint" style="margin:0 0 0.5em;">${dateLine}</p>
+    ${sel ? `<p class="panel-hint" style="margin:0 0 0.5em;">${dateLine}</p>` : ''}
     <div class="dp-timer-slot"></div>
     <p class="dp-actions">
+      <button type="button" class="nf-btn secondary" id="dpOtzCal" title="פאנל הכלים של אוצריא — שם נמצא לוח השנה">📅 לוח השנה של אוצריא</button>
       <button type="button" class="nf-btn secondary" id="dpSearchLib" data-q="${esc(q)}">🔎 חיפוש ״${esc(q)}״ בספרייה</button>
       <button type="button" class="nf-btn secondary" id="dpHilula" title="לוח ימי ההילולא של גדולי ישראל">🕯 ימי ההילולא — ״יומא דהילולא״ ↗</button>
       <button type="button" class="nf-btn secondary" id="dpKidush" title="איורים ללוח העברי: מופעי הירח, המולד ומהלך השמש">🌙 הלוח העברי — ״קידוש החודש״ ↗</button>
@@ -126,8 +133,26 @@ function datesPageHeaderHTML(){
   </div>`;
 }
 
+const DP_INFO = {
+  heb: ['התאריך העברי — לבריאת העולם', 'הלוח העברי מונה את השנים מבריאת העולם, והחודשים לפי מולד הלבנה. השנה העברית מתחלפת בראש השנה (א׳ תשרי), והיום מתחלף בערב — לכן אפשר לבחור בהגדרות מתי מתחלף ״ערך היום״ (בחצות, בשקיעה או בצאת הכוכבים). חודש אדר מוכפל בשנה מעוברת (אדר א׳ ואדר ב׳), כדי שהמועדים יחולו בעונתם.'],
+  greg: ['התאריך הלועזי', 'התאריך לפי הלוח הכללי הנהוג בעולם, שבו היום מתחלף בחצות. הוא מוצג כדי להקל על ההתמצאות; כל המאורעות בעמוד מסודרים לפי התאריך העברי. אם בחרתם תאריך ביומן של אוצריא — העמוד מציג את המאורעות של אותו יום.'],
+  shtarot: ['מנין שטרות', 'מנין השנים שהיה נהוג בישראל בשטרות (גיטין, כתובות ושטרי מכר) במשך דורות רבים, מתחילת מלכות יוון. לכן השנה למנין שטרות היא השנה העברית פחות 3448. הגמרא (עבודה זרה י ע״א) מזכירה ש״בגולה אין מונין אלא למלכי יוונים״; המנין נזכר בפוסקים בדיני כתיבת גיטין.']
+};
+function dpInfoDialog(k){
+  const v = DP_INFO[k]; if (!v) return;
+  let d = document.getElementById('dpInfoDlg');
+  if (!d){ d = document.createElement('div'); d.id = 'dpInfoDlg'; d.className = 'dp-info-dlg'; document.body.appendChild(d);
+    d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('.dp-info-x')) d.hidden = true; }); }
+  d.innerHTML = `<div class="dp-info-box" role="dialog"><button type="button" class="dp-info-x" aria-label="סגירה">✕</button><h3>${esc(v[0])}</h3><p>${esc(v[1])}</p></div>`;
+  d.hidden = false;
+}
 function wireDatesPageHeader(root){
   const $ = (id) => root.querySelector('#' + id);
+  root.querySelectorAll('[data-dpinfo]').forEach(b => b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); dpInfoDialog(b.dataset.dpinfo); }));
+  { const b = $('dpOtzCal'); if (b) b.addEventListener('click', () => {
+    if (!(window.Otzaria && Otzaria.call)) return;
+    Otzaria.call('navigation.goTo', { target: 'more' }).then(() => Otzaria.call('ui.showMessage', { message: 'לוח השנה נמצא בפאנל הכלים של אוצריא' })).catch(() => {});
+  }); }
   const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
   // טיימר החורבן: אותו צומת של החלונית הישנה מועבר לכאן (מזהי ttYears וכו׳ נשארים ייחודיים)
   const slot = root.querySelector('.dp-timer-slot'), timer = document.getElementById('templeTimer');

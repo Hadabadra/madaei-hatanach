@@ -12,7 +12,7 @@ const PREFS_KEY = 'madaei_hatanach_ui_prefs_v1';
 // pubEvents/pubChurban/pubAhead/pubBack — פרסום ליומן של אוצריא. ברירות המחדל
 // 4.16.1: כבויות כברירת מחדל (בקשת בעלת הפרויקט — יש למי שזה מפריע); מפעילים בהגדרות.
 const DEFAULT_PREFS = { look: 'classic', /* 7.2.0 (#1021): ברירת המחדל — המראה הקלאסי */ cardsLong: 'short', /* 7.2.0 (#1024) */ theme: 'otzaria', font: 'otzaria', scale: 100, density: 'normal', cardImg: true, entrySide: true, filtersSide: false, filtersClosed: false, resultsPopup: true, divineName: 'he',
-  dayChange: 'midnight', dayChangeAt: '20:00', pubEvents: false, pubChurban: false, pubAhead: 365, pubBack: 7, shemMode: 'hyphen', shemScope: 'all', shemAggr: true, extLinks: 'ask', readerSrc: 'both', readerSide: 'left', toolbarMode: 'reader' /* 7.11.0 (#1080) */ };
+  dayChange: 'midnight', dayChangeAt: '20:00', pubEvents: false, pubChurban: false, pubAhead: 365, pubBack: 7, shemMode: 'hyphen', shemScope: 'all', shemAggr: true, extLinks: 'ask', readerSrc: 'both', readerSide: 'left', readerExact: 'exact', toolbarMode: 'reader' /* 7.11.0 (#1080) */ };
 let uiPrefs = Object.assign({}, DEFAULT_PREFS);
 let otzariaTheme = null; // ה-theme האחרון שהתקבל מאוצריא (boot / theme.changed)
 

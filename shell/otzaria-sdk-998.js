@@ -489,11 +489,10 @@ const STORE_PLUGINS = {
   // 6.27.0 (#887) — מקדש בתלת־ממד (בנוסף ל״בית המקדש״), ולוח ההמחשות — אינו בחנות, הפצה בפורום (נושא 3307)
   temple3d:{ id: 'com.mikdash.temple3d', name: 'מקדש בתלת ממד', store: '6b117b55749f0a2a342a33d7' },
   hamchashot:{ id: 'hamchashot', name: 'לוח המחשות', url: 'https://otzaria.org/forum/topic/3307' },
-  // 11/12/2026 — ״דורות הנבואה״: תוסף של מפתח אחר, בהכנה (עדיין לא בחנות ובלי מזהה ידוע). מזוהה לפי השם
-  // ברשימת התוספים המותקנים; כשיפורסם — להוסיף כאן id ו-store. לא לוקחים ממנו חומר — רק קישור.
+  // ״דורות הנבואה״ (מאת קניינא) — פורסם בחנות 19/12/2026. לא לוקחים ממנו חומר — רק קישור.
   // 7.1.0 (#1011) — «המקרא כמסורה»: ״קורא הדורות״ (סדר הדורות לפי הפסוקים) — מקור להשלמות בשנות דור ודור
   mikra:   { id: 'org.bshlomecha.mikra-kemasora', name: 'המקרא כמסורה', store: '6ad5db0ee10acf2cfe1d42cb' },
-  dorot:   { id: '', nameRe: /דורות\s*ה?נבואה/, name: 'דורות הנבואה', pending: true },
+  dorot:   { id: 'com.kinyana.dorot-hanevua', nameRe: /דורות\s*ה?נבואה/, name: 'דורות הנבואה', store: '6b2478f70d099b60a308834c' },
 };
 async function openStorePlugin(key, param){
   const p = STORE_PLUGINS[key]; if (!p) return false;
