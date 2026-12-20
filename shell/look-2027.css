@@ -312,3 +312,13 @@
 @media (min-width: 52em) {
   [data-look="2027"] body.filters-side #guideView.open:not(:has(#guideFilters.collapsed)) { grid-template-columns: minmax(0, 15em) minmax(0, 1fr); }
 }
+
+/* ---- 7.13.0 (#1092): טבלאות שנות דור ודור (סדר הדורות, קורא הדורות, מלכים) — קווים דקים בין העמודות והשורות.
+   חל בשני המראות (קלאסי ו-2027), לכן בלי [data-look]. ---- */
+.pv7-table th,
+.pv7-table td {
+  border: 0.0625em solid var(--color-outline-faint);
+  padding: 0.25em 0.5em;
+  vertical-align: top;
+}
+.pv7-table thead th { background: color-mix(in srgb, var(--color-on-surface) 5%, transparent); }

@@ -26,16 +26,36 @@ function mkTableHTML(p){
       + `<td style="white-space:nowrap;"><a href="#" class="xlink mk-verse" data-ref="${esc(e.src)}">${esc(e.src)}</a></td></tr>`).join('')
     + `</tbody></table></div>` + mkCreditHTML();
 }
-function allDatesTableHTML(){
+// 7.13.0 (#1092): מאורע שמופיע בשני המקורות באותה שנה (״מות שת״ בקורא הדורות, ״שת מת…״ בסדר הדורות) — שורה אחת עם שני
+// המקורות; ״מקור״ ו״פסוק״ — עמודות נפרדות; ״קורא הדורות״ פותח את התוסף «המקרא כמסורה». קווים דקים בין העמודות והשורות — .pv7-table.
+function datesRowsMerged(){
   const rows = [], perOf = y => { const p = PERIODS.find(q => y >= q.from && y <= q.to); return p ? p.name : ''; };
-  if (typeof DOROT_MK_EVENTS === 'object') Object.keys(DOROT_MK_EVENTS).forEach(pn => DOROT_MK_EVENTS[pn].forEach(e => rows.push({ y: e.y, y2: e.y2, t: e.t, src: 'קורא הדורות', ref: e.src, per: pn })));
-  if (typeof SD_YEARS !== 'undefined') SD_YEARS.forEach(r => rows.push({ y: r[0], t: r[2], src: 'סדר הדורות', idx: r[1], per: perOf(r[0]) }));
-  rows.sort((a, b) => a.y - b.y || (a.src < b.src ? -1 : 1));
-  return `<p class="mini-note">${rows.length} שורות. ״קורא הדורות״ — מוצמד לפסוק; ״סדר הדורות״ — פתיחת הספר באותה שנה.</p>`
-    + `<div style="overflow-x:auto;"><table class="pv7-table" style="border-collapse:collapse;width:100%;"><thead><tr><th>שנה</th><th>מה היה</th><th>תקופה</th><th>מקור</th></tr></thead><tbody>`
+  const sdByYear = new Map();
+  if (typeof SD_YEARS !== 'undefined') SD_YEARS.forEach(r => {
+    const row = { y: r[0], t: r[2], idx: r[1], per: perOf(r[0]), sd: true };
+    rows.push(row); if (!sdByYear.has(r[0])) sdByYear.set(r[0], []); sdByYear.get(r[0]).push(row);
+  });
+  if (typeof DOROT_MK_EVENTS === 'object') Object.keys(DOROT_MK_EVENTS).forEach(pn => DOROT_MK_EVENTS[pn].forEach(e => {
+    const m = !e.y2 && String(e.t).match(/^(מות|פטירת|לידת)\s+(.+)$/);
+    if (m){
+      const who = m[2].replace(/\s*\(.*?\)\s*/g, ' ').trim(), verb = m[1] === 'לידת' ? /^(נולד|נולדה|נולדו)(\s|$|[,.:])/ : /^(מת|מתה|נפטר|נפטרה)(\s|$|[,.:])/;
+      const hit = (sdByYear.get(e.y) || []).find(r => !r.ref && r.t.indexOf(who) === 0 && verb.test(r.t.slice(who.length).trim()));
+      if (hit){ hit.ref = e.src; hit.mk = true; return; }
+    }
+    rows.push({ y: e.y, y2: e.y2, t: e.t, ref: e.src, per: pn, mk: true });
+  }));
+  return rows.sort((a, b) => a.y - b.y || (a.sd === b.sd ? 0 : a.sd ? 1 : -1));
+}
+function allDatesTableHTML(){
+  const rows = datesRowsMerged();
+  const both = rows.filter(r => r.sd && r.mk).length;
+  return `<p class="mini-note">${rows.length} שורות${both ? ` (${both} מהן בשני המקורות — שורה אחת)` : ''}. ״סדר הדורות״ — פתיחת הספר באותה שנה; ״קורא הדורות״ — התוסף «המקרא כמסורה»; ״פסוק״ — פתיחת הפסוק.</p>`
+    + `<div style="overflow-x:auto;"><table class="pv7-table" style="border-collapse:collapse;width:100%;"><thead><tr><th>שנה</th><th>מה היה</th><th>תקופה</th><th>מקור</th><th>פסוק</th></tr></thead><tbody>`
     + rows.map(e => `<tr><td style="white-space:nowrap;">${esc(periodYearStr(e.y))}${e.y2 ? '–' + esc(periodYearStr(e.y2)) : ''}</td><td>${esc(e.t)}</td><td>${esc(e.per || '')}</td><td style="white-space:nowrap;">`
-      + (e.ref ? `<a href="#" class="xlink mk-verse" data-ref="${esc(e.ref)}">${esc(e.ref)}</a>` : `<button type="button" class="nf-btn secondary sdy-open" data-sd-index="${e.idx}" style="padding:0.15em 0.6em;">📜 ${esc(e.src)}</button>`)
-      + `</td></tr>`).join('') + `</tbody></table></div>` + mkCreditHTML();
+      + (e.sd ? `<button type="button" class="nf-btn secondary sdy-open" data-sd-index="${e.idx}" style="padding:0.15em 0.6em;">📜 סדר הדורות</button>` : '')
+      + (e.sd && e.mk ? ' ' : '')
+      + (e.mk ? `<button type="button" class="nf-btn secondary" data-store-plugin="mikra" style="padding:0.15em 0.6em;">📖 קורא הדורות</button>` : '')
+      + `</td><td style="white-space:nowrap;">${e.ref ? `<a href="#" class="xlink mk-verse" data-ref="${esc(e.ref)}">${esc(e.ref)}</a>` : ''}</td></tr>`).join('') + `</tbody></table></div>` + mkCreditHTML();
 }
 function sdyRange(p){
   // התקופה האחרונה ממשיכה עד סוף הספר (שנת ה׳תנ״ו), כדי שכל שנות הספר יופיעו
@@ -238,27 +258,71 @@ function wideTableButtons(root){
 
 // #1055 — שמות אישים בטבלאות ״קורא הדורות״ ו״סדר הדורות״ — לחיצים לכרטיס האישי (אישים בתנ״ך / אנשים מהתלמוד).
 // רק שמות שיש להם ערך, מילה שלמה, באורך 3 אותיות לפחות; שם שמופיע בשני המדריכים — לפי אישים בתנ״ך.
-async function nameLinkifyTable(box){
+// 7.13.0 (#1088): גם ״ר׳ פלוני״ לכרטיס ״רבי פלוני״ (ולהפך), גם אחרי ו׳ החיבור (״והרמב״ם״), וגם מחברים מ״ספרים וסופרים״
+// בשמם הקצר (״רמב״ם, רבינו משה בר מיימן״ ← ״רמב״ם״/״הרמב״ם״). בלי ״שמות״ של מילה אחת שנוספו מסדר הדורות ולא אומתו
+// (״טבת״, ״שלום״) ובלי שמות ספרים — שמילה רגילה לא תהפוך לקישור. שם של מילה או שתיים (״שלח״, ״יהודה״, ״רבי יצחק״) —
+// רק אם אינדקס ״היכן נזכר״ מכיר אותו כשם של הכרטיס הזה בלבד (שם דו-משמעי או מילה שכיחה אינם שם). ובכרטיס של אדם — גם בטבלת
+// ״בסדר הדורות ובקורא הדורות״.
+let nameLinkMap = null;
+function nameLinkMapBuild(){
+  const map = new Map(), alt = new Map();
+  const md = typeof mentionsData === 'function' ? mentionsData() : null;
+  const nh = typeof normalizeHeb === 'function' ? normalizeHeb : (x => x);
+  // ראשי תיבות (״רמב״ם״) ייחודיים דיים; מילה או שתיים — רק לפי האינדקס
+  const known = (n, v) => n.split(' ').length >= 3 || /["״]/.test(n)
+    || !!(md && md.f && md.ents && (k => k !== undefined && md.ents[k] && md.ents[k][0] === v[0] && md.ents[k][1] === v[1])(md.f[nh(n)]));
+  const ok = n => n.length >= 3 && !/[()]/.test(n);
+  ['amoraim', 'people'].forEach(c => (dataCache[c] || []).forEach(e => {
+    if (!e || !e.name || e.cat === 'sd-sfarim') return;
+    const v = [c, e.name];
+    [e.name].concat(e.aliases || []).forEach(n => {
+      n = String(n || '').trim();
+      if (c === 'amoraim' && e.unv && n.indexOf(' ') < 0) return;
+      if (ok(n) && known(n, v)) map.set(n, v);
+      // צורות נוספות — רק כשאין כרטיס שזה שמו המדויק, ורק כשאינן מתאימות לשני כרטיסים שונים
+      const forms = [];
+      if (/^רבי /.test(n)) forms.push("ר' " + n.slice(4), 'ר׳ ' + n.slice(4));
+      if (/^ר['׳] /.test(n)) forms.push('רבי ' + n.slice(3));
+      if (c === 'amoraim' && e.cat === 'sd-ishim' && n.indexOf(',') > 0) n.split(',').forEach(x => forms.push(x.trim()));
+      forms.slice().forEach(f => {
+        if (!/["״]/.test(f)) return;
+        const a = f.replace(/״/g, '"'), b = f.replace(/"/g, '״');
+        forms.push(a, b);
+        if (f.indexOf(' ') < 0) forms.push('ה' + a, 'ה' + b);
+      });
+      forms.forEach(f => { if (!ok(f) || !known(f, v)) return; const k = alt.get(f); alt.set(f, k && k[1] !== e.name ? 'x' : v); });
+    });
+  }));
+  alt.forEach((v, f) => { if (v !== 'x' && !map.has(f)) map.set(f, v); });
+  return map;
+}
+async function nameLinkifyTable(box, selfName){
   try {
     for (const id of ['people', 'amoraim']) { const c = typeof CATEGORIES !== 'undefined' && CATEGORIES.find(x => x.id === id); if (c && !dataCache[id]) await loadGuideData(c); }
+    if (typeof loadMentions === 'function') await loadMentions();
   } catch(_){}
-  const map = new Map();
-  ['amoraim', 'people'].forEach(c => (dataCache[c] || []).forEach(e => {
-    [e.name].concat(e.aliases || []).forEach(n => { n = String(n || '').trim(); if (n.length >= 3 && !/[()]/.test(n)) map.set(n, [c, e.name]); });
-  }));
+  const size = (dataCache.people || []).length + (dataCache.amoraim || []).length + ((typeof mentionsData === 'function' && mentionsData()) ? 1 : 0);
+  if (!nameLinkMap || nameLinkMap.__n !== size){ nameLinkMap = nameLinkMapBuild(); nameLinkMap.__n = size; nameLinkMap.__re = null; }
+  const map = nameLinkMap;
   if (!map.size) return;
-  const names = [...map.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const re = new RegExp('(^|[\\s,.;:״"\'(\\[־-])(' + names.join('|') + ')(?=$|[\\s,.;:״"\')\\]־-])', 'g');
+  if (!map.__re){
+    const names = [...map.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    map.__re = new RegExp('(^|[\\s,.;:״"\'(\\[־-])(ו?)(' + names.join('|') + ')(?=$|[\\s,.;:״"\')\\]־-])', 'g');
+  }
+  const re = map.__re;
   box.querySelectorAll('table.pv7-table td:nth-child(2)').forEach(td => {
     const w = document.createTreeWalker(td, 4), nodes = [];
     for (let n = w.nextNode(); n; n = w.nextNode()) if (!(n.parentNode.closest && n.parentNode.closest('a,button'))) nodes.push(n);
     nodes.forEach(n => {
       const s = n.nodeValue; let last = 0, m, any = false; const frag = document.createDocumentFragment(); re.lastIndex = 0;
       while ((m = re.exec(s))){
-        const st = m.index + m[1].length, [c, name] = map.get(m[2]);
+        const st = m.index + m[1].length + m[2].length, [c, name] = map.get(m[3]);
+        if (selfName && name === selfName) continue;
+        // שם של מילה אחת אחרי ״ר׳/רבי/רב/מר״ — שם של חכם אחר (״ר׳ אברהם אב״ד״ אינו אברהם אבינו)
+        if (m[3].indexOf(' ') < 0 && /(^|[\s(])(ר['׳]|רבי|רב|רבינו|רבנו|מר)\s*$/.test(s.slice(0, m.index + m[1].length))) continue;
         if (st > last) frag.appendChild(document.createTextNode(s.slice(last, st)));
-        const a = document.createElement('a'); a.href = '#'; a.className = 'xlink'; a.dataset.gotoCat = c; a.dataset.gotoEntry = name; a.textContent = m[2];
-        frag.appendChild(a); last = st + m[2].length; any = true;
+        const a = document.createElement('a'); a.href = '#'; a.className = 'xlink'; a.dataset.gotoCat = c; a.dataset.gotoEntry = name; a.textContent = m[3];
+        frag.appendChild(a); last = st + m[3].length; any = true;
       }
       if (!any) return;
       if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
@@ -266,7 +330,6 @@ async function nameLinkifyTable(box){
     });
   });
 }
-
 
 // 7.9.0 (#1071): ״כל התאריכים — סדר הדורות וקורא הדורות״ — טבלה פתוחה בתחתית מדריך ״שנות דור ודור״
 // (כמו המפה במדריך המקומות): מתקפלת, ⛶ חלון רחב, ושמות לחיצים לכרטיס. ובכל כרטיס של אדם — השורות שבהן הוא נזכר.
@@ -311,6 +374,7 @@ async function nameLinkifyTable(box){
           + '</td></tr>').join('') + '</tbody></table></div>';
       box.innerHTML = typeof maskDivineName === 'function' ? maskDivineName(html) : html;
       entryModalInner.appendChild(box);
+      nameLinkifyTable(box, entry.name);   // #1088
     } catch(_){}
     return res;
   };

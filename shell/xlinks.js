@@ -10,6 +10,8 @@
 const XLINK_SKIP = 'a,button,summary,h1,h2,h3,h4,input,textarea,select,script,style,.mentions-where,.linked-ctx,.ftree,.family-tree,.entry-edit,.leaflet-container,.xlink';
 const XLINK_PFX1 = /^(וה|וד|ול|ו|ה|ד|ל)/;   // כמו באינדקס (PFX1): לא ב/מ/כ/ש — ״שמעון״ אינו ״מעון״
 let xlinkMaxLen = 1;
+// בין מילים של שם: רווח אחד, או גרש ורווח אחרי ראשי תיבות (״ר׳ יונתן״, ״ר' יונתן״) — #1087
+const XLINK_SEP = /^['׳]? $/;
 
 function xlinkForms(){
   const d = (typeof mentionsData === 'function') ? mentionsData() : null;
@@ -33,11 +35,24 @@ function linkifyEntryNames(root, self, selfCat){
       dataCache.amoraim.forEach(e => { if (e && e.name && !(Array.isArray(e.disambig) && e.disambig.length) && !/\(/.test(e.name)
           && (e.name.indexOf(' ') !== -1 || SOLO.has(e.name))){
         m.set(normalizeHeb(e.name), ['amoraim', e.name]); xlinkMaxLen = Math.max(xlinkMaxLen, e.name.split(' ').length); } });
+      // 7.13.0 (#1087): ״ר׳ פלוני״ בטקסט — לכרטיס ״רבי פלוני״, ו״רבי פלוני״ — לכרטיס ״ר׳ פלוני״, כשאין כרטיס שזה שמו
+      // המדויק ואין שני כרטיסים שמתאימים לאותה צורה (כמו ״רבי יונתן״ התנא ו״ר׳ יונתן״ האמורא — כל אחד לשלו).
+      const alt = new Map();
+      dataCache.amoraim.forEach(e => { if (!e || !e.name || /^sd-/.test(e.cat) || (Array.isArray(e.disambig) && e.disambig.length) || /\(/.test(e.name)) return;
+        const n = normalizeHeb(e.name), sp = n.indexOf(' '); if (sp < 0) return;
+        const head = n.slice(0, sp), rest = n.slice(sp);
+        const f = head === 'רבי' ? 'ר' + rest : head === 'ר' ? 'רבי' + rest : null;
+        if (f){ const k = alt.get(f); alt.set(f, k && k[1] !== e.name ? 'x' : ['amoraim', e.name]); } });
+      alt.forEach((v, f) => { if (v !== 'x' && !m.has(f)) m.set(f, v); });
       xlinkForms.__am = m;
     }
     forms = xlinkForms.__am;
   }
   if (!forms){ if (typeof loadMentions === 'function') loadMentions().then(() => { if (xlinkForms()) linkifyEntryNames(root, self, selfCat); }).catch(() => null); return; }
+  // #1089: שדה xlinkPrefer בכרטיס — {״רבי יונתן״: [מדריך, שם]} — לאיזה כרטיס מוביל שם דו-משמעי בכרטיס הזה
+  const prefer = (self && self.xlinkPrefer && typeof self.xlinkPrefer === 'object')
+    ? new Map(Object.entries(self.xlinkPrefer).filter(([, v]) => Array.isArray(v) && v.length === 2).map(([k, v]) => [normalizeHeb(k), v])) : null;
+  if (prefer) prefer.forEach(v => { xlinkMaxLen = Math.max(xlinkMaxLen, String(v[1]).split(' ').length); });
   const selfNames = new Set([self && self.name].concat((self && self.aliases) || []).filter(Boolean).map(normalizeHeb));
   const done = new Set();
   root.querySelectorAll('.xlink').forEach(a => done.add(a.dataset.gotoCat + '|' + a.dataset.gotoEntry));
@@ -60,13 +75,13 @@ function linkifyEntryNames(root, self, selfCat){
       for (let L = Math.min(xlinkMaxLen, words.length - i); L >= 1; L--){
         // רצף מילים צמודות בלבד (רווח אחד ביניהן)
         let ok = true;
-        for (let k = i; k < i + L - 1; k++) if (s.slice(words[k].i + words[k].t.length, words[k + 1].i) !== ' ') { ok = false; break; }
+        for (let k = i; k < i + L - 1; k++) if (!XLINK_SEP.test(s.slice(words[k].i + words[k].t.length, words[k + 1].i))) { ok = false; break; }
         if (!ok) continue;
         const phrase = words.slice(i, i + L).map(x => x.n).join(' ');
-        let ent = forms.get(phrase), cut = 0;
+        let ent = (prefer && prefer.get(phrase)) || forms.get(phrase), cut = 0;
         if (!ent){ const p = phrase.match(XLINK_PFX1); if (p && phrase.length - p[0].length >= 3){ ent = forms.get(phrase.slice(p[0].length)); cut = p[0].length; } }
         if (!ent) continue;
-        if (L === 1 && /^(רב|רבי|רבן|מר)$/.test(words[i].n) && words[i + 1] && s.slice(words[i].i + words[i].t.length, words[i + 1].i) === ' ') continue;
+        if (L === 1 && /^(ר|רב|רבי|רבן|מר)$/.test(words[i].n) && words[i + 1] && XLINK_SEP.test(s.slice(words[i].i + words[i].t.length, words[i + 1].i))) continue;
         const key = ent[0] + '|' + ent[1];
         if (done.has(key) || selfNames.has(normalizeHeb(ent[1])) && ent[0] === selfCat) { i += L - 1; break; }
         done.add(key);
