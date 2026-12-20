@@ -133,3 +133,26 @@ body.sr-open.kli-side #srKli { visibility: visible; z-index: 1050; top: calc(var
 body.sr-open.sr-right.kli-side #srKli { left: auto; right: 0; }
 body.kli-full #srKli { visibility: visible; z-index: 950; top: 3em; left: 0; width: 100vw; height: calc(100vh - 3em); }
 #srText .sr-cur { background: var(--color-primary-subtle, var(--color-surface-container)); border-radius: var(--radius-sm, .4em); box-shadow: 0 0 0 .4em var(--color-primary-subtle, var(--color-surface-container)); }
+
+/* 7.12.0 (#1084): מילים של לשון הקודש — בלי סימון, רק בריחוף; מילה בלי פירוש — טקסט רגיל */
+#srText a.sr-w.sr-K { color: inherit; background: none; border-bottom: 0; text-decoration: none; }
+#srText a.sr-w.sr-K:hover { background: var(--color-surface-container); text-decoration: underline dotted; }
+#srText a.sr-w.sr-none, #srText a.sr-w.sr-none:hover { cursor: text; background: none; text-decoration: none; }
+#srText a.sr-w.sr-K.on { background: var(--color-secondary-container); }
+#srBoth { position: fixed; z-index: 1300; bottom: .8em; left: .8em; max-width: min(32em, 60vw); background: var(--color-surface); border: 1px solid var(--color-outline-variant); border-radius: var(--radius-md, .6em); box-shadow: 0 .3em 1em var(--color-shadow); padding: .5em .7em; display: flex; flex-wrap: wrap; gap: .3em .5em; align-items: baseline; font-size: .92em; }
+#srBoth[hidden] { display: none; }
+body.sr-right #srBoth { left: auto; right: .8em; }
+.sr-kli-fb { padding: 1.2em; text-align: center; color: var(--color-on-surface-variant); }
+.sr-kli-fb[hidden] { display: none; }
+body.kli-fail #srKli { visibility: hidden !important; }
+/* ספרייה בעמוד מלא, אריחים כמו בספריית אוצריא */
+#srLib { padding: 0; top: var(--sr-top, 3.2em); align-items: stretch; background: var(--color-surface); }
+#srLib .sr-libbox { width: 100%; max-width: none; max-height: none; height: 100%; border-radius: 0; box-shadow: none; border: 0; }
+#srLibList { display: grid; grid-template-columns: repeat(auto-fill, minmax(10em, 1fr)); gap: .5em; align-content: start; padding: .6em 1em 1em; }
+#srLibList h4 { grid-column: 1 / -1; }
+#srLibList .sr-note { grid-column: 1 / -1; }
+#srLibList .sr-lrow { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .25em; padding: .8em .5em; border: 1px solid var(--color-outline-variant); border-radius: var(--radius-md, .6em); background: var(--color-surface-container-low); min-height: 6.5em; }
+#srLibList .sr-lrow:hover { border-color: var(--color-primary); }
+#srLibList .sr-lrow small { margin: 0; font-size: .8em; }
+#srLibList .sr-ic { font-size: 1.9em; line-height: 1; }
+#srLibList [data-toc] { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; min-height: 0; text-align: start; padding: .35em .6em; border-radius: 0; border-width: 0 0 1px; background: none; }

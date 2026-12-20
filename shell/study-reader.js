@@ -19,11 +19,12 @@
   // ---------- מבנה ----------
   const view = document.createElement('div');
   view.id = 'srView';
+  const fbHtml0 = '<div class="sr-kli-fb" hidden><p>לשון הקודש לא נטען בתוך עינים למקרא במחשב הזה.</p><button type="button" class="sr-b" data-kli-plugin>פתיחה בתוסף ״לשון הקודש״</button></div>';
   view.innerHTML = `
     <div id="srBar">
       <button type="button" id="srBack" title="חזרה לעמוד הבית">→ חזרה</button>
       <span id="srTitle">📖 קריאה ולימוד</span>
-      <button type="button" class="sr-b" id="srPick" title="בחירת ספר מהספרייה">📚 בחירת ספר</button>
+      <button type="button" class="sr-b" id="srHome" title="ראש הספרייה — כל הספרים">🏠 ספרייה</button>
       <button type="button" class="sr-b" id="srToc" title="תוכן העניינים">☰ תוכן</button>
       <button type="button" class="sr-b" id="srPrev" title="הפרק הקודם">‹ הקודם</button>
       <button type="button" class="sr-b" id="srNext" title="הפרק הבא">הבא ›</button>
@@ -54,7 +55,7 @@
       </div>
       <div id="srSideKli" hidden>
         <div class="sr-sh"><button type="button" id="srKliBack" class="sr-b">→ חזרה לרשימה</button><b>לשון הקודש</b></div>
-        <div id="srKliHost"></div>
+        <div id="srKliHost">${fbHtml0}</div>
       </div>
     </aside>
     <div id="srTip" role="tooltip" hidden></div>
@@ -89,27 +90,51 @@
   let kliWin = null, kliReady = false, kliFrame = null;
 
   // ---------- לשון הקודש (kli/) ----------
+  // 7.12.0 (#1084): באוצריא אין גישה ישירה בין מסגרות — התקשורת עם לשון הקודש ב-postMessage בלבד.
+  // אם לא נטען תוך 40 שניות — מוצג כפתור לפתיחה בתוסף לשון הקודש עצמו (במקום עמוד ריק).
+  let kliSeq = 0, kliFailed = false, kliLastWord = '';
+  const kliPend = new Map();
+  window.addEventListener('message', ev => {
+    const m = ev.data; if (!m || !m.__kli) return;
+    if (m.t === 'ready' && !m.re){ if (!kliReady){ kliReady = true; kliFailed = false; kliFb(false); kliTheme(); if (cur && pref('readerSrc', 'both') !== 'eyes') render(); } return; }
+    if (m.re && kliPend.has(m.id)){ const f = kliPend.get(m.id); kliPend.delete(m.id); if (m.t === 'ping' && m.ready && !kliReady){ kliReady = true; kliFb(false); kliTheme(); if (cur) render(); } f(m); }
+  });
+  function kliReq(t, o, ms){
+    return new Promise(res => {
+      if (!kliFrame || !kliFrame.contentWindow) return res(null);
+      const id = ++kliSeq; kliPend.set(id, res);
+      try { kliFrame.contentWindow.postMessage(Object.assign({ __kli: 1, t, id }, o || {}), '*'); } catch(e){ kliPend.delete(id); return res(null); }
+      setTimeout(() => { if (kliPend.has(id)){ kliPend.delete(id); res(null); } }, ms || 8000);
+    });
+  }
+  function kliTheme(){ call('app.getTheme').then(th => { if (th) kliReq('theme', { theme: th }); }).catch(() => {}); }
+  function kliFb(on){
+    document.body.classList.toggle('kli-fail', !!on);
+    document.querySelectorAll('.sr-kli-fb').forEach(e => { e.hidden = !on; });
+  }
+  const fbHtml = '<div class="sr-kli-fb" hidden><p>לשון הקודש לא נטען בתוך עינים למקרא במחשב הזה.</p><button type="button" class="sr-b" data-kli-plugin>פתיחה בתוסף ״לשון הקודש״</button></div>';
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kli-plugin]'); if (!b) return;
+    if (typeof openStorePlugin === 'function') openStorePlugin('leshon', kliLastWord ? { word: kliLastWord } : {}); });
   function ensureKli(){
     if (kliFrame) return;
     kliFrame = document.createElement('iframe');
     kliFrame.id = 'srKli'; kliFrame.title = 'לשון הקודש';
     kliFrame.src = 'kli/index.html?embed=1';
-    kliFrame.addEventListener('error', () => { kliFrame._failed = true; });
+    kliFrame.addEventListener('error', () => { kliFailed = true; kliFb(true); });
     document.body.appendChild(kliFrame);   // לא מעבירים בין הורים (העברה טוענת מחדש) — ממקמים ב-CSS: בחלונית או במסך מלא
     const t0 = Date.now();
-    const poll = () => {
-      try { const w = kliFrame.contentWindow; if (w && w.KLI_API && w.KLI_API.ready()){ kliWin = w; kliReady = true; if (cur && pref('readerSrc', 'both') !== 'eyes') render(); return; } } catch(e){ kliFrame._failed = true; return; }
-      if (Date.now() - t0 < 60000) setTimeout(poll, 300);
-    };
-    setTimeout(poll, 300);
+    const ping = () => { if (kliReady) return; if (Date.now() - t0 > 40000){ kliFailed = true; kliFb(true); return; } kliReq('ping', {}, 1500); setTimeout(ping, 2000); };
+    setTimeout(ping, 1500);
   }
-  const kliFull = on => { const f = () => { try { kliWin.KLI_API.full && kliWin.KLI_API.full(on); } catch(e){} }; if (kliReady) f(); else { const t = setInterval(() => { if (kliReady){ clearInterval(t); f(); } }, 300); setTimeout(() => clearInterval(t), 60000); } };
-  window.MHKli = { ensure: ensureKli, full: kliFull, get ready(){ return kliReady; }, go(w, raw){ ensureKli(); showKli(w, raw); } };
+  const kliFull = on => { const f = () => kliReq('full', { on: !!on }); if (kliReady) f(); else { const t = setInterval(() => { if (kliReady){ clearInterval(t); f(); } }, 300); setTimeout(() => clearInterval(t), 60000); } };
+  window.MHKli = { ensure: ensureKli, full: kliFull, get ready(){ return kliReady; }, get failed(){ return kliFailed; }, go(w, raw){ ensureKli(); showKli(w, raw); }, fb: fbHtml };
   function showKli(word, raw){
+    kliLastWord = word || '';
     view.classList.add('sr-side-on');
     $('#srSideList').hidden = true; $('#srSideKli').hidden = false; document.body.classList.add('kli-side'); kliFull(false);
     if (entryOverlayOpen()) closeEntry();
-    const go = () => { try { kliWin.KLI_API.go(word, raw); } catch(e){} };
+    if (kliFailed) kliFb(true);
+    const go = () => kliReq('go', { word, raw });
     if (kliReady) go(); else { const t = setInterval(() => { if (kliReady){ clearInterval(t); go(); } }, 300); setTimeout(() => clearInterval(t), 60000); }
   }
   const kliBack = () => { $('#srSideKli').hidden = true; $('#srSideList').hidden = false; document.body.classList.remove('kli-side'); };
@@ -214,7 +239,7 @@
   async function render(){
     if (!cur) return;
     const seq = ++renderSeq, src = pref('readerSrc', 'both');
-    const useE = src !== 'kli', useK = src !== 'eyes' && kliReady;
+    const useE = src !== 'kli', useK = src !== 'eyes';
     marks = [];
     const frag = document.createDocumentFragment();
     const paras = [];
@@ -233,32 +258,57 @@
       if (el.classList.contains('sr-h')) continue;
       await annotate(el, useE, useK);
     }
+    if (useK && seq === renderSeq) await kliGlossAll(seq);
     if (seq === renderSeq) drawList();
+  }
+  const exactMode = () => pref('readerExact', 'exact') === 'exact';
+  const ARAM_RE = /תלמוד|בבלי|ירושלמי|תרגום|אונקלוס|זוהר|גמרא/;
+  // 7.12.0 (#1084): פירושי לשון הקודש לכל המילים בפרק — בקשה אחת; במצב ״מדויק״ ערך משוער של עינים למקרא
+  // במילה בודדת שהיא מילה רגילה במילון (למשל ״הדר״ בארמית) — יורד, ובמקומו פירוש המילה.
+  async function kliGlossAll(seq){
+    if (!kliReady) return;
+    const want = new Map();
+    marks.forEach(m => { if ((m.kind === 'K' || (m.kind === 'E' && m.raw)) && !want.has(m.raw || m.word)) want.set(m.raw || m.word, m.word); });
+    const keys = Array.from(want.keys()), got = new Map(), ex = exactMode(), aram = ARAM_RE.test((cur && cur.title) || '');
+    for (let i = 0; i < keys.length; i += 400){
+      const part = keys.slice(i, i + 400), r = await kliReq('gloss', { words: part.map(k => ({ w: want.get(k), r: k })), exact: ex, aram }, 20000);
+      if (seq !== renderSeq) return;
+      if (r && Array.isArray(r.res)) part.forEach((k, j) => got.set(k, r.res[j]));
+    }
+    marks.forEach(m => {
+      const g = got.get(m.raw || m.word);
+      const els = text.querySelectorAll('.sr-w[data-k="' + m.key + '"]');
+      if (m.kind === 'K'){
+        if (g){ m.gloss = g.d; m.name = g.title; m.kg = g; } else els.forEach(e => e.classList.add('sr-none'));
+      } else if (g){
+        m.kg = g;
+        if (ex && m.conf !== 'ודאי' && g.sure){ m.kind = 'K'; m.cat = 'kli'; m.catLabel = 'לשון הקודש'; m.gloss = g.d; m.name = g.title; els.forEach(e => { e.classList.remove('sr-E', 'sr-maybe'); e.classList.add('sr-K'); }); }
+      }
+    });
   }
   async function annotate(el, useE, useK){
     const plain = el.textContent;
     const work = typeof BOOK_TITLE_RE !== 'undefined' ? plain.replace(BOOK_TITLE_RE, m => m.replace(/[א-ת]/g, '־')) : plain;
-    const toks = []; for (const m of work.matchAll(TOK_RE())) toks.push({ s: m.index, e: m.index + m[0].length, w: m[0].replace(HEB_POINT_RE, '') });
+    const toks = []; for (const m of work.matchAll(TOK_RE())) toks.push({ s: m.index, e: m.index + m[0].length, w: m[0].replace(HEB_POINT_RE, ''), r: plain.slice(m.index, m.index + m[0].length) });
     const cover = new Array(toks.length).fill(null);
     const line = Number(el.dataset.i);
     if (useE && typeof identify === 'function'){
       let res = [];
       try { res = await identify(plain, { withSpans: true, source: { book: cur.title } }); } catch(e){}
-      res.filter(r => r.entry && r.spans && r.spans.length).sort((a, b) => b.score - a.score).forEach(r => {
+      res.filter(r => r.entry && r.spans && r.spans.length && !(exactMode() && r.confidence === 'אפשרי')).sort((a, b) => b.score - a.score).forEach(r => {
         r.spans.forEach(sp => {
           for (let k = sp.i; k < sp.i + sp.len; k++) if (cover[k]) return;
-          const mk = { key: 'E' + marks.length, kind: 'E', name: r.name, cat: r.catId, catLabel: r.catLabel, entry: r.entry, word: toks.slice(sp.i, sp.i + sp.len).map(t => t.w).join(' '), line, conf: r.confidence };
+          const mk = { key: 'E' + marks.length, kind: 'E', name: r.name, cat: r.catId, catLabel: r.catLabel, entry: r.entry, word: toks.slice(sp.i, sp.i + sp.len).map(t => t.w).join(' '), raw: sp.len === 1 ? toks[sp.i].r : '', line, conf: r.confidence };
           marks.push(mk);
           for (let k = sp.i; k < sp.i + sp.len; k++) cover[k] = { mk, first: k === sp.i, last: k === sp.i + sp.len - 1 };
         });
       });
     }
     if (useK){
+      // 7.12.0 (#1084): כל מילה — לחיצה, בלי סימון. הפירוש נשאל מלשון הקודש בבת אחת אחרי הרינדור (kliGlossAll)
       toks.forEach((t, k) => {
         if (cover[k] || t.w.length < 2 || KLI_STOP.has(t.w)) return;
-        let g = null; try { g = kliWin.KLI_API.gloss(t.w); } catch(e){}
-        if (!g) return;
-        const mk = { key: 'K' + marks.length, kind: 'K', name: g.title, cat: 'kli', catLabel: 'לשון הקודש', gloss: g.d, word: t.w, line };
+        const mk = { key: 'K' + marks.length, kind: 'K', name: t.w, cat: 'kli', catLabel: 'לשון הקודש', gloss: null, word: t.w, raw: t.r, line };
         marks.push(mk); cover[k] = { mk, first: true, last: true };
       });
     }
@@ -295,6 +345,7 @@
     const vis = scope === 'view' ? visibleLines() : null;
     const groups = new Map(), seen = new Set();
     marks.forEach(m => {
+      if (m.kind === 'K' && !m.gloss) return;
       if (vis && !vis.has(m.line)) return;
       const id = m.cat + '|' + m.name; if (seen.has(id)) return; seen.add(id);
       if (q && m.name.indexOf(q) < 0 && m.word.indexOf(q) < 0) return;
@@ -324,20 +375,37 @@
     text.querySelectorAll('.sr-w.on').forEach(x => x.classList.remove('on'));
     text.querySelectorAll('.sr-w[data-k="' + m.key + '"]').forEach(x => x.classList.add('on'));
     hideTip();
-    if (m.kind === 'K'){ const p = text.querySelector('[data-i="' + m.line + '"]'); showKli(m.word, p ? p.textContent.slice(0, 400) : ''); return; }
+    both.hidden = true;
+    if (m.kind === 'K'){ const p = text.querySelector('[data-i="' + m.line + '"]'); showKli(m.name || m.word, p ? p.textContent.slice(0, 400) : ''); return; }
     kliBack();
     if (typeof openEntryDetail === 'function') openEntryDetail(m.entry);
+    // 7.12.0 (#1084): בלימוד ליד ספר — בראש כל כרטיס המדריך שהוא שייך אליו, לחיץ
+    const inner = document.querySelector('#entryOverlay .entry-modal-inner') || (typeof entryModalInner !== 'undefined' ? entryModalInner : null);
+    if (inner && m.cat){ const pl = document.createElement('p'); pl.className = 'sr-parent';
+      pl.innerHTML = '📚 מתוך המדריך: <a href="#">' + esc(m.catLabel || m.cat) + ' ›</a>';
+      pl.querySelector('a').addEventListener('click', ev => { ev.preventDefault(); hide(); if (typeof openGuide === 'function') openGuide(m.cat, m.name); });
+      inner.prepend(pl); }
+    bothStrip(m);
+  }
+  // מילה שיש לה גם ערך בעינים למקרא וגם פירוש בלשון הקודש — שני ההסברים: הכרטיס, ומתחתיו פס עם פירוש המילה
+  const both = document.createElement('div'); both.id = 'srBoth'; both.hidden = true; document.body.appendChild(both);
+  function bothStrip(m){
+    if (!m || m.kind !== 'E' || !m.kg){ both.hidden = true; return; }
+    both.innerHTML = '<b>🔤 לשון הקודש — ' + esc(m.kg.title) + ':</b> <span>' + esc(m.kg.d) + '</span> <button type="button" class="sr-b" id="srBothGo">לפירוש המלא</button><button type="button" class="sr-b" id="srBothX" title="סגירה">✕</button>';
+    both.hidden = false;
+    $('#srBothGo').onclick = () => { both.hidden = true; const p = text.querySelector('[data-i="' + m.line + '"]'); showKli(m.kg.title || m.word, p ? p.textContent.slice(0, 400) : ''); };
+    $('#srBothX').onclick = () => { both.hidden = true; };
   }
   function onPick(ev){
     const a = ev.target.closest && ev.target.closest('a[data-k]'); if (!a) return;
-    ev.preventDefault(); const m = markOf(a.dataset.k); if (m) openMark(m);
+    ev.preventDefault(); if (a.classList.contains('sr-none')) return; const m = markOf(a.dataset.k); if (m) openMark(m);
   }
   text.addEventListener('click', onPick); list.addEventListener('click', onPick);
   function hideTip(){ tip.hidden = true; }
   text.addEventListener('mouseover', ev => {
-    const a = ev.target.closest && ev.target.closest('a.sr-w'); if (!a) return;
-    const m = markOf(a.dataset.k); if (!m) return;
-    tip.innerHTML = '<b>' + esc(m.name) + '</b><small>' + esc(m.catLabel) + (m.conf && m.conf !== 'ודאי' ? ' · ' + esc(m.conf) : '') + '</small><span>' + esc(shortOf(m)) + '</span>';
+    const a = ev.target.closest && ev.target.closest('a.sr-w'); if (!a || a.classList.contains('sr-none')) return;
+    const m = markOf(a.dataset.k); if (!m || (m.kind === 'K' && !m.gloss)) return;
+    tip.innerHTML = '<b>' + esc(m.name) + '</b><small>' + esc(m.catLabel) + (m.conf && m.conf !== 'ודאי' ? ' · ' + esc(m.conf) : '') + '</small><span>' + esc(shortOf(m)) + '</span>' + (m.kind === 'E' && m.kg ? '<small>🔤 לשון הקודש: ' + esc(String(m.kg.d).slice(0, 110)) + '</small>' : '');
     tip.hidden = false;
     const r = a.getBoundingClientRect(), tr = tip.getBoundingClientRect();
     let top = r.bottom + 6; if (top + tr.height > window.innerHeight - 8) top = r.top - tr.height - 6;
@@ -382,9 +450,9 @@
   let tree = null, libPath = [];
   function pick(){ show(); $('#srLib').hidden = false; $('#srLibQ').value = ''; drawLib(); setTimeout(() => $('#srLibQ').focus(), 60); }
   function hideLib(){ $('#srLib').hidden = true; }
-  $('#srPick').addEventListener('click', pick);
+  $('#srHome').addEventListener('click', () => { libPath = []; pick(); });
   $('#srLibX').addEventListener('click', hideLib);
-  const bookRow = (b, sub) => '<button type="button" class="sr-lrow" data-b="' + esc(JSON.stringify({ bookId: b.bookId || b.title, bookUid: b.bookUid, title: b.title || b.bookId, index: b.index })) + '">📘 <b>' + esc(b.title || b.bookId) + '</b>' + (sub || b.author ? '<small>' + esc(sub || b.author) + '</small>' : '') + '</button>';
+  const bookRow = (b, sub) => '<button type="button" class="sr-lrow sr-book" data-b="' + esc(JSON.stringify({ bookId: b.bookId || b.title, bookUid: b.bookUid, title: b.title || b.bookId, index: b.index })) + '"><span class="sr-ic">📖</span><b>' + esc(b.title || b.bookId) + '</b>' + (sub || b.author ? '<small>' + esc(sub || b.author) + '</small>' : '') + '</button>';
   async function drawLib(){
     const q = $('#srLibQ').value.trim(), box = $('#srLibList'), cr = $('#srLibCrumbs');
     if (q){
@@ -406,9 +474,9 @@
     }
     if (!tree){ try { tree = await call('library.getTree', { includeBooks: true }); } catch(e){ box.innerHTML = head + '<p class="sr-note">לא ניתן לטעון את הספרייה.</p>'; return; } }
     let node = tree; const chain = [tree]; libPath.forEach(i => { node = (node.categories || [])[i] || node; chain.push(node); });
-    cr.innerHTML = chain.map((c, i) => '<button type="button" data-up="' + i + '">' + esc(i ? c.title : 'ספריית אוצריא') + '</button>').join(' › ');
+    cr.innerHTML = chain.map((c, i) => '<button type="button" data-up="' + i + '">' + esc(i ? c.title : '🏠 ספריית אוצריא') + '</button>').join(' › ');
     box.innerHTML = head + (head ? '<h4>' + esc(libPath.length ? node.title : 'הספרייה') + '</h4>' : '')
-      + (node.categories || []).map((c, i) => '<button type="button" class="sr-lrow sr-dir" data-dir="' + i + '">📁 <b>' + esc(c.title) + '</b></button>').join('')
+      + (node.categories || []).map((c, i) => '<button type="button" class="sr-lrow sr-dir" data-dir="' + i + '"><span class="sr-ic">📁</span><b>' + esc(c.title) + '</b></button>').join('')
       + (node.books || []).filter(b => (b.source == null || b.source === 'library') && !/\.pdf$/i.test(b.title || '') && (!b.type || b.type === 'text')).map(b => bookRow(b)).join('');
   }
   let libT = null; $('#srLibQ').addEventListener('input', () => { clearTimeout(libT); libT = setTimeout(drawLib, 250); });
@@ -457,7 +525,8 @@
   window.StudyReader = {
     open(ref, index){ return openBook(ref, index); },
     pick, hide,
-    resume(){ const l = ls.get('last', null); if (l && l.bookId) openBook(l, l.index || 0); else pick(); },
+    // 7.12.0 (#1084): כניסה מהכרטיס — לספרייה (עם ״נפתחו לאחרונה״ למעלה), לא ישר לספר האחרון
+    resume(){ libPath = []; pick(); },
     isOpen: () => view.classList.contains('open')
   };
 })();
@@ -466,7 +535,7 @@
 (function(){
   const kv = document.createElement('div');
   kv.id = 'kliView';
-  kv.innerHTML = '<div id="kliBar"><button type="button" id="kliBackBtn">→ חזרה</button><img src="icon/cats/leshon.png" alt=""><b>לשון הקודש</b><small>פירוש וניתוח לשון הקודש — בתוך עינים למקרא</small></div>';
+  kv.innerHTML = '<div id="kliBar"><button type="button" id="kliBackBtn">→ חזרה</button><img src="icon/cats/leshon.png" alt=""><b>לשון הקודש</b><small>פירוש וניתוח לשון הקודש — בתוך עינים למקרא</small></div>' + (window.MHKli ? MHKli.fb : '');
   document.body.appendChild(kv);
   const openKli = () => {
     if (window.StudyReader && StudyReader.isOpen()) StudyReader.hide();
@@ -496,6 +565,7 @@
     const frag = document.createDocumentFragment();
     frag.appendChild(mk('כפתור ״עינים למקרא״ בסרגל הקורא', 'toolbarMode', [['reader', 'פותח את הספר במצב קריאה עם הערכים'], ['identify', 'עמוד זיהוי (כמו פעם)']]));
     frag.appendChild(mk('מצב הקריאה — זיהוי מילים מ…', 'readerSrc', [['both', 'עינים למקרא + לשון הקודש'], ['eyes', 'עינים למקרא'], ['kli', 'לשון הקודש']]));
+    frag.appendChild(mk('מצב הקריאה — זיהוי', 'readerExact', [['exact', 'מדויק (ייתכנו השמטות)'], ['full', 'מלא (ייתכנו טעויות)']]));
     frag.appendChild(mk('מצב הקריאה — חלונית הערכים', 'readerSide', [['left', 'משמאל'], ['right', 'מימין']]));
     row.after(frag);
   }
