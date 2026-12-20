@@ -57,6 +57,11 @@ CREATE TABLE external_link (sourceBookId INTEGER NOT NULL, sourceLineIndex INTEG
 meta = {'library_id': 'einayim-lamikra', 'library_name': 'עינים למקרא', 'db_version': str(int(VER.split('.')[0]) * 10000 + int(VER.split('.')[1]) * 100 + int(VER.split('.')[2])),
         'description': 'עינים למקרא כמפרש על פסוקי התנ״ך: לכל פסוק — האישים, המקומות, בעלי החיים, הצמחים והחפצים שבו, מתוך התוסף עינים למקרא ' + VER,
         'author': 'חד בדרא'}
+# #1108: עדכון מתוך אוצריא — מקור עדכונים חתום (tools/commentary-db/db-update.py). המפתח הציבורי והכתובת קבועים לתמיד.
+import os as _os
+if _os.environ.get('DB_UPDATE_PUBKEY'):
+    meta['update_manifest_url'] = _os.environ.get('DB_UPDATE_MANIFEST_URL') or 'https://github.com/Hadabadra/madaei-hatanach/releases/download/db-latest/manifest.json'
+    meta['update_public_key'] = _os.environ['DB_UPDATE_PUBKEY']
 c.executemany('INSERT INTO schema_meta VALUES (?,?)', meta.items())
 # #1094: התיקייה ״עינים למקרא״ בתוך ״תנך״ — במצב ״ממוזג״ אוצריא משלבת קטגוריות לפי הכותרת (docs/personal_databases.md),
 # כך שהספרים יושבים בתיקיית התנ״ך של הספרייה; במצב ״בנפרד״ — ספרים אישיים ← עינים למקרא ← תנך ← עינים למקרא.

@@ -339,8 +339,17 @@ async function nameLinkifyTable(box, selfName){
   renderGuideGrid = function(){
     const res = _r.apply(this, arguments);
     try {
+      // #1108: טבלת המלכים, הנביאים והאויבים — גם היא בתחתית העמוד, לפני ״כל התאריכים״.
+      if (typeof periodsPageOpen === 'function' && periodsPageOpen() && typeof pv7KingsTableHTML === 'function' && !guideGrid.querySelector('.dorot-kings-box')){
+        const kb = document.createElement('details'); kb.className = 'dorot-kings-box dorot-bottom-box card-like'; kb.open = true;
+        kb.style.cssText = 'grid-column:1/-1;margin-top:1em;';
+        const kh = '<summary style="cursor:pointer;font-weight:600;padding:0.4em 0;">👑 מלכי יהודה וישראל — השוואה, נביאים ואויבים</summary>' + pv7KingsTableHTML();
+        kb.innerHTML = typeof maskDivineName === 'function' ? maskDivineName(kh) : kh;
+        guideGrid.appendChild(kb);
+        try { wideTableButtons(kb); } catch(_){}
+      }
       if (typeof periodsPageOpen === 'function' && periodsPageOpen() && !guideGrid.querySelector('.dorot-all-box')){
-        const box = document.createElement('details'); box.className = 'dorot-all-box card-like'; box.open = true;
+        const box = document.createElement('details'); box.className = 'dorot-all-box dorot-bottom-box card-like'; box.open = true;
         box.style.cssText = 'grid-column:1/-1;margin-top:1em;';
         const html = '<summary style="cursor:pointer;font-weight:600;padding:0.4em 0;">📊 כל התאריכים — סדר הדורות וקורא הדורות</summary>' + allDatesTableHTML();
         box.innerHTML = typeof maskDivineName === 'function' ? maskDivineName(html) : html;
