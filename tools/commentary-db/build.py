@@ -58,7 +58,10 @@ meta = {'library_id': 'einayim-lamikra', 'library_name': 'עינים למקרא'
         'description': 'עינים למקרא כמפרש על פסוקי התנ״ך: לכל פסוק — האישים, המקומות, בעלי החיים, הצמחים והחפצים שבו, מתוך התוסף עינים למקרא ' + VER,
         'author': 'חד בדרא'}
 c.executemany('INSERT INTO schema_meta VALUES (?,?)', meta.items())
-c.execute('INSERT INTO category VALUES (1, NULL, ?, 0, 1, ?, NULL)', ('עינים למקרא', 'ערכי התוסף עינים למקרא לפי פסוקי התנ״ך'))
+# #1094: התיקייה ״עינים למקרא״ בתוך ״תנך״ — במצב ״ממוזג״ אוצריא משלבת קטגוריות לפי הכותרת (docs/personal_databases.md),
+# כך שהספרים יושבים בתיקיית התנ״ך של הספרייה; במצב ״בנפרד״ — ספרים אישיים ← עינים למקרא ← תנך ← עינים למקרא.
+c.execute('INSERT INTO category VALUES (2, NULL, ?, 0, 1, NULL, NULL)', ('תנך',))
+c.execute('INSERT INTO category VALUES (1, 2, ?, 1, 999, ?, NULL)', ('עינים למקרא', 'ערכי התוסף עינים למקרא לפי פסוקי התנ״ך'))
 CREDIT = (f'<small>מתוך התוסף <b>עינים למקרא</b> {VER} (חד בדרא) — כל הזכויות שמורות. '
           f'<a href="{STORE}">התוסף בחנות אוצריא</a> · <a href="{GH}">GitHub</a>. '
           'לפרטים המלאים, לתמונות ולמפות — פתחו את הערך בתוסף.</small>')
@@ -71,7 +74,8 @@ for bi, b in enumerate(BOOKS, 1):
     rows = [(f'<h2>{esc(title)}</h2>', None), (CREDIT, None)]
     for (_, ch, v) in keys:
         ents = idx[(b, ch, v)]
-        body = '<br>'.join(f'{e[4]} <b>{esc(e[1])}</b> <small>({esc(e[3])})</small>' + (f' — {esc(e[2])}' if e[2] else '') for e in ents)
+        # #1094: בלי סמלי האימוג׳י בתוך החומש — רק שם המדריך בסוגריים
+        body = '<br>'.join(f'<b>{esc(e[1])}</b> <small>({esc(e[3])})</small>' + (f' — {esc(e[2])}' if e[2] else '') for e in ents)
         rows.append((f'<b>{heb(ch)}, {heb(v)}</b> ' + body, (ch, v)))
     for li, (content, cv) in enumerate(rows):
         ref = f'{title} {heb(cv[0])}, {heb(cv[1])}' if cv else None
