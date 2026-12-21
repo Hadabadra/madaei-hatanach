@@ -110,7 +110,7 @@ function pv7KingsTableHTML(){
       + `<td>${isr.map(i => ksLink(i.name) + `<div class="mini-note">${ksYears(i)} · ${esc(i.lenTxt)} · ${esc(i.sync)} (${esc(i.src)})</div>`).join('') || '—'}</td>`
       + `<td>${proph.join(' · ') || '—'}</td><td>${enem.join('<br>') || '—'}${wars.length ? '<div class="mini-note">' + [...new Set(wars)].join(' · ') + '</div>' : ''}</td></tr>`;
   }).join('');
-  return `<p class="mini-note">${KS_NOTE} גלות שומרון — בשנה השישית לחזקיהו (מלכים ב יח, י): לפי החשבון כאן שנת ${esc(periodYearStr(C.samariaFall))}. נביא שמסומן * — זמנו אינו מפורש בכתוב.</p>`
+  return `<p class="mini-note">${KS_NOTE} גלות שומרון — בשנה השישית לחזקיהו (מלכים ב יח, י): לפי החשבון כאן שנת ${esc(periodYearStr(C.samariaFall))}. נביא שמסומן * — זמנו אינו מפורש בכתוב. לחיצה על שם מציגה את הכרטיס ליד הטבלה; לחיצה כפולה עוברת למדריך.</p>`
     + `<div style="overflow-x:auto;"><table class="pv7-table" style="border-collapse:collapse;width:100%;">`
     + `<thead><tr><th>שנים</th><th>מלך יהודה</th><th>מלכי ישראל בימיו</th><th>נביאים</th><th>אויבים ומלחמות</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -300,4 +300,22 @@ ${uniq.map(r => `<tr><td>${h(r.name)}</td><td>${h(r.desc)}</td><td>${h(r.years)}
     const b = ev.target && ev.target.closest && ev.target.closest('#pv7Export');
     if (!b) return; ev.preventDefault(); pv7ExportWhoLived();
   });
+})();
+
+// 7.20.0 (#1111) — בטבלאות: לחיצה על שם פותחת את הכרטיס שלו בצד, ליד הטבלה; לחיצה כפולה עוברת למדריך שלו
+(function(){
+  let t = null;
+  const go = a => { if (typeof openSection === 'function') openSection(a.dataset.gotoCat, null, a.dataset.gotoEntry); };
+  window.addEventListener('click', ev => {
+    const a = ev.target.closest && ev.target.closest('.pv7-table [data-goto-cat]'); if (!a || !ev.isTrusted && ev.detail === 0) return;
+    const cat = CATEGORIES.find(c => c.id === a.dataset.gotoCat); if (!cat || cat.id === 'periods' || cat.id === 'dates') return;
+    ev.preventDefault(); ev.stopPropagation(); clearTimeout(t);
+    if (ev.detail > 1) return go(a);
+    t = setTimeout(async () => {
+      const got = await Promise.resolve(loadGuideData(cat)).catch(() => null), e = (dataCache[cat.id] || got || []).find(x => x.name === a.dataset.gotoEntry);
+      if (!e) return go(a);
+      document.querySelectorAll('.pv7-table tr.on').forEach(x => x.classList.remove('on')); const tr = a.closest('tr'); if (tr) tr.classList.add('on');
+      openEntryDetail(e);
+    }, 260);
+  }, true);
 })();
