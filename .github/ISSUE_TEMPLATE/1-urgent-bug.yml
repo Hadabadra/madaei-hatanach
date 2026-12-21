@@ -1,0 +1,11 @@
+name: "🚨 באג מיידי"
+description: "התוסף לא נפתח, קורס, נתקע, מוחק נתונים, או שפעולה מרכזית לא עובדת"
+labels: ["מיידי"]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: "מה קרה, ומה לא עובד בגלל זה?"}
+    validations: {required: true}
+  - type: input
+    id: ver
+    attributes: {label: "גרסת התוסף וגרסת אוצריא"}

@@ -857,6 +857,7 @@ function buildReportPanel(){
     + '<select id="reportKind" aria-label="סוג ההודעה">'
     +   REPORT_KINDS.map(k => '<option value="' + esc(k.id) + '">' + esc(k.label) + '</option>').join('')
     + '</select>'
+    + '<select id="reportUrgent" aria-label="דחיפות"><option value="">רגיל — ייכלל בעדכון השבועי</option><option value="1">באג מיידי — לא נפתח, קורס, נתקע או שפעולה מרכזית לא עובדת</option></select>'
     + '<input type="text" id="reportTitle" maxlength="' + REPORT_TITLE_MAX + '" placeholder="כותרת קצרה (רשות — אם ריק, נלקחת מהשורה הראשונה שלמטה)">'
     + '<textarea id="reportDetails" placeholder="מה קרה? איפה? מה ציפיתם שיקרה? ככל שיהיה מפורט יותר — כך קל יותר לתקן.&#10;(אפשר גם להדביק כאן צילום מסך ב-Ctrl+V)"></textarea>'
     + '<input type="email" id="reportReplyEmail" placeholder="אימייל לתשובה (רשות — בלעדיו לא נוכל להשיב לכם)">'
@@ -1030,7 +1031,8 @@ async function submitReportPanel(){
   try {
     const replyEmail = emailBox.value.trim();
     await saveReplyEmail(replyEmail);     // כדי שלא נבקש אותה שוב בדיווח הבא
-    const detailsWithReply = details.value + '\n\n---\nאימייל לתשובה: ' + replyEmail;
+    const urgent = ov.querySelector('#reportUrgent').value === '1';
+    const detailsWithReply = (urgent ? 'דחיפות: מיידי\n' : '') + details.value + '\n\n---\nאימייל לתשובה: ' + replyEmail;
     await sendReport(ov.querySelector('#reportKind').value, fullTitle, detailsWithReply, reportImages);
   } finally {
     btn.disabled = false;
@@ -1038,7 +1040,7 @@ async function submitReportPanel(){
   }
   // גם אם רק נכנס לתור — הטופס התרוקן והפאנל נסגר, כי הדיווח כבר שמור.
   title.value = ''; ov.__autoTitle = '';
-  details.value = '';
+  details.value = ''; ov.querySelector('#reportUrgent').value = '';
   // הכתובת נשארת בשדה בכוונה — היא חובה וזהה בין דיווח לדיווח.
   reportImages = [];
   renderReportImages();
