@@ -20,24 +20,27 @@
   view.id = 'srView';
   view.innerHTML = `
     <div id="srBar">
-      <button type="button" id="srBack" title="חזרה לעמוד הבית">→ חזרה</button>
+      <button type="button" id="srBack" title="חזרה לעמוד הבית" aria-label="חזרה לעמוד הבית">→ <span class="sr-t">חזרה</span></button>
       <span id="srTitle">📖 קריאה ולימוד</span>
-      <button type="button" class="sr-b" id="srHome" title="ראש הספרייה — כל הספרים">🏠 ספרייה</button>
-      <button type="button" class="sr-b" id="srToc" title="תוכן העניינים">☰ תוכן</button>
-      <button type="button" class="sr-b" id="srPrev" title="הפרק הקודם">‹ הקודם</button>
-      <button type="button" class="sr-b" id="srNext" title="הפרק הבא">הבא ›</button>
+      <button type="button" class="sr-b" id="srHome" title="ספרייה — כל הספרים" aria-label="ספרייה">🏠 <span class="sr-t">ספרייה</span></button>
+      <button type="button" class="sr-b" id="srToc" title="תוכן העניינים" aria-label="תוכן העניינים">☰ <span class="sr-t">תוכן</span></button>
+      <button type="button" class="sr-b" id="srPrev" title="הפרק הקודם" aria-label="הפרק הקודם">‹ <span class="sr-t">הקודם</span></button>
+      <button type="button" class="sr-b" id="srNext" title="הפרק הבא" aria-label="הפרק הבא"><span class="sr-t">הבא</span> ›</button>
       <span class="sr-sp"></span>
+      <button type="button" class="sr-b" id="srMoreBtn" title="עוד כלים" aria-label="עוד כלים" aria-expanded="false">⋯</button>
+      <span id="srMore">
       <span class="sr-seg" id="srSrc" title="מאיפה מסמנים מילים">
         <button type="button" data-v="eyes">עינים למקרא</button><button type="button" data-v="kli">לשון הקודש</button><button type="button" data-v="both">שניהם</button>
       </span>
       <button type="button" class="sr-b" id="srFsM" title="הקטנת גופן">א−</button>
       <button type="button" class="sr-b" id="srFsP" title="הגדלת גופן">א+</button>
-      <button type="button" class="sr-b" id="srFlip" title="העברת החלונית לצד השני">⇄ צד</button>
-      <button type="button" class="sr-b" id="srBridge" hidden title="שמות שאינם במדריכים — זיהוי מהמכלול, דרך הגשר של ״אחת שאלתי״">🌉 אחת שאלתי</button>
-      <button type="button" class="sr-b" id="srMarot" hidden title="המחשה למשנה או לעמוד שלפניך, בתוסף מראות תורה">מראות תורה</button>
-      <button type="button" class="sr-b" id="srOtz" title="פתיחת המקום בקורא של אוצריא">↗ באוצריא</button>
-      <button type="button" class="sr-b" id="srErr" title="המילה או השם זוהו לא נכון, או שהערך המקושר אינו המתאים — הספר והמקום מצורפים לבד">🚩 שגיאה בזיהוי / בערך המקושר</button>
-      <button type="button" class="sr-b" id="srMsg" title="הודעה למפתח — הספר והמקום מצורפים לבד">✉️ הודעה</button>
+      <button type="button" class="sr-b" id="srFlip" title="העברת החלונית לצד השני">⇄ <span class="sr-t">צד</span></button>
+      <button type="button" class="sr-b" id="srBridge" hidden title="שמות שאינם במדריכים — זיהוי מהמכלול, דרך הגשר של ״אחת שאלתי״">🌉 <span class="sr-t">אחת שאלתי</span></button>
+      <button type="button" class="sr-b" id="srMarot" hidden title="המחשה למשנה או לעמוד שלפניך, בתוסף מראות תורה">🖼️ <span class="sr-t">מראות תורה</span></button>
+      <button type="button" class="sr-b" id="srOtz" title="פתיחת המקום בקורא של אוצריא">↗ <span class="sr-t">באוצריא</span></button>
+      <button type="button" class="sr-b" id="srErr" title="המילה או השם זוהו לא נכון, או שהערך המקושר אינו המתאים — הספר והמקום מצורפים לבד" aria-label="שגיאה בזיהוי או בערך המקושר">🚩 <span class="sr-t">שגיאה בזיהוי / בערך המקושר</span></button>
+      <button type="button" class="sr-b" id="srMsg" title="הודעה למפתח — הספר והמקום מצורפים לבד" aria-label="הודעה למפתח">✉️ <span class="sr-t">הודעה</span></button>
+      </span>
     </div>
     <div id="srBody"><nav id="srTocSide" hidden aria-label="ניווט בספר"><div class="sr-toch"><b>ניווט בספר</b><button type="button" class="sr-b" id="srTocX" title="סגירת הניווט">✕</button></div><div id="srTocList"></div></nav><div id="srText" tabindex="0"><p class="sr-empty">בחרו ספר מהספרייה — והערכים יופיעו לצדו.</p></div></div>
     <aside id="srSide">
@@ -97,13 +100,24 @@
       e => { kliState = String(e.message || e); drawList(); });
   }
 
+  // ---------- סרגל בשורה אחת (#1144) ----------
+  // שלב 0: סמל ומילה · 1: כלי המשנה כסמל בלבד · 2: כל הכפתורים כסמל · 3: כלי המשנה בתפריט ״⋯״
+  function fitBar(){
+    const bar = $('#srBar'); if (!bar.clientWidth) return;
+    const was = bar.dataset.fit; let n = 0;
+    do { bar.dataset.fit = n; } while (bar.scrollWidth > bar.clientWidth + 1 && ++n < 4);
+    if (bar.dataset.fit !== was) moreShow(false);
+  }
+  function moreShow(on){ $('#srMore').classList.toggle('open', on); $('#srMoreBtn').setAttribute('aria-expanded', String(on)); }
+  $('#srMoreBtn').addEventListener('click', () => moreShow(!$('#srMore').classList.contains('open')));
+  document.addEventListener('click', e => { if (!e.target.closest('#srMore, #srMoreBtn')) moreShow(false); });
   // ---------- פתיחה/סגירה ----------
   function show(){
     document.querySelectorAll('#guideView.open, #personalView.open, #talmudView.open').forEach(e => e.classList.remove('open'));
     view.classList.add('open'); document.body.classList.add('sr-open');
     document.body.classList.toggle('sr-right', pref('readerSide', 'left') === 'right');
     syncSeg(); if (pref('readerSrc', 'both') !== 'eyes') ensureKli(); probeBridge();
-    const bar = $('#srBar'); const st = () => document.documentElement.style.setProperty('--sr-top', bar.getBoundingClientRect().height + 'px'); st();
+    const bar = $('#srBar'); const st = () => { fitBar(); document.documentElement.style.setProperty('--sr-top', bar.getBoundingClientRect().height + 'px'); }; st();
     if (window.ResizeObserver && !bar._ro) { bar._ro = new ResizeObserver(st); bar._ro.observe(bar); }
   }
   function hide(){ view.classList.remove('open'); document.body.classList.remove('sr-open', 'sr-right'); closeEntry(); hideTip(); }
@@ -146,7 +160,7 @@
       ls.set('last', { bookId: cur.bookId, bookUid: cur.bookUid, title: cur.title, index: index || 0 });
       const rec = ls.get('recent', []).filter(x => x.bookId !== cur.bookId); rec.unshift({ bookId: cur.bookId, bookUid: cur.bookUid, title: cur.title }); ls.set('recent', rec.slice(0, 12));
       goTo(Number(index) || 0);
-      $('#srMarot').hidden = !masechetLoc();
+      $('#srMarot').hidden = !masechetLoc(); fitBar();
     } catch(e){
       text.innerHTML = '<p class="sr-empty">לא ניתן לטעון את הספר: ' + esc(e.message || e) + '</p>';
     }
@@ -176,7 +190,7 @@
     const [s, e] = sectionOf(i);
     cur.secStart = s; cur.secEnd = e; cur.index = i;
     const last = ls.get('last', {}); last.index = i; ls.set('last', last);
-    $('#srTitle').textContent = '📖 ' + cur.title + (secTitle() ? ' — ' + secTitle() : '');
+    $('#srTitle').textContent = '📖 ' + cur.title + (secTitle() ? ' — ' + secTitle() : ''); $('#srTitle').title = $('#srTitle').textContent; fitBar();
     if (window.__srDrawToc && !$('#srTocSide').hidden) window.__srDrawToc();
     render().then(() => { const el = text.querySelector('[data-i="' + i + '"]'); if (el) el.classList.add('sr-cur'); if (el && i > s) el.scrollIntoView({ block: 'center' }); else text.scrollTop = 0; });
   }
@@ -340,7 +354,7 @@
     });
   }
   let bridgeNote = ''; const setBridgeNote = t => { bridgeNote = t; drawList(); };
-  function syncBridge(){ const b = $('#srBridge'); b.hidden = !(window.AchatBridge && AchatBridge.running); b.classList.toggle('on', !!bridgeOn()); b.setAttribute('aria-pressed', bridgeOn() ? 'true' : 'false'); }
+  function syncBridge(){ const b = $('#srBridge'); b.hidden = !(window.AchatBridge && AchatBridge.running); fitBar(); b.classList.toggle('on', !!bridgeOn()); b.setAttribute('aria-pressed', bridgeOn() ? 'true' : 'false'); }
   const probeBridge = () => { if (window.AchatBridge) AchatBridge.probe().then(() => { const was = $('#srBridge').classList.contains('on'); syncBridge(); if (!was && bridgeOn() && cur) render(); }).catch(() => {}); };
   $('#srBridge').addEventListener('click', async () => {
     if (bridgeOn()){ setP('readerBridge', 'off'); syncBridge(); render(); return; }
