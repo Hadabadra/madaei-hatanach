@@ -793,29 +793,13 @@ if (dailyEventLabel){
 }
 // טיימר בית המקדש - מועתק כלשונו מ-guides/beithamikdash/view.html:1024 (רק ה-DOM
 // updates זהים; שם רץ תמיד, כאן רק כשהפאנל פתוח - אין טעם ב-setInterval ברקע).
-const TEMPLE_DESTRUCTION = new Date(Date.UTC(2000, 6, 4, 0, 0, 0));
-TEMPLE_DESTRUCTION.setUTCFullYear(70); // 4 ביולי 70 לספירה - תוקן בעקבות אותה שגיאה שתוקנה
-// ב-yearsSinceChurban (guides/_shared/dates.js): (2000,7,4)/gregToHebDate(70,8,4) נפלו
-// בטעות בחודש אוגוסט/אלול, לא ביולי/אב.
 let templeTimerInterval = null;
 function updateTempleTimer(){
   const now = new Date(); { const c = document.getElementById('dpClock'); if (c) c.textContent = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }); }
-  let y = now.getUTCFullYear() - TEMPLE_DESTRUCTION.getUTCFullYear();
-  let m = now.getUTCMonth() - TEMPLE_DESTRUCTION.getUTCMonth();
-  let d = now.getUTCDate() - TEMPLE_DESTRUCTION.getUTCDate();
-  let h = now.getUTCHours() - TEMPLE_DESTRUCTION.getUTCHours();
-  let mi = now.getUTCMinutes() - TEMPLE_DESTRUCTION.getUTCMinutes();
-  let s = now.getUTCSeconds() - TEMPLE_DESTRUCTION.getUTCSeconds();
-  if (s < 0){ s += 60; mi--; }
-  if (mi < 0){ mi += 60; h--; }
-  if (h < 0){ h += 24; d--; }
-  if (d < 0){
-    const prevMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0));
-    d += prevMonth.getUTCDate();
-    m--;
-  }
-  if (m < 0){ m += 12; y--; }
-  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  // 7.18.0 (#1122): לפי הלוח העברי, מט׳ באב ג׳תתכ״ח (elapsedSinceChurbanRaw) — אותו מניין של המשבצת ״לחורבן הבית״
+  const el = elapsedSinceChurbanRaw(gregToHebDate(now.getFullYear(), now.getMonth() + 1, now.getDate()));
+  const y = el.years, m = el.months, d = el.days, h = now.getHours(), mi = now.getMinutes(), s = now.getSeconds();
+  const set = (id, val) => { document.querySelectorAll('#' + id + ', [data-tt="' + id + '"]').forEach(e => { e.textContent = val; }); };
   set('ttYears', y); set('ttMonths', m); set('ttDays', d);
   set('ttHours', h); set('ttMinutes', mi); set('ttSeconds', s);
 }
