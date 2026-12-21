@@ -34,6 +34,7 @@
       <button type="button" class="sr-b" id="srFsP" title="הגדלת גופן">א+</button>
       <button type="button" class="sr-b" id="srFlip" title="העברת החלונית לצד השני">⇄ צד</button>
       <button type="button" class="sr-b" id="srBridge" hidden title="שמות שאינם במדריכים — זיהוי מהמכלול, דרך הגשר של ״אחת שאלתי״">🌉 אחת שאלתי</button>
+      <button type="button" class="sr-b" id="srMarot" hidden title="המחשה למשנה או לעמוד שלפניך, בתוסף מראות תורה">מראות תורה</button>
       <button type="button" class="sr-b" id="srOtz" title="פתיחת המקום בקורא של אוצריא">↗ באוצריא</button>
       <button type="button" class="sr-b" id="srErr" title="המילה או השם זוהו לא נכון, או שהערך המקושר אינו המתאים — הספר והמקום מצורפים לבד">🚩 שגיאה בזיהוי / בערך המקושר</button>
       <button type="button" class="sr-b" id="srMsg" title="הודעה למפתח — הספר והמקום מצורפים לבד">✉️ הודעה</button>
@@ -145,6 +146,7 @@
       ls.set('last', { bookId: cur.bookId, bookUid: cur.bookUid, title: cur.title, index: index || 0 });
       const rec = ls.get('recent', []).filter(x => x.bookId !== cur.bookId); rec.unshift({ bookId: cur.bookId, bookUid: cur.bookUid, title: cur.title }); ls.set('recent', rec.slice(0, 12));
       goTo(Number(index) || 0);
+      $('#srMarot').hidden = !masechetLoc();
     } catch(e){
       text.innerHTML = '<p class="sr-empty">לא ניתן לטעון את הספר: ' + esc(e.message || e) + '</p>';
     }
@@ -358,6 +360,23 @@
     inner.querySelector('#srWikiErr').addEventListener('click', reportMark);
     document.getElementById('entryOverlay').classList.add('open');
   }
+
+  // המקום המדויק בפורמט של מראות תורה: {bookId, currentRef} — רק במשנה ובבבלי (פורום אוצריא, 53568)
+  function masechetLoc(){
+    if (!cur) return null;
+    const book = String(cur.bookId).trim(), m = book.replace(/^משנה\s+/, '');
+    if (typeof MASECHTOT_SEDARIM === 'undefined' || !MASECHTOT_SEDARIM.some(x => x.list.indexOf(m) !== -1)) return null;
+    const i = Math.max(cur.index || 0, cur.secStart || 0), sec = secTitle().replace(/[\u0591-\u05C7]/g, '');
+    if (book === m) return { bookId: book, currentRef: (m + ' ' + (/דף/.test(sec) ? sec.slice(sec.indexOf('דף')) : 'דף ב.')).trim() };
+    const ch = /פרק\s+([א-ת]{1,3})/.exec(sec);
+    let mi = '';   // המשנה: האות שבראש השורה, או השורה הקרובה מעליה
+    for (let k = i; ch && k >= (cur.secStart || 0) && !mi; k--){
+      const h = /^\s*\(?([א-ת]{1,2})[).:]/.exec(String(cur.lines[k] || '').replace(/<[^>]+>/g, '').replace(/[\u0591-\u05C7]/g, ''));
+      if (h) mi = h[1];
+    }
+    return { bookId: book, currentRef: ch ? m + ', ' + ch[1] + (mi ? ', ' + mi : '') : m + ', א, א' };
+  }
+  $('#srMarot').addEventListener('click', () => { if (cur && typeof openMarotTorah === 'function') openMarotTorah(String(cur.bookId).trim().replace(/^משנה\s+/, '')); });
 
   // ---------- הודעה ודיווח מהסרגל (7.17.0, #1124) ----------
   let lastMark = null;
@@ -581,6 +600,7 @@
     pick, hide,
     // 7.12.0 (#1084): כניסה מהכרטיס — לספרייה (עם ״נפתחו לאחרונה״ למעלה), לא ישר לספר האחרון
     resume(){ libPath = []; pick(); },
+    masechetLoc: () => masechetLoc(),
     isOpen: () => view.classList.contains('open'),
     where: () => cur ? curRefText() + ' · bookId: ' + cur.bookId : ''   // 7.15.0 (#1118): לדיווחים
   };

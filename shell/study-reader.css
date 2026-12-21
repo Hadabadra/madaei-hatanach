@@ -127,8 +127,13 @@ body.sr-open.sr-right.entry-side #entryModal { border-width: 0 0 0 1px; }
 #kliSearch { position: relative; flex: 1; max-width: 40em; margin: 0 auto; }
 #kliQ { width: 100%; box-sizing: border-box; font: inherit; padding: .5em 1.1em; border: 1px solid transparent; border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-on-surface); }
 #kliQ:focus { outline: none; border-color: var(--color-primary); }
-#kliPage { flex: 1; overflow-y: auto; padding: 1.4em 1em 4em; }
-#kliOut { max-width: 48em; margin: 0 auto; }
+#kliPage { flex: 1; overflow-y: auto; }
+#kliSearch[hidden], #kliFull[hidden], #kliOut[hidden] { display: none; }
+#kliBar #kliMsg { margin-inline-start: auto; }
+#kliOut { max-width: 48em; margin: 0 auto; padding: 1.4em 1em 4em; }
+html.kli-printing body > *:not(#kliView), html.kli-printing #kliBar { display: none !important; }
+html.kli-printing #kliView { position: static; display: block; }
+html.kli-printing #kliPage { overflow: visible; }
 .kli-best { background: var(--color-primary-subtle); color: var(--color-on-surface); border-radius: var(--radius-md); padding: .7em 1em; margin: .3em 0 .8em; line-height: 1.7; font-size: 1.05em; }
 .kli-sense .kli-d { line-height: 1.75; }
 .kli-sense .src-note { font-size: .82em; color: var(--color-on-surface-dim); margin-top: .2em; }
