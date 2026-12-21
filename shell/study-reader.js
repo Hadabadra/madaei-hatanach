@@ -33,7 +33,10 @@
       <button type="button" class="sr-b" id="srFsM" title="הקטנת גופן">א−</button>
       <button type="button" class="sr-b" id="srFsP" title="הגדלת גופן">א+</button>
       <button type="button" class="sr-b" id="srFlip" title="העברת החלונית לצד השני">⇄ צד</button>
+      <button type="button" class="sr-b" id="srBridge" hidden title="שמות שאינם במדריכים — זיהוי מהמכלול, דרך הגשר של ״אחת שאלתי״">🌉 אחת שאלתי</button>
       <button type="button" class="sr-b" id="srOtz" title="פתיחת המקום בקורא של אוצריא">↗ באוצריא</button>
+      <button type="button" class="sr-b" id="srErr" title="המילה או השם זוהו לא נכון, או שהערך המקושר אינו המתאים — הספר והמקום מצורפים לבד">🚩 שגיאה בזיהוי / בערך המקושר</button>
+      <button type="button" class="sr-b" id="srMsg" title="הודעה למפתח — הספר והמקום מצורפים לבד">✉️ הודעה</button>
     </div>
     <div id="srBody"><nav id="srTocSide" hidden aria-label="ניווט בספר"><div class="sr-toch"><b>ניווט בספר</b><button type="button" class="sr-b" id="srTocX" title="סגירת הניווט">✕</button></div><div id="srTocList"></div></nav><div id="srText" tabindex="0"><p class="sr-empty">בחרו ספר מהספרייה — והערכים יופיעו לצדו.</p></div></div>
     <aside id="srSide">
@@ -98,7 +101,7 @@
     document.querySelectorAll('#guideView.open, #personalView.open, #talmudView.open').forEach(e => e.classList.remove('open'));
     view.classList.add('open'); document.body.classList.add('sr-open');
     document.body.classList.toggle('sr-right', pref('readerSide', 'left') === 'right');
-    syncSeg(); if (pref('readerSrc', 'both') !== 'eyes') ensureKli();
+    syncSeg(); if (pref('readerSrc', 'both') !== 'eyes') ensureKli(); probeBridge();
     const bar = $('#srBar'); const st = () => document.documentElement.style.setProperty('--sr-top', bar.getBoundingClientRect().height + 'px'); st();
     if (window.ResizeObserver && !bar._ro) { bar._ro = new ResizeObserver(st); bar._ro.observe(bar); }
   }
@@ -214,6 +217,8 @@
     }
     if (useK && seq === renderSeq) await kliGlossAll(seq);
     if (seq === renderSeq) drawList();
+    if (useE && seq === renderSeq) await bridgeNames(seq);
+    if (seq === renderSeq) drawList();
   }
   const exactMode = () => pref('readerExact', 'exact') === 'exact';
   const ARAM_RE = /תלמוד|בבלי|ירושלמי|תרגום|אונקלוס|זוהר|גמרא/;
@@ -285,10 +290,97 @@
       while ((n = tw2.nextNode())) { nodes.push({ n, s: off, e: off + n.data.length }); off += n.data.length; }
     }
   }
+  // ---------- זיהוי שמות דרך הגשר של ״אחת שאלתי״ (7.17.0, #1124) ----------
+  // רק מה שלא זוהה במדריכים: תואר ושם (״רבי יוסי בן זמרא״), ומילה שאין לה גם פירוש בלשון הקודש. עד 40 בדיקות לפרק.
+  const NAME_RE = /^(?:[ובלמכשה]{0,2})(רבי|רב|רבן|רבנו|הרב|אבא|מר|ר)$/, SON_RE = /^(בן|בר|ב״ר|ב"ר)$/;
+  const bridgeOn = () => pref('readerBridge', 'off') === 'on' && window.AchatBridge && AchatBridge.running && AchatBridge.paired;
+  async function bridgeNames(seq){
+    if (!bridgeOn()) return;
+    const jobs = [];
+    text.querySelectorAll('.sr-p').forEach(p => {
+      const plain = p.textContent, toks = []; for (const m of plain.matchAll(TOK_RE())) toks.push({ s: m.index, e: m.index + m[0].length, w: m[0].replace(HEB_POINT_RE, '') });
+      // מה מכוסה: ערך של עינים — לא נוגעים; מילה של לשון הקודש — אפשר להחליף רק כחלק משם
+      const state = new Array(toks.length).fill(''); let off = 0; const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n;
+      while ((n = tw.nextNode())){ const a = n.parentElement.closest('a.sr-w'), e = off + n.data.length;
+        toks.forEach((t, i) => { if (t.s >= off && t.s < e) state[i] = !a ? '' : a.classList.contains('sr-E') ? 'E' : a.classList.contains('sr-none') ? 'none' : 'K'; }); off = e; }
+      const used = new Set();
+      for (let i = 0; i < toks.length; i++){
+        const nm = toks[i].w.match(NAME_RE), nx = toks[i + 1];
+        if (nm && nx && state[i] !== 'E' && state[i + 1] !== 'E' && nx.s - toks[i].e <= 2){
+          let j = i + 1; if (toks[i + 2] && SON_RE.test(toks[i + 2].w) && toks[i + 3]) j = i + 3;
+          const name = (nm[1] === 'ר' ? 'רבי' : nm[1]) + ' ' + toks.slice(i + 1, j + 1).map(t => t.w).join(' ');
+          jobs.push({ p, s: toks[i].s, e: toks[j].e, title: name, first: 1 }); for (let k = i; k <= j; k++) used.add(k); i = j;
+        }
+      }
+      toks.forEach((t, i) => { if (state[i] === 'none' && !used.has(i) && t.w.length > 3) jobs.push({ p, s: t.s, e: t.e, title: t.w }); });
+    });
+    jobs.sort((a, b) => (b.first || 0) - (a.first || 0));
+    const titles = Array.from(new Set(jobs.map(j => j.title))).slice(0, 40), got = new Map(); let next = 0;
+    await Promise.all([0, 1, 2].map(async () => { while (next < titles.length && seq === renderSeq){ const t = titles[next++]; const d = await AchatBridge.lookup(t); if (d) got.set(t, d); } }));
+    if (seq !== renderSeq) return;
+    if (AchatBridge.needUpdate) setBridgeNote('הגשר המותקן ישן: זיהוי שמות דורש את הגרסה הבאה של ״אחת שאלתי״.');
+    // מהסוף להתחלה, כדי שההיסטים בפסקה יישארו נכונים
+    jobs.filter(j => got.has(j.title)).sort((a, b) => b.s - a.s).forEach(j => {
+      const d = got.get(j.title), line = Number(j.p.dataset.i);
+      const mk = { key: 'H' + marks.length, kind: 'H', name: d.title || j.title, cat: 'bridge', catLabel: 'המכלול — דרך ״אחת שאלתי״', word: j.title, wiki: d, gloss: String(d.extract), line };
+      marks.push(mk); wrapRange(j.p, j.s, j.e, mk);
+    });
+  }
+  function wrapRange(p, s, e, mk){
+    const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), nodes = []; let off = 0, n;
+    while ((n = tw.nextNode())){ nodes.push({ n, s: off, e: off + n.data.length }); off += n.data.length; }
+    nodes.reverse().forEach(N => {
+      const a = Math.max(s, N.s), b = Math.min(e, N.e); if (a >= b) return;
+      const old = N.n.parentElement.closest('a.sr-w');
+      if (old){ old.className = 'sr-w sr-H'; old.dataset.k = mk.key; return; }   // מילה שכבר עטופה — רק מחליפים את היעד
+      const rg = document.createRange(); rg.setStart(N.n, a - N.s); rg.setEnd(N.n, b - N.s);
+      const w = document.createElement('a'); w.className = 'sr-w sr-H'; w.dataset.k = mk.key; w.href = '#'; try { rg.surroundContents(w); } catch(x){}
+    });
+  }
+  let bridgeNote = ''; const setBridgeNote = t => { bridgeNote = t; drawList(); };
+  function syncBridge(){ const b = $('#srBridge'); b.hidden = !(window.AchatBridge && AchatBridge.running); b.classList.toggle('on', !!bridgeOn()); b.setAttribute('aria-pressed', bridgeOn() ? 'true' : 'false'); }
+  const probeBridge = () => { if (window.AchatBridge) AchatBridge.probe().then(() => { const was = $('#srBridge').classList.contains('on'); syncBridge(); if (!was && bridgeOn() && cur) render(); }).catch(() => {}); };
+  $('#srBridge').addEventListener('click', async () => {
+    if (bridgeOn()){ setP('readerBridge', 'off'); syncBridge(); render(); return; }
+    if (!AchatBridge.paired && typeof showToast === 'function') showToast('אשרו את החיבור בחלון ש״אחת שאלתי״ פתחה במחשב');
+    try { await AchatBridge.connect(); setP('readerBridge', 'on'); bridgeNote = ''; syncBridge(); render(); }
+    catch(e){ syncBridge(); setBridgeNote('החיבור ל״אחת שאלתי״ לא הצליח: ' + (e.message || e)); }
+  });
+  function wikiCard(m){
+    const inner = document.getElementById('entryModalInner'); if (!inner) return;
+    if (window.MHSidePanel) MHSidePanel.prepare();
+    inner.classList.remove('kli-card');
+    inner.innerHTML = '<h2>' + esc(m.name) + '</h2><div class="entry-sub">זוהה דרך ״אחת שאלתי״ · מתוך המכלול, לא ממדריכי עינים למקרא</div>'
+      + String(m.wiki.extract).split(/\n+/).filter(Boolean).slice(0, 6).map(x => '<p>' + esc(x) + '</p>').join('')
+      + '<p class="mini-note">הזיהוי לפי השם בלבד — ייתכן שהכוונה כאן לאדם או לדבר אחר באותו שם.</p>'
+      + '<div class="kli-acts">' + (m.wiki.url ? '<button type="button" class="panel-btn secondary" id="srWikiGo">הערך המלא במכלול ↗</button>' : '') + '<button type="button" class="panel-btn secondary" id="srWikiErr">🚩 שגיאה בזיהוי</button></div>';
+    const g = inner.querySelector('#srWikiGo'); if (g) g.addEventListener('click', () => confirmOpenExternal(m.wiki.url, 'המכלול — ' + m.name));
+    inner.querySelector('#srWikiErr').addEventListener('click', reportMark);
+    document.getElementById('entryOverlay').classList.add('open');
+  }
+
+  // ---------- הודעה ודיווח מהסרגל (7.17.0, #1124) ----------
+  let lastMark = null;
+  // הספר והמקום בגוף ההודעה עצמה, כדי שהכותב יראה מה נשלח; גרסה וסביבה נוספות ב-sendReport
+  function placeLines(line){
+    if (!cur) return 'הספר: לא נפתח ספר\n';
+    const i = line != null ? line : (cur.index || cur.secStart || 0), p = text.querySelector('[data-i="' + i + '"]');
+    const t = p ? p.textContent.replace(/\s+/g, ' ').trim() : '';
+    return 'הספר: ' + cur.title + '\nהמקום: ' + (secTitle() || '—') + ', שורה ' + (i + 1) + ' (bookId: ' + cur.bookId + ')\n' + (t ? 'הקטע: ״' + t.slice(0, 220) + (t.length > 220 ? '…' : '') + '״\n' : '');
+  }
+  function reportMark(){
+    const m = lastMark, sel = selWord(), w = sel || (m && m.word) || '';
+    const same = m && (!sel || sel === m.word);
+    openReportPanel({ kind: 'טעות בתוכן', title: 'שגיאה בזיהוי' + (w ? ': ״' + w + '״' : '') + (cur ? ' — ' + cur.title : ''),
+      details: placeLines(same ? m.line : null) + (w ? 'המילה: ' + w + '\n' : '') + (same ? 'זוהה כ: ' + m.name + ' (' + m.catLabel + ')' + (m.kind === 'K' && m.gloss ? ' — ' + String(m.gloss).slice(0, 160) : '') + '\n' : '') + '\nמה הטעות, ומה הנכון: ' });
+  }
+  $('#srErr').addEventListener('click', reportMark);
+  $('#srMsg').addEventListener('click', () => openReportPanel({ kind: 'משוב', title: cur ? 'קריאה ולימוד: ' + cur.title + ' — ' : 'קריאה ולימוד — ', details: placeLines(null) + '\nההודעה: ' }));
+
   const markOf = k => marks.find(m => m.key === k);
 
   // ---------- רשימת הערכים ----------
-  const CAT_ORDER = ['people', 'places', 'amoraim', 'animal', 'flora', 'domem', 'beithamikdash', 'archaeology', 'kli'];
+  const CAT_ORDER = ['people', 'places', 'amoraim', 'animal', 'flora', 'domem', 'beithamikdash', 'archaeology', 'bridge', 'kli'];
   function visibleLines(){
     const r = text.getBoundingClientRect(), set = new Set();
     text.querySelectorAll('[data-i]').forEach(p => { const b = p.getBoundingClientRect(); if (b.bottom > r.top && b.top < r.bottom) set.add(Number(p.dataset.i)); });
@@ -308,14 +400,14 @@
     });
     const cats = Array.from(groups.keys()).sort((a, b) => (CAT_ORDER.indexOf(a) + 99) % 99 - (CAT_ORDER.indexOf(b) + 99) % 99);
     $('#srCount').textContent = seen.size ? seen.size + ' ערכים' : '';
-    const kn = pref('readerSrc', 'both') === 'eyes' || kliState === 'ready' || !kliState ? '' : '<p class="sr-note sr-klin">🔤 ' + (kliState === 'load' ? 'טוען את פירושי לשון הקודש…' : 'לשון הקודש לא נטען: ' + esc(kliState)) + '</p>';
+    const kn = (pref('readerSrc', 'both') === 'eyes' || kliState === 'ready' || !kliState ? '' : '<p class="sr-note sr-klin">🔤 ' + (kliState === 'load' ? 'טוען את פירושי לשון הקודש…' : 'לשון הקודש לא נטען: ' + esc(kliState)) + '</p>') + (bridgeNote ? '<p class="sr-note sr-klin">🌉 ' + esc(bridgeNote) + '</p>' : '');
     if (!cats.length){ list.innerHTML = kn + '<p class="sr-note">' + (cur ? 'לא נמצאו ערכים ' + (scope === 'view' ? 'במסך' : 'בפרק') + '.' : '') + '</p>'; return; }
     list.innerHTML = kn + cats.map(c => { const g = groups.get(c);
-      return '<section class="sr-grp"><h4>' + (typeof catIconHtml === 'function' && c !== 'kli' ? catIconHtml(c, 16) + ' ' : (c === 'kli' ? '🔤 ' : '')) + esc(g.label) + ' <small>' + g.items.length + '</small></h4><ul>'
+      return '<section class="sr-grp"><h4>' + (typeof catIconHtml === 'function' && c !== 'kli' && c !== 'bridge' ? catIconHtml(c, 16) + ' ' : (c === 'kli' ? '🔤 ' : c === 'bridge' ? '🌉 ' : '')) + esc(g.label) + ' <small>' + g.items.length + '</small></h4><ul>'
         + g.items.map(m => '<li><a href="#" data-k="' + m.key + '"><b>' + esc(m.name) + '</b>' + (m.word && m.word !== m.name ? ' <small>(' + esc(m.word) + ')</small>' : '') + '<span>' + esc(shortOf(m)) + '</span></a></li>').join('') + '</ul></section>'; }).join('');
   }
   function shortOf(m){
-    if (m.kind === 'K') return (m.gloss || '').slice(0, 110);
+    if (m.kind === 'K' || m.kind === 'H') return String(m.gloss || '').slice(0, 110);
     const e = m.entry || {};
     let d = e.explanation || (e.methods && e.methods[0] && (e.methods[0].explanation || e.methods[0].modern)) || e.note || [e.role, e.dor, e.tribe, e.region].filter(Boolean).join(' · ') || '';
     if (typeof stripIssueNotes === 'function') d = stripIssueNotes(d);
@@ -330,7 +422,8 @@
     text.querySelectorAll('.sr-w.on').forEach(x => x.classList.remove('on'));
     text.querySelectorAll('.sr-w[data-k="' + m.key + '"]').forEach(x => x.classList.add('on'));
     hideTip();
-    both.hidden = true;
+    both.hidden = true; lastMark = m;
+    if (m.kind === 'H') return wikiCard(m);
     if (m.kind === 'K'){ const p = text.querySelector('[data-i="' + m.line + '"]'); MHKli.openCard(m.raw || m.word, p ? p.textContent.slice(0, 400) : ''); return; }
     if (typeof openEntryDetail === 'function') openEntryDetail(m.entry);
     // 7.12.0 (#1084): בלימוד ליד ספר — בראש כל כרטיס המדריך שהוא שייך אליו, לחיץ
