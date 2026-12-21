@@ -716,14 +716,33 @@ function renderEntryDetailHTML(entry, catIdOverride){
 // 6.27.1 (#891) — עובר כל המשפט (״השדות הושלמו לפי הצעת משתמש…״), לא רק הקישור; ובתצוגה המקדימה של
 // האריח המשפט לא מוצג בכלל (stripIssueNotes, shell/guides.js).
 const ISSUE_LINK_RE = /\[#(\d+)\]\((https:\/\/github\.com\/[^)\s"]+\/issues\/\d+)\)/;
-const ISSUE_SENT_RE = /[^.<>·]*?(?:\(?\[#\d+\]\(https:\/\/github\.com\/[^)\s"]+\/issues\/\d+\)\)?|\s\(#\d{2,4}\))[^.<>·]*\.?/g;
+// 7.20.0 (#1114 #1115 #1116) — בלי ביטוי רגולרי אחד על כל הכרטיס: ההתאמה ״כל מה שלפני הקישור״ נבדקה מחדש מכל תו,
+// ותמונה מוטבעת (מאות אלפי תווים בלי נקודה) תקעה את התוכנה לעשרות שניות. מוצאים את הקישור, ומרחיבים ממנו לשני הצדדים.
+const ISSUE_MARK_RE = /\(?\[#\d+\]\(https:\/\/github\.com\/[^)\s"]+\/issues\/\d+\)\)?|\s\(#\d{2,4}\)/g;
+const ISSUE_SENT_END = '.<>·';
+function replaceIssueSentences(text, fn){
+  let out = '', pos = 0, m;
+  const re = new RegExp(ISSUE_MARK_RE.source, 'g');
+  while ((m = re.exec(text))){
+    let a = m.index, b = m.index + m[0].length;
+    while (a > pos && ISSUE_SENT_END.indexOf(text[a - 1]) < 0) a--;
+    while (b < text.length){
+      if (text[b] === '(' || text[b] === '[' || text[b] === ' '){ re.lastIndex = b; const n = re.exec(text); if (n && n.index === b){ b += n[0].length; continue; } }
+      if (ISSUE_SENT_END.indexOf(text[b]) >= 0) break;
+      b++;
+    }
+    if (text[b] === '.') b++;
+    out += text.slice(pos, a) + fn(text.slice(a, b)); pos = b; re.lastIndex = b;
+  }
+  return out + text.slice(pos);
+}
 function stripIssueNotes(text){
-  return String(text || '').replace(ISSUE_SENT_RE, '').replace(/\s{2,}/g, ' ').replace(/\s+([.,])/g, '$1').trim();
+  return replaceIssueSentences(String(text || ''), () => '').replace(/\s{2,}/g, ' ').replace(/\s+([.,])/g, '$1').trim();
 }
 function moveIssueRefsToEnd(html){
   const notes = [];
   const REPO = 'https://github.com/Hadabadra/madaei-hatanach/issues/';
-  let out = String(html).replace(ISSUE_SENT_RE, sent => {
+  let out = replaceIssueSentences(String(html), sent => {
     const ids = [];
     let t = sent.replace(/\(?\[#(\d+)\]\((https:\/\/github\.com\/[^)\s"]+\/issues\/\d+)\)\)?/g, (m, n, url) => { ids.push([n, url]); return ''; })
       .replace(/\s\(#(\d{2,4})\)/g, (m, n) => { ids.push([n, REPO + n]); return ''; });

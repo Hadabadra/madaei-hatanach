@@ -2469,3 +2469,7 @@ body:has(#talmudView.open) #hbFixedCredit { display: block; }
 .dp-d { min-height: 0; padding: .25em .55em; }
 .dp-d b { font-size: .98em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 40em) { .dp-dates { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* 7.20.0 (#1111): השורה שהכרטיס שלה פתוח ליד הטבלה */
+.pv7-table tr.on > td { background: var(--color-primary-subtle); }
+#topPersonalBtn img { width: 1.6em; height: 1.6em; display: block; }
