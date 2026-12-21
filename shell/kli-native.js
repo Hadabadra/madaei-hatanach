@@ -11,7 +11,7 @@
   const FILES = ['data/dict', 'data/wikt', 'data/forms', 'data/hspell', 'data/hspell-1', 'data/hspell-2', 'data/hspell-3', 'data/hspell-4', 'data/hspell-5', 'data/hspell-6',
     'data/milog', 'data/academy', 'data/loaz', 'data/loazdef', 'data/wikdef', 'data/mindef', 'data/laaz', 'js/icons', 'js/core', 'js/nakdan', 'js/mine', 'js/app', 'js/host', 'js/version', 'data/mh-index', 'data/grammar', 'data/hamichlol-titles', 'js/sd-links'];
   // רק לעמוד המלא — נטענים בפתיחה הראשונה שלו
-  const PAGE_FILES = ['data/seder-hadorot',
+  const PAGE_FILES = ['data/seder-hadorot', 'data/nirdafim',
     'data/changelog', 'data/roadmap', 'js/reader', 'js/ideas-a', 'js/ideas-b', 'js/audio'];
   const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let loading = null, engine = null, lastError = '';

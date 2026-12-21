@@ -2,12 +2,25 @@
 #srView { display: none; position: fixed; inset: 0; z-index: 900; background: var(--color-surface); flex-direction: column; font-family: var(--font-main); }
 #srView.open { display: flex; }
 #srBar {
-  display: flex; align-items: center; gap: .45em; flex-wrap: wrap; padding: .5em .9em;
+  display: flex; align-items: center; gap: .45em; flex-wrap: nowrap; padding: .5em .9em; position: relative;
   background: var(--color-surface-container-high); border-bottom: 1px solid var(--color-outline-variant);
 }
 #srBar #srBack { border: 0; background: none; color: var(--color-primary); font: inherit; cursor: pointer; padding: .3em .5em; }
-#srTitle { font-weight: 700; color: var(--color-on-surface); max-width: 32em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#srTitle { font-weight: 700; color: var(--color-on-surface); max-width: 32em; min-width: 6em; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sr-sp { flex: 1; }
+/* סרגל בשורה אחת (#1144) — השלבים נקבעים ב-fitBar */
+#srBar > button, #srMore > * { flex: none; white-space: nowrap; }
+#srMore { display: contents; }
+#srMoreBtn { display: none; }
+#srBar[data-fit="1"] #srMore .sr-t, #srBar[data-fit="2"] .sr-t, #srBar[data-fit="3"] > button .sr-t { display: none; }
+#srBar[data-fit="3"] { gap: .15em; padding: .5em; }
+#srBar[data-fit="3"] #srMoreBtn { display: inline-block; font-weight: 700; }
+#srBar[data-fit="3"] #srMore { display: none; }
+#srBar[data-fit="3"] #srMore.open {
+  display: flex; flex-wrap: wrap; gap: .3em; position: absolute; top: 100%; inset-inline-end: .5em; z-index: 1200;
+  width: max-content; max-width: min(22em, calc(100% - 1em)); padding: .6em;
+  background: var(--color-surface-container-high); border: 1px solid var(--color-outline-variant); border-radius: var(--radius-md, .6em);
+}
 .sr-b, .sr-seg button {
   border: 0; background: none; color: var(--color-on-surface-variant); font: inherit; font-size: .9em;
   padding: .3em .6em; border-radius: var(--radius-sm, .4em); cursor: pointer;
