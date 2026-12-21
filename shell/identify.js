@@ -625,6 +625,27 @@ function scoreGroups(ctx, groups){
   }
 }
 
+// 7.19.0 (#1119) — ״האולם״ של בית המקדש מול אולם בן שרש (דה״י א ז) ומול ״אולם״ = אבל.
+// אולם המקדש: ״האולם״ בה״א הידיעה, או ״אולם״ ליד מילה ממבנה הבית. האדם: רק עם רמז של שם או בפסוק שלו. בלי שניהם — אפשרי בלבד.
+const ULAM_CUES = new Set(['היכל','מזבח','מעלות','כותל','פתח','עזרה','דביר','מקדש','תאים','פרוכת','דלתות','חליפות','בית','הבית','עמודים']);
+function resolveUlam(ctx, g){
+  const last = ctx.toks[g.i + g.len - 1]; if (!last || !/אולם$/.test(last.c) || !g.cands.some(c => c.cat.id === 'beithamikdash')) return;
+  const prev = (ctx.toks[g.i - 1] || {}).c || '';
+  // ״אבל״ לא מקבל אות יחס, ולכן ״לאולם״ / ״באולם״ / ״של אולם״ — המקום
+  const hall = g.len > 1 || /^ו?(?:ש?ה|[בלמכ]ה?)אולם$/.test(last.c) || prev === 'של' || [...windowWords(ctx, g)].some(w => ULAM_CUES.has(w) || ULAM_CUES.has(w.replace(/^[והבלמכש]{1,2}/, '')));
+  const owner = g.cands.some(c => c.cat.id === 'people' && c.owner);
+  const person = !/ה(?:אולם)$/.test(last.c) && (owner || g.personCue) && g.len === 1;
+  // בית ראשון — כשהמקור הוא המקרא; במשנה ובתלמוד — בית שני
+  const bible = ctx.source === 'מקרא' || /^(מלכים|דברי הימים|יחזקאל|יואל)/.test(ctx.book);
+  g.cands.forEach(c => {
+    if (c.cat.id === 'people'){ if (!person) c.cap = 0.45; return; }
+    if (c.cat.id !== 'beithamikdash' || !/^האולם \(/.test(c.entry.name || '')) return;
+    const fits = /ראשון/.test(c.entry.name) === bible;
+    c.cap = hall && !person && fits ? undefined : 0.45;
+    if (c.cap === undefined){ c.score = Math.max(c.score, 0.8); c.ev.push('האולם של המקדש'); }
+  });
+}
+
 // #841 — שמות ספרים ופירושים שיש בהם שם של אדם (״מצודת דוד״) אינם האדם עצמו — מוסרים לפני הזיהוי
 const BOOK_TITLE_RE = /(מצודת\s+(דוד|ציון)|כסף\s+משנה|לחם\s+משנה|מגן\s+אברהם|מגן\s+דוד|אור\s+החיים|תפארת\s+ישראל|עטרת\s+זקנים|ברכי\s+יוסף|בית\s+יוסף|קרבן\s+אהרן|מנחת\s+אהרן|שערי\s+משה|זרע\s+אברהם|חסדי\s+דוד|פני\s+משה|מראה\s+הפנים|תולדות\s+יצחק|פחד\s+יצחק|אבי\s+עזרי|נחלת\s+יעקב)/g;
 async function identify(rawText, opts){
@@ -672,6 +693,7 @@ async function identify(rawText, opts){
   }
 
   scoreGroups(ctx, groups);
+  groups.forEach(g => resolveUlam(ctx, g));
 
   const floor = opts.includePossible ? SCORE.FLOOR : SCORE.LIKELY;
   const best = new Map(); // catId|name -> result
