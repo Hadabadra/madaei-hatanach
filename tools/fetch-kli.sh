@@ -13,8 +13,11 @@ else
 fi
 rm -rf kli && mkdir -p kli
 unzip -q "$tmp/kli.zip" -d kli
-# מה שלא שייך לתצוגה בתוך עינים למקרא: מניפסט (התוסף המארח הוא עינים למקרא), דף הרקע, צילומי חנות
-rm -rf kli/manifest.json kli/background.html kli/js/bg.js kli/store-screenshots kli/tests kli/tools kli/docs
-grep -q 'KLI_EMBED' kli/index.html || { echo "::warning::חבילת לשון הקודש ישנה מ-4.26.0 — אין בה מצב הטמעה"; }
+# 7.16.0 (#1123): נשארים רק הנתונים והמנוע ש-shell/kli-native.js טוען (הרשימה FILES שם); התצוגה כולה של עינים למקרא
+keep="$(sed -n '/const FILES/,/];/p' shell/kli-native.js | grep -o "'[a-z]*/[a-z0-9-]*'" | tr -d "'")"
+mkdir -p "$tmp/keep/data" "$tmp/keep/js"
+for f in $keep; do cp "kli/$f.js" "$tmp/keep/$f.js"; done   # קובץ חסר = כישלון (set -e), ולא חבילה שבורה
+grep -q 'KLI_ENGINE' "$tmp/keep/js/app.js" || { echo "::error::חבילת לשון הקודש ישנה מ-4.30.0 — אין בה מצב מנוע"; exit 1; }
+rm -rf kli && mv "$tmp/keep" kli
 echo "לשון הקודש חולץ ל-kli/ ($(du -sh kli | cut -f1))"
 rm -rf "$tmp"
