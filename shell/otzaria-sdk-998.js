@@ -149,6 +149,9 @@ async function marotTorahPlugin(){
 // 6.25.0 — ״שלחו את המקום שהלומד נמצא בו בפועל — המשנה או העמוד — ולא רק את המסכת״ (תיעוד מראות תורה).
 // אם בקורא פתוחה משנה או גמרא של המסכת המבוקשת (או, בכפתור הכללי, של כל מסכת) — שולחים את המקום המדויק.
 async function marotReaderLoc(mName){
+  // הספר נפתח היום בקורא הפנימי (״קריאה ולימוד״), לא בקורא של אוצריא — קודם כול המקום שם
+  const own = (window.StudyReader && StudyReader.masechetLoc) ? StudyReader.masechetLoc() : null;
+  if (own && (StudyReader.isOpen() || (mName && own.bookId.replace(/^משנה\s+/, '') === mName))) return own;
   if (typeof currentReaderBook !== 'function') return null;
   const b = await currentReaderBook().catch(() => null);
   if (!b || !b.bookId || b.type !== 'text' || !b.title || b.title === b.bookId) return null;
