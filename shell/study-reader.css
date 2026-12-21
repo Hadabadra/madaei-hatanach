@@ -170,3 +170,7 @@ body.sr-right #srBoth { left: auto; right: .8em; }
 #srTocList .sr-lrow { display: block; width: 100%; text-align: start; border: 0; background: none; padding: .35em .7em; font: inherit; font-size: .92em; color: var(--color-on-surface); cursor: pointer; border-radius: 0; }
 #srTocList .sr-lrow:hover { background: var(--color-surface-container-high); }
 #srTocList .sr-lrow.on { background: var(--color-secondary-container); color: var(--color-on-secondary-container); font-weight: 600; }
+/* 7.17.0 (#1124): שם שזוהה דרך הגשר של ״אחת שאלתי״ — קו מקווקו, להבדיל מערך של עינים למקרא */
+#srText a.sr-w.sr-H { border-bottom: .1em dashed var(--color-secondary); }
+#srBridge.on { background: var(--color-primary-subtle); color: var(--color-primary); font-weight: 700; }
+#srBridge[hidden] { display: none; }
