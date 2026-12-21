@@ -105,6 +105,14 @@
     mark(c);
   }, true);
 
+  // 7.16.0 (#1123): גם תוכן שאינו ערך (כרטיס מילה של לשון הקודש) נפתח באותה חלונית, עם אותו כפתור סגירה
+  window.MHSidePanel = { prepare(){
+    const side = WIDE() && inGuide() && ((typeof uiPrefs === 'undefined') || uiPrefs.entrySide !== false);
+    if (side) setTop();
+    document.body.classList.toggle('entry-side', side); document.body.classList.toggle('entry-in-guide', inGuide());
+    nav.querySelectorAll('.entry-tool-btn').forEach(b => b.remove());
+    const cb = document.getElementById('entryCloseBtn'); if (cb) { if (inGuide()) nav.appendChild(cb); else modal.insertBefore(cb, nav); }
+  } };
   const orig = openEntryDetail;
   window.openEntryDetail = openEntryDetail = function(entry){
     const pref = (typeof uiPrefs === 'undefined') || uiPrefs.entrySide !== false;

@@ -45,8 +45,8 @@ body.sr-right #srSide { left: auto; right: 0; border-right: 0; border-left: 1px 
 #srSide .sr-grip { position: absolute; top: 0; bottom: 0; right: -.3em; width: .6em; cursor: ew-resize; z-index: 2; }
 body.sr-right #srSide .sr-grip { right: auto; left: -.3em; }
 #srSide .sr-grip:hover { background: var(--color-primary-subtle, var(--color-surface-container)); }
-#srSideList, #srSideKli { display: flex; flex-direction: column; min-height: 0; flex: 1; }
-#srSideList[hidden], #srSideKli[hidden] { display: none; }
+#srSideList { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+#srSideList[hidden] { display: none; }
 .sr-sh { display: flex; align-items: center; gap: .6em; padding: .6em .9em; border-bottom: 1px solid var(--color-outline-variant); }
 .sr-sh b { color: var(--color-on-surface); }
 #srCount { margin-inline-start: auto; color: var(--color-on-surface-variant); font-size: .85em; }
@@ -69,8 +69,6 @@ body.sr-right #srSide .sr-grip { right: auto; left: -.3em; }
   padding: .55em 1em; border-radius: var(--radius-md, .6em); cursor: pointer;
 }
 .sr-addbtn:hover { filter: brightness(1.08); }
-#srKliHost { flex: 1; min-height: 0; }
-#srKliHost iframe { width: 100%; height: 100%; border: 0; display: block; }
 
 /* ריחוף */
 #srTip {
@@ -120,18 +118,29 @@ body.sr-open.sr-right.entry-side #entryModal { border-width: 0 0 0 1px; }
   #srSide, body.sr-right #srSide { top: auto !important; left: 0; right: 0; width: auto; max-width: none; height: 42vh; border: 0; border-top: 1px solid var(--color-outline-variant); }
 }
 
-/* 7.11.0 (#1081) — לשון הקודש כמסך מלא בתוך עינים למקרא */
-#kliView { display: none; position: fixed; inset: 0; z-index: 900; background: var(--color-surface); flex-direction: column; }
+/* 7.16.0 (#1123) — לשון הקודש כחלק מעינים למקרא (shell/kli-native.js) */
+#kliView { display: none; position: fixed; inset: 0; z-index: 900; background: var(--color-surface); flex-direction: column; font-family: var(--font-main); }
 #kliView.open { display: flex; }
-#kliBar { display: flex; align-items: center; gap: .6em; padding: .5em .9em; background: var(--color-surface-container-high); border-bottom: 1px solid var(--color-outline-variant); }
-#kliBar button { border: 0; background: none; color: var(--color-primary); font: inherit; cursor: pointer; }
+#kliBar { display: flex; align-items: center; gap: .6em; padding: .5em .9em; background: var(--color-surface-container-high); }
+#kliBackBtn { border: 0; background: none; color: var(--color-primary); font: inherit; cursor: pointer; }
 #kliBar img { width: 1.8em; height: 1.8em; }
-#kliBar small { color: var(--color-on-surface-variant); }
-/* iframe אחד של לשון הקודש — לא מועבר בין הורים, רק ממוקם */
-#srKli { position: fixed; border: 0; visibility: hidden; left: 0; top: 0; width: 1px; height: 1px; z-index: 1; }
-body.sr-open.kli-side #srKli { visibility: visible; z-index: 1050; top: calc(var(--sr-top, 3.2em) + 2.9em); height: calc(100vh - var(--sr-top, 3.2em) - 2.9em); left: 0; width: var(--side-w, 30em); max-width: 70vw; }
-body.sr-open.sr-right.kli-side #srKli { left: auto; right: 0; }
-body.kli-full #srKli { visibility: visible; z-index: 950; top: 3em; left: 0; width: 100vw; height: calc(100vh - 3em); }
+#kliSearch { position: relative; flex: 1; max-width: 40em; margin: 0 auto; }
+#kliQ { width: 100%; box-sizing: border-box; font: inherit; padding: .5em 1.1em; border: 1px solid transparent; border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-on-surface); }
+#kliQ:focus { outline: none; border-color: var(--color-primary); }
+#kliPage { flex: 1; overflow-y: auto; padding: 1.4em 1em 4em; }
+#kliOut { max-width: 48em; margin: 0 auto; }
+.kli-best { background: var(--color-primary-subtle); color: var(--color-on-surface); border-radius: var(--radius-md); padding: .7em 1em; margin: .3em 0 .8em; line-height: 1.7; font-size: 1.05em; }
+.kli-sense .kli-d { line-height: 1.75; }
+.kli-sense .src-note { font-size: .82em; color: var(--color-on-surface-dim); margin-top: .2em; }
+.kli-nk { color: var(--color-primary); }
+.kli-more summary { cursor: pointer; color: var(--color-primary); padding: .3em 0; }
+.kli-acts { display: flex; flex-wrap: wrap; gap: .5em; margin: 1.2em 0 .6em; }
+#kliStrip { margin: 0 0 1em; padding: .6em 1em .8em; background: var(--color-surface-container-low); border-radius: var(--radius-md); }
+#kliStrip[hidden] { display: none; }
+#kliStrip .field-label { font-size: .86em; font-weight: 700; color: var(--color-primary); margin-bottom: .3em; }
+.kli-row { display: flex; align-items: center; gap: .7em; padding: .25em 0; line-height: 1.6; }
+.kli-row span { flex: 1; }
+#srList .sr-klin { margin: .8em 0; font-size: .9em; }
 #srText .sr-cur { background: var(--color-primary-subtle, var(--color-surface-container)); border-radius: var(--radius-sm, .4em); box-shadow: 0 0 0 .4em var(--color-primary-subtle, var(--color-surface-container)); }
 
 /* 7.12.0 (#1084): מילים של לשון הקודש — בלי סימון, רק בריחוף; מילה בלי פירוש — טקסט רגיל */
@@ -142,9 +151,6 @@ body.kli-full #srKli { visibility: visible; z-index: 950; top: 3em; left: 0; wid
 #srBoth { position: fixed; z-index: 1300; bottom: .8em; left: .8em; max-width: min(32em, 60vw); background: var(--color-surface); border: 1px solid var(--color-outline-variant); border-radius: var(--radius-md, .6em); box-shadow: 0 .3em 1em var(--color-shadow); padding: .5em .7em; display: flex; flex-wrap: wrap; gap: .3em .5em; align-items: baseline; font-size: .92em; }
 #srBoth[hidden] { display: none; }
 body.sr-right #srBoth { left: auto; right: .8em; }
-.sr-kli-fb { padding: 1.2em; text-align: center; color: var(--color-on-surface-variant); }
-.sr-kli-fb[hidden] { display: none; }
-body.kli-fail #srKli { visibility: hidden !important; }
 /* ספרייה בעמוד מלא, אריחים כמו בספריית אוצריא */
 #srLib { padding: 0; top: var(--sr-top, 3.2em); align-items: stretch; background: var(--color-surface); }
 #srLib .sr-libbox { width: 100%; max-width: none; max-height: none; height: 100%; border-radius: 0; box-shadow: none; border: 0; }
