@@ -157,7 +157,7 @@
     const box = t.closest('.kli-card'), d = t.dataset;
     if ('kliCard' in d) return openCard(d.kliCard, d.raw || '');
     if ('kliW' in d) return box ? into(box, d.kliW, '', true) : openCard(d.kliW);
-    if ('kliFull' in d) return openPage(d.kliFull);
+    if ('kliFull' in d) return openPage(d.kliFull, '', '', true);
     if ('kliBack' in d){ const hs = box.__kliHist || []; hs.pop(); const p = hs[hs.length - 1]; if (p) into(box, p.w, p.raw, 'back'); return; }
     if ('kliRetry' in d){ const n = box.__kliNow; if (n) into(box, n.w, n.raw); return; }
     if ('kliRef' in d) return openRef(d.kliRef);
@@ -177,19 +177,28 @@
   const full = page.querySelector('#kliFull'), search = page.querySelector('#kliSearch'), q = page.querySelector('#kliQ'), drop = page.querySelector('#kliDrop'), out = page.querySelector('#kliOut');
   const intro = () => { out.classList.remove('kli-card'); out.__kliHist = []; out.innerHTML = '<div class="kli-intro"><h2>פירוש המילים</h2><p>כתבו מילה למעלה — כפי שהיא בספר, גם עם אותיות השימוש — ויוצגו כאן הפירוש, השורש, הניתוח והמילים הקרובות.</p><p class="co-list">' + ['אולם', 'אפוד', 'ויזד', 'טרקלין', 'רש״י'].map(w => '<span class="co-link" role="button" tabindex="0" data-kli-try="' + h(w) + '">' + h(w) + '</span>').join(' ') + '</p><p class="mini-note" id="kliState"></p></div>'; };
   // tab — לשונית לפתיחה (word/read/root/nth/syn/loaz/fav/rules/books/set/about); בלי word ובלי tab — חוזרים למקום שבו עצרו
-  async function openPage(word, raw, tab){
+  // הגדרות ← ״עמוד לשון הקודש״: eyes / orig — הממשק המלא בשני העיצובים; cards — עמוד כרטיסי המילים שהיה עד 7.20
+  const view = () => (typeof uiPrefs !== 'undefined' && uiPrefs.kliView) || 'eyes';
+  function applyLook(){
+    const el = KLI_ENGINE.doc.documentElement, orig = view() === 'orig';
+    if (orig && !document.getElementById('kliOrigCss')){ const l = document.createElement('link'); l.id = 'kliOrigCss'; l.rel = 'stylesheet'; l.href = 'kli/orig.css'; document.head.appendChild(l); }
+    el.classList.toggle('kli-orig', orig);
+    const c = (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+    el.classList.toggle('kli-dark', orig && c.length > 2 && c[3] !== 0 && (c[0] + c[1] + c[2]) / 3 < 110);
+  }
+  async function openPage(word, raw, tab, forceFull){
     if (window.StudyReader && StudyReader.isOpen()) StudyReader.hide();
     const ov = document.getElementById('entryOverlay'); if (ov) ov.classList.remove('open');
     page.classList.add('open');
     if (full.hidden){ out.classList.remove('kli-card'); out.innerHTML = '<div class="kli-intro"><p class="mini-note">טוען את לשון הקודש…</p></div>'; }
-    let en; try { en = await ensure(); if (en.via === 'here') await ensurePage(); } catch(e){ out.hidden = false; full.hidden = true; out.innerHTML = errHTML(e); return; }
-    if (en.via === 'here'){
-      out.hidden = true; full.hidden = false;
+    let en; try { en = await ensure(); if (en.via === 'here' && (forceFull || view() !== 'cards')) await ensurePage(); } catch(e){ out.hidden = false; full.hidden = true; out.innerHTML = errHTML(e); return; }
+    if (en.via === 'here' && (forceFull || view() !== 'cards')){
+      applyLook(); search.hidden = true; out.hidden = true; full.hidden = false;
       if (word) KLI_API.go(word, raw || ''); else if (tab) KLI_API.page(tab);
       if (!word && !tab) KLI_ENGINE.doc.querySelector('#q').focus();
       return;
     }
-    search.hidden = false; full.hidden = true; out.hidden = false;   // המטען הנסתר: רק כרטיסי מילים
+    search.hidden = false; full.hidden = true; out.hidden = false;   // לפי ההגדרה, או כשעובד רק המטען הנסתר
     if (word){ q.value = strip(word); into(out, word, raw || ''); } else intro();
     q.focus();
   }

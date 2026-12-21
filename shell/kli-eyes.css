@@ -1,11 +1,15 @@
 /* 7.21.0 (#1135) — שכבת ההתאמה של לשון הקודש לעיצוב של עינים למקרא. נטען בתוך ה-Shadow DOM, אחרי kli/eyes.css.
    הצבעים והגופנים יורשים מהמסמך (shell/router.css), ולכן גם מצב כהה וערכת אוצריא חלים כאן. */
-.kli-html { --color-outline-variant: var(--color-outline-faint); min-height: 100%; }
+.kli-html:not(.kli-orig) { --color-outline-variant: var(--color-outline-faint); }
+.kli-html { min-height: 100%; }
 .kli-html, .kli-body { background: var(--color-surface); }
-header { background: var(--color-surface); box-shadow: none; border-bottom: 1px solid var(--color-outline-faint); backdrop-filter: none; -webkit-backdrop-filter: none; z-index: 15; }
-#q { font-family: var(--font-ui); background: var(--color-surface-container-high); border-color: transparent; }
-h2 { font-size: 1.6em; }
-nav#modes button { font-family: var(--font-ui); }
+.kli-html:not(.kli-orig) header { background: var(--color-surface); box-shadow: none; border-bottom: 1px solid var(--color-outline-faint); backdrop-filter: none; -webkit-backdrop-filter: none; z-index: 15; }
+.kli-html:not(.kli-orig) #q { font-family: var(--font-ui); background: var(--color-surface-container-high); border-color: transparent; }
+.kli-html:not(.kli-orig) h2 { font-size: 1.6em; }
+.kli-html:not(.kli-orig) nav#modes button { font-family: var(--font-ui); }
 /* מעל העמוד יש הסרגל של עינים — הגבהים שנמדדו לחלון שלם מתקצרים בו */
 #rdMain { height: calc(100vh - 12em); }
 .toc { max-height: calc(100vh - var(--hdr, 6.5em) - 8em); }
+/* העיצוב המקורי (הגדרות ← עמוד לשון הקודש): הצבעים והגופנים של התוסף עצמו, מ-kli/orig.css */
+.kli-html.kli-orig { color: var(--color-on-surface); font-family: var(--font-ui); }
+.kli-html.kli-orig header { z-index: 15; }

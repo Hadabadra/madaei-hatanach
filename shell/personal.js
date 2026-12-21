@@ -41,10 +41,7 @@ let activePersonalTab = 'bookmarks';
 // נפרס ואומת 10.8.26 — curl/fetch אמיתי דרך הכתובת הזו פתח את
 // github.com/Hadabadra/madaei-hatanach/issues/8 בפועל, עם
 // success:true אמיתי בתשובה (לא ניחוש דרך no-cors).
-// 7.2.0 (#1020): בדיקה ב-15/12/2026 — הממסר פותח Issue אבל התמונות לא מגיעות (קוד ה-Apps Script
-// שרץ הוא הגרסה הישנה בלי תמונות; המקור המעודכן: docs/ממסר-דיווחים-סקריפט.js). אחרי הדבקה מחדש
-// ופריסה כגרסה חדשה של אותה פריסה + טוקן עם Contents: write — להחליף ל-true ולבדוק שוב.
-const REPORT_IMAGES_WORK = false;
+// #1020 (21/12/2026): צירוף תמונות בוטל — הממסר אינו מעביר אותן, ו-feedback.report של אוצריא מקבל טקסט בלבד.
 const REPORT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxzlCAZzhaEM68jRqqekW8InrtbSiZrtiiIjgCKOInUvyBG43wLY29MYY6PrbHijpO6/exec';
 const REPORT_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd7NiGDUahnwpaestosEcDxPJoAkYXzVRUa2yB5EiXkLPSWvQ/formResponse';
 // אותו טופס בדיוק, בכתובת הצפייה — זה מה שמעתיקים למי שאין לו חשבון גיטהאב.
@@ -121,15 +118,6 @@ async function ensureReplyEmail(){
   await saveReplyEmail(clean);
   return clean;
 }
-// ---- תמונות (2.16.2) ----
-// כל תמונה מוקטנת ל-JPEG לפני השליחה, ולא נשלחת כמו שהיא: צילום מסך של מכשיר
-// מודרני הוא 2-4MB, ובבסיס-64 זה גדל בעוד שליש. הקטנה ל-1600px היא הפרש של
-// פי עשרה בלי לאבד קריאוּת של טקסט במסך.
-const REPORT_IMG_MAX = 4;                 // מספר תמונות לדיווח
-const REPORT_IMG_SRC_MAX = 12 * 1024 * 1024;  // קובץ מקור שגדול מזה נדחה מיד
-const REPORT_IMG_DIM = 1600;              // הצלע הארוכה אחרי ההקטנה
-const REPORT_IMG_QUALITY = 0.82;
-const REPORT_IMG_TOTAL_MAX = 6 * 1024 * 1024; // סך כל ה-dataURL בדיווח אחד
 const REPORT_FLUSH_DELAY_MS = 4000;       // אחרי שהתוסף כבר שימושי
 // "משוב" ראשון בכוונה - זו נקודת הכניסה החופשית/הכי-פחות-מחייבת (במקום לשונית
 // "משוב למפתח" הנפרדת שבוטלה - ר' renderPersonalDrafts). "בקשת הצטרפות" (ג.4.4)
@@ -441,14 +429,13 @@ async function postReportToRelay(item, env){
   throw err;
 }
 
-function newReportItem(kind, title, details, env, images){
+function newReportItem(kind, title, details, env){
   return {
     id: 'r' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
     kind: kind || 'דיווח',
     title: String(title == null ? '' : title).trim().slice(0, REPORT_TITLE_MAX) || 'דיווח מהתוסף',
     details: String(details == null ? '' : details).slice(0, REPORT_DETAILS_MAX),
     env: env || '',
-    images: Array.isArray(images) ? images.slice(0, REPORT_IMG_MAX) : [],
     savedAt: new Date().toISOString()
   };
 }
@@ -573,8 +560,8 @@ function reportDebugRead(){
 // הסדר הזה הוא התיקון של 2.13.3: ב-2.13.2 חישוב ה"סביבה" רץ ראשון, וכל
 // תקיעה שלו (קריאת גשר שלא חוזרת) בלעה גם את השמירה וגם את השליחה בשקט.
 // מחזירה true רק אם הבקשה לא זרקה — "נכנס לתור" אינו "נשלח".
-async function sendReport(kind, title, details, images){
-  const item = newReportItem(kind, title, details, '', images);
+async function sendReport(kind, title, details){
+  const item = newReportItem(kind, title, details, '');
   const queued = await queueReport(item);        // ← שמור לפני הכול
   let env = '';
   try { env = await reportEnv(); } catch(e){}    // best-effort בלבד
@@ -679,7 +666,7 @@ function reportItemToText(item){
     '',
     '2. למי שיש חשבון גיטהאב — פתיחת דיווח ישירות:',
     '   ' + REPORT_ISSUES_URL,
-    '   כאן אפשר גם לצרף תמונות ולעקוב אחרי התשובות לדיווח.'
+    '   כאן אפשר גם לעקוב אחרי התשובות לדיווח.'
   ].join('\n');
 }
 
@@ -736,114 +723,6 @@ function downloadReportFile(text, name){
   }
 }
 
-// ============================================================
-//  תמונות מצורפות (2.16.2)
-//  צילום מסך אומר בשנייה מה שפסקה שלמה לא מצליחה לומר. שלוש דרכים לצרף:
-//  לחיצה על אזור ההעלאה · גרירה לתוכו · הדבקה (Ctrl+V) לתוך שדה הפירוט —
-//  האחרונה היא הדרך הטבעית אחרי צילום מסך, וגם התוסף של אוצריא תומך בה.
-// ============================================================
-let reportImages = [];   // [{ id, name, dataUrl }]
-
-function reportImagesBytes(){
-  return reportImages.reduce((n, im) => n + ((im && im.dataUrl) ? im.dataUrl.length : 0), 0);
-}
-
-// מקטין ומדחס דרך canvas. אם משהו בשרשרת נכשל (WebView בלי canvas, קובץ פגום)
-// נופלים חזרה ל-dataURL המקורי — עדיף תמונה כבדה מאשר בלי תמונה.
-function shrinkImageFile(file){
-  return new Promise(resolve => {
-    const reader = new FileReader();
-    reader.onerror = () => resolve(null);
-    reader.onload = ev => {
-      const raw = String(ev.target.result || '');
-      if (!raw) return resolve(null);
-      try {
-        const img = new Image();
-        img.onerror = () => resolve(raw);
-        img.onload = () => {
-          try {
-            const scale = Math.min(1, REPORT_IMG_DIM / Math.max(img.width, img.height));
-            const w = Math.max(1, Math.round(img.width * scale));
-            const h = Math.max(1, Math.round(img.height * scale));
-            const cv = document.createElement('canvas');
-            cv.width = w; cv.height = h;
-            const ctx = cv.getContext('2d');
-            // רקע לבן: PNG שקוף שהופך ל-JPEG מקבל אחרת רקע שחור.
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            const out = cv.toDataURL('image/jpeg', REPORT_IMG_QUALITY);
-            resolve(out && out.length < raw.length ? out : raw);
-          } catch(e){ resolve(raw); }
-        };
-        img.src = raw;
-      } catch(e){ resolve(raw); }
-    };
-    try { reader.readAsDataURL(file); } catch(e){ resolve(null); }
-  });
-}
-
-async function addReportImage(file){
-  if (!file || !/^image\//.test(file.type || '')){
-    reportNotify('אפשר לצרף קבצי תמונה בלבד.', 'error');
-    return false;
-  }
-  if (reportImages.length >= REPORT_IMG_MAX){
-    reportNotify('אפשר לצרף עד ' + REPORT_IMG_MAX + ' תמונות לדיווח.', 'error');
-    return false;
-  }
-  if (file.size > REPORT_IMG_SRC_MAX){
-    reportNotify('התמונה גדולה מדי (מעל ' + Math.round(REPORT_IMG_SRC_MAX / 1024 / 1024) + 'MB).', 'error');
-    return false;
-  }
-  const dataUrl = await shrinkImageFile(file);
-  if (!dataUrl){ reportNotify('קריאת התמונה נכשלה.', 'error'); return false; }
-  if (reportImagesBytes() + dataUrl.length > REPORT_IMG_TOTAL_MAX){
-    reportNotify('סך התמונות בדיווח גדול מדי. אפשר להסיר אחת ולצרף במקומה.', 'error');
-    return false;
-  }
-  reportImages.push({
-    id: 'i' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-    name: file.name || 'צילום מסך.jpg',
-    dataUrl: dataUrl
-  });
-  renderReportImages();
-  return true;
-}
-
-function removeReportImage(id){
-  reportImages = reportImages.filter(im => im.id !== id);
-  renderReportImages();
-}
-
-function renderReportImages(){
-  const list = document.getElementById('reportImages');
-  if (!list) return;
-  list.innerHTML = '';
-  reportImages.forEach(im => {
-    const chip = document.createElement('div');
-    chip.className = 'report-img-chip';
-    const thumb = document.createElement('img');
-    thumb.src = im.dataUrl;
-    thumb.alt = im.name;
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'report-img-del';
-    del.title = 'הסרה';
-    del.textContent = '✕';
-    del.addEventListener('click', () => removeReportImage(im.id));
-    chip.appendChild(thumb);
-    chip.appendChild(del);
-    list.appendChild(chip);
-  });
-  const hint = document.getElementById('reportImagesHint');
-  if (hint){
-    hint.textContent = reportImages.length
-      ? reportImages.length + ' מתוך ' + REPORT_IMG_MAX + ' · ' + Math.round(reportImagesBytes() / 1024) + 'KB'
-      : '';
-  }
-}
-
 // ---- המודאל ----
 function buildReportPanel(){
   const ov = document.createElement('div');
@@ -859,15 +738,8 @@ function buildReportPanel(){
     + '</select>'
     + '<select id="reportUrgent" aria-label="דחיפות"><option value="">רגיל — ייכלל בעדכון השבועי</option><option value="1">באג מיידי — לא נפתח, קורס, נתקע או שפעולה מרכזית לא עובדת</option></select>'
     + '<input type="text" id="reportTitle" maxlength="' + REPORT_TITLE_MAX + '" placeholder="כותרת קצרה (רשות — אם ריק, נלקחת מהשורה הראשונה שלמטה)">'
-    + '<textarea id="reportDetails" placeholder="מה קרה? איפה? מה ציפיתם שיקרה? ככל שיהיה מפורט יותר — כך קל יותר לתקן.&#10;(אפשר גם להדביק כאן צילום מסך ב-Ctrl+V)"></textarea>'
+    + '<textarea id="reportDetails" placeholder="מה קרה? איפה? מה ציפיתם שיקרה? ככל שיהיה מפורט יותר — כך קל יותר לתקן."></textarea>'
     + '<input type="email" id="reportReplyEmail" placeholder="אימייל לתשובה (רשות — בלעדיו לא נוכל להשיב לכם)">'
-    + (REPORT_IMAGES_WORK ? '' : '<div class="report-img-broken" role="note">⚠️ <b>צירוף צילום מסך תקול כעת:</b> התמונה נשמרת אצלכם במכשיר אבל <b>אינה מגיעה למפתח</b> (נבדק 15/12/2026, גיטהאב #1020). בינתיים — תארו במילים, או לחצו ״הורדה לקובץ״ ושלחו את הקובץ במייל.</div>')
-    + '<div class="report-upload" id="reportUpload" tabindex="0" role="button">'
-    +   '🖼️ צירוף צילום מסך — לחיצה, גרירה לכאן, או הדבקה בשדה למעלה'
-    +   '<span class="report-upload-sub" id="reportImagesHint"></span>'
-    + '</div>'
-    + '<input type="file" id="reportFile" accept="image/*" multiple hidden>'
-    + '<div class="report-imgs" id="reportImages"></div>'
     + '<div class="panel-actions">'
     +   '<button class="panel-btn" type="button" id="reportSend">📨 שליחה</button>'
     +   '<button class="panel-btn secondary" type="button" id="reportDownload">💾 הורדה לקובץ</button>'
@@ -926,40 +798,9 @@ function buildReportPanel(){
     const details = ov.querySelector('#reportDetails').value;
     if (!title && !details.trim()){ window.alert('אין מה להוריד — הדיווח ריק.'); return; }
     reportEnv().then(env => {
-      const item = newReportItem(kind, title || 'דיווח מהתוסף', details, env, reportImages);
+      const item = newReportItem(kind, title || 'דיווח מהתוסף', details, env);
       saveReportsToFile([item], 'דיווח-עינים-למקרא');
     });
-  });
-
-  // ---- תמונות: לחיצה, גרירה והדבקה ----
-  const fileInput = ov.querySelector('#reportFile');
-  const upload = ov.querySelector('#reportUpload');
-  upload.addEventListener('click', () => fileInput.click());
-  upload.addEventListener('keydown', ev => {
-    if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); fileInput.click(); }
-  });
-  fileInput.addEventListener('change', async ev => {
-    for (const f of Array.from(ev.target.files || [])) await addReportImage(f);
-    ev.target.value = '';       // שאותו קובץ יוכל להיבחר שוב אחרי הסרה
-  });
-  ['dragenter', 'dragover'].forEach(t => upload.addEventListener(t, ev => {
-    ev.preventDefault(); upload.classList.add('drag');
-  }));
-  ['dragleave', 'drop'].forEach(t => upload.addEventListener(t, ev => {
-    ev.preventDefault(); upload.classList.remove('drag');
-  }));
-  upload.addEventListener('drop', async ev => {
-    for (const f of Array.from((ev.dataTransfer && ev.dataTransfer.files) || [])) await addReportImage(f);
-  });
-  ov.querySelector('#reportDetails').addEventListener('paste', async ev => {
-    const items = Array.from((ev.clipboardData && ev.clipboardData.items) || []);
-    const imgs = items.filter(i => i.type && i.type.indexOf('image') === 0);
-    if (!imgs.length) return;   // הדבקת טקסט רגילה ממשיכה כרגיל
-    ev.preventDefault();
-    for (const i of imgs){
-      const f = i.getAsFile();
-      if (f) await addReportImage(f);
-    }
   });
 
   ov.querySelector('#reportCopyFormLink').addEventListener('click', () => {
@@ -991,8 +832,6 @@ function openReportPanel(preset){
   if (preset && preset.details != null) details.value = preset.details;
   // #1083: נושא אוטומטי (שם המדריך הפתוח) — רק כשהשדה ריק או שעדיין עומד בו הנושא האוטומטי הקודם
   if (preset && preset.autoTitle && (!title.value.trim() || title.value === ov.__autoTitle)){ title.value = preset.autoTitle; ov.__autoTitle = preset.autoTitle; }
-  reportImages = [];                 // פתיחה חדשה = דיווח חדש, בלי תמונות שנשארו
-  renderReportImages();
   // מילוי מראש של הכתובת ששמורה מהדיווח הקודם — היא חובה, ואין טעם לבקש אותה
   // מחדש בכל פעם. אסינכרוני בכוונה: פתיחת הפאנל לא ממתינה לגשר.
   const emailBox = ov.querySelector('#reportReplyEmail');
@@ -1033,7 +872,7 @@ async function submitReportPanel(){
     await saveReplyEmail(replyEmail);     // כדי שלא נבקש אותה שוב בדיווח הבא
     const urgent = ov.querySelector('#reportUrgent').value === '1';
     const detailsWithReply = (urgent ? 'דחיפות: מיידי\n' : '') + details.value + '\n\n---\nאימייל לתשובה: ' + replyEmail;
-    await sendReport(ov.querySelector('#reportKind').value, fullTitle, detailsWithReply, reportImages);
+    await sendReport(ov.querySelector('#reportKind').value, fullTitle, detailsWithReply);
   } finally {
     btn.disabled = false;
     btn.textContent = label;
@@ -1042,8 +881,6 @@ async function submitReportPanel(){
   title.value = ''; ov.__autoTitle = '';
   details.value = ''; ov.querySelector('#reportUrgent').value = '';
   // הכתובת נשארת בשדה בכוונה — היא חובה וזהה בין דיווח לדיווח.
-  reportImages = [];
-  renderReportImages();
   closeReportPanel();
 }
 
