@@ -137,15 +137,23 @@ const DP_INFO = {
   heb: ['התאריך העברי — לבריאת העולם', 'הלוח העברי מונה את השנים מבריאת העולם, והחודשים לפי מולד הלבנה. השנה העברית מתחלפת בראש השנה (א׳ תשרי), והיום מתחלף בערב — לכן אפשר לבחור בהגדרות מתי מתחלף ״ערך היום״ (בחצות, בשקיעה או בצאת הכוכבים). חודש אדר מוכפל בשנה מעוברת (אדר א׳ ואדר ב׳), כדי שהמועדים יחולו בעונתם.'],
   greg: ['התאריך הלועזי', 'התאריך לפי הלוח הכללי הנהוג בעולם, שבו היום מתחלף בחצות. הוא מוצג כדי להקל על ההתמצאות; כל המאורעות בעמוד מסודרים לפי התאריך העברי. אם בחרתם תאריך ביומן של אוצריא — העמוד מציג את המאורעות של אותו יום.'],
   shtarot: ['מנין שטרות', 'מנין השנים שנהגו בו בישראל בשטרות — גיטין, כתובות ושטרי מכר — במשך דורות רבים. הוא מתחיל בתחילת מלכות יוון (״בגולה אין מונין אלא למלכי יוונים״ — עבודה זרה י ע״א). השנה הראשונה למנין שטרות היא שנת ג׳תמ״ט לבריאת העולם, ולכן: השנה למנין שטרות = השנה העברית פחות 3449. למשל, השנה ה׳תשפ״ז היא שנת 2338 לשטרות.'],
-  churban: ['לחורבן הבית', 'מנין השנים מחורבן הבית השני, שחרב בתשעה באב שנת ג׳תתכ״ח לבריאת העולם (לפי החשבון המקובל, סדר עולם). מוצגת השנה הנוכחית במנין זה: השנה העברית פחות 3828.']
+  churban: ['לחורבן הבית', 'מנין השנים מחורבן הבית השני, שחרב בתשעה באב שנת ג׳תתכ״ח לבריאת העולם (לפי החשבון המקובל, סדר עולם). מוצגת השנה הנוכחית במנין זה: השנה העברית פחות 3828. הטיימר מונה שנים שלמות שעברו מאז ט׳ באב, ולכן הוא מראה שנה אחת פחות ממספר השנה.']
 };
+// 7.18.0 (#1122): הטיימר המלא (שנים, חודשים, ימים, שעות, דקות, שניות) — ב-ⓘ של ״לחורבן הבית״
+function churbanTimerHTML(){
+  const u = [['ttYears', 'שנים'], ['ttMonths', 'חודשים'], ['ttDays', 'ימים'], ['ttHours', 'שעות'], ['ttMinutes', 'דקות'], ['ttSeconds', 'שניות']];
+  return '<div class="temple-timer"><div class="tt-title">זמן שחלף מאז חורבן בית המקדש השני</div><div class="tt-row">'
+    + u.map(x => '<div class="tt-unit"><div class="tt-value" data-tt="' + x[0] + '">0</div><div class="tt-label">' + x[1] + '</div></div>').join('')
+    + '</div><div class="tt-verse">״וְהָרְאֵנוּ בְּבִנְיָנוֹ וְשַׂמְּחֵנוּ בְּתִקּוּנוֹ״</div></div>';
+}
 function dpInfoDialog(k){
   const v = DP_INFO[k]; if (!v) return;
   let d = document.getElementById('dpInfoDlg');
   if (!d){ d = document.createElement('div'); d.id = 'dpInfoDlg'; d.className = 'dp-info-dlg'; document.body.appendChild(d);
     d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('.dp-info-x')) d.hidden = true; }); }
-  d.innerHTML = `<div class="dp-info-box" role="dialog"><button type="button" class="dp-info-x" aria-label="סגירה">✕</button><h3>${esc(v[0])}</h3><p>${esc(v[1])}</p></div>`;
+  d.innerHTML = `<div class="dp-info-box" role="dialog"><button type="button" class="dp-info-x" aria-label="סגירה">✕</button><h3>${esc(v[0])}</h3>${k === 'churban' ? churbanTimerHTML() : ''}<p>${esc(v[1])}</p></div>`;
   d.hidden = false;
+  if (k === 'churban') updateTempleTimer();   // ממשיך לרוץ כל שנייה בטיימר של העמוד
 }
 function wireDatesPageHeader(root){
   const $ = (id) => root.querySelector('#' + id);

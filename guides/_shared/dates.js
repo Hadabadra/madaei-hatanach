@@ -404,31 +404,24 @@ function todayHebrew(){
 // (אב) יום 9 - לא (70,8,4) כפי שהיה קודם, שנפל בטעות בחודש 12 (אלול) יום 11
 // (מרחק חודש שלם, ואפילו לא באב בכלל). אותו תאריך יסוד כמו הטיימר בפאנל
 // (shell/home.js:updateTempleTimer) - יש לתקן שם באותו אופן אם עדיין (70,8,4).
-let _churbanHebYear = null;
-let _churbanHebDate = null;
-function yearsSinceChurban(){
-  if (_churbanHebYear == null) _churbanHebYear = gregToHebDate(70, 7, 4).year;
-  return todayHebrew().raw.year - _churbanHebYear;
-}
+// 7.18.0 (#1122): יסוד אחד לכל המניינים — ט׳ באב ג׳תתכ״ח (סדר עולם), כמו במשבצת ״לחורבן הבית״. קודם
+// הטיימר מנה מ-4 ביולי 70 לספירה (ג׳תת״ל), ולכן הראה שנתיים פחות מהמשבצת שלידו.
+const CHURBAN_HEB = { year: 3828, month: 11, day: 9 };
+function yearsSinceChurban(){ return todayHebrew().raw.year - CHURBAN_HEB.year; }
 
-// גל: שנה+חודשים+ימים (לא רק שנה) - אלגוריתם "גיל" רגיל על תאריך עברי: מחסרים
-// יום/חודש/שנה ומלווים (borrow) מהחודש/שנה הקודמים לפי hebMonthLengths של אותה
-// שנה עברית - אותה פונקציה ש-gregToHebDate עצמה משתמשת בה, כדי שהאורכים תמיד יתאימו.
-// גל: שנה+חודשים+ימים ל-raw {year,month,day} עברי כלשהו (לא רק היום) - נשלפה
-// מ-elapsedSinceChurban כדי ש-publishUpcomingEvents תוכל להשתמש בה לכל יום עתידי.
+// שנים, חודשים וימים מלאים מט׳ באב ועד raw {year,month,day} — הולכים מיום השנה האחרון חודש אחר חודש,
+// כדי שגם אדר ב׳ בשנה מעוברת ייספר נכון (באב מספר החודש 12 בשנה מעוברת ו-11 בפשוטה).
 function elapsedSinceChurbanRaw(raw){
-  if (_churbanHebDate == null) _churbanHebDate = gregToHebDate(70, 7, 4);
-  const c = _churbanHebDate;
-  let years = raw.year - c.year, months = raw.month - c.month, days = raw.day - c.day;
-  if (days < 0){
-    months -= 1;
-    const bm = ((raw.month - 2 + 12) % 12) + 1;
-    days += hebMonthLengths(raw.year)[bm - 1];
+  const av = y => hebMonthLengths(y).length - 1, c = CHURBAN_HEB;
+  const passed = raw.month > av(raw.year) || (raw.month === av(raw.year) && raw.day >= c.day);
+  let y = passed ? raw.year : raw.year - 1, m = av(y), months = 0;
+  const years = y - c.year;
+  for (;;){
+    let ny = y, nm = m + 1; if (nm > hebMonthLengths(y).length){ ny = y + 1; nm = 1; }
+    if (ny > raw.year || (ny === raw.year && (nm > raw.month || (nm === raw.month && raw.day < c.day)))) break;
+    y = ny; m = nm; months++;
   }
-  if (months < 0){
-    years -= 1;
-    months += hebMonthLengths(raw.year - 1).length;
-  }
+  const days = (y === raw.year && m === raw.month) ? raw.day - c.day : hebMonthLengths(y)[m - 1] - c.day + raw.day;
   return { years, months, days };
 }
 function elapsedSinceChurban(){
@@ -615,7 +608,6 @@ async function publishUpcomingEventsInner(){
   // (ה-checkpoint של kept שומר את מה שכבר פורסם).
   await storageSetJson(PUBLISH_LAST_RUN_KEY, todayIso);
 
-  if (_churbanHebYear == null) _churbanHebYear = gregToHebDate(70, 7, 4).year;
 
   // 3.3.2 — קריאת ההעדפות גם כשאין uiPrefs גלובלי: מנוע הרקע (background.html)
   // לא טוען את shell/settings.js, ולכן עד כה uiPrefs היה undefined שם והבדיקות
