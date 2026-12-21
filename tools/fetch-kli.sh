@@ -13,11 +13,14 @@ else
 fi
 rm -rf kli && mkdir -p kli
 unzip -q "$tmp/kli.zip" -d kli
-# 7.16.0 (#1123): נשארים רק הנתונים והמנוע ש-shell/kli-native.js טוען (הרשימה FILES שם); התצוגה כולה של עינים למקרא
-keep="$(sed -n '/const FILES/,/];/p' shell/kli-native.js | grep -o "'[a-z]*/[a-z0-9-]*'" | tr -d "'")"
+# 7.16.0 (#1123): נשארים רק הקבצים ש-shell/kli-native.js טוען (הרשימות FILES ו-PAGE_FILES שם)
+keep="$(sed -n '/const FILES/,/];/p;/const PAGE_FILES/,/];/p' shell/kli-native.js | grep -o "'[a-z]*/[a-z0-9-]*'" | tr -d "'")"
 mkdir -p "$tmp/keep/data" "$tmp/keep/js"
+# 7.21.0 (#1135): הממשק המלא — הגרסה (במקום קריאת manifest.json) והסגנון המותאם
+printf 'window.KK_VERSION="%s";\n' "$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' kli/manifest.json | head -1)" > kli/js/version.js
+node tools/kli-css.js kli/css/style.css "$tmp/keep/eyes.css"
 for f in $keep; do cp "kli/$f.js" "$tmp/keep/$f.js"; done   # קובץ חסר = כישלון (set -e), ולא חבילה שבורה
-grep -q 'KLI_ENGINE' "$tmp/keep/js/app.js" || { echo "::error::חבילת לשון הקודש ישנה מ-4.30.0 — אין בה מצב מנוע"; exit 1; }
+grep -q 'KLI_API.start' "$tmp/keep/js/app.js" || { echo "::error::חבילת לשון הקודש ישנה מ-4.32.0 — אין בה ממשק למארח"; exit 1; }
 rm -rf kli && mv "$tmp/keep" kli
 echo "לשון הקודש חולץ ל-kli/ ($(du -sh kli | cut -f1))"
 rm -rf "$tmp"

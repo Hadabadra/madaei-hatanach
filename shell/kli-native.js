@@ -2,13 +2,17 @@
 // הנתונים והמנוע של KLI-MULON (kli/, מחולצים בזמן האריזה — tools/fetch-kli.sh) נטענים כסקריפטים רגילים לתוך
 // המסמך הזה, רק כשצריך אותם; המנוע (KLI_ENGINE) רץ על מסמך מנותק ולא נוגע בעמוד. התצוגה כולה כאן, בעיצוב של עינים:
 //   כרטיס מילה (בחלונית הכרטיס הרגילה) · פירוש קצר במצב הקריאה · פירוש בעמוד הבית ובתוצאות הזיהוי · עמוד ״לשון הקודש״.
+// 7.21.0 (#1135): עמוד ״לשון הקודש״ הוא הממשק המלא של התוסף — אותו קוד (js/app.js ואחיו), ב-Shadow DOM בתוך #kliPage
+//   (js/host.js של KLI-MULON), עם הצבעים והגופנים של עינים (kli/eyes.css — tools/kli-css.js, ומעליו shell/kli-eyes.css).
 // גיבוי: אם הדפדפן מסרב לסקריפט שנוסף בזמן ריצה — אותו מנוע נטען במטען נסתר (shell/_kli-engine.html), בדיוק
 // בדרך שבה נטענים נתוני המדריכים (loadGuideData), והתשובות חוזרות בהודעה. התצוגה זהה בשני המקרים.
 (function(){
   'use strict';
   const FILES = ['data/dict', 'data/wikt', 'data/forms', 'data/hspell', 'data/hspell-1', 'data/hspell-2', 'data/hspell-3', 'data/hspell-4', 'data/hspell-5', 'data/hspell-6',
-    'data/milog', 'data/academy', 'data/loaz', 'data/loazdef', 'data/wikdef', 'data/mindef', 'data/laaz', 'js/icons', 'js/core', 'js/nakdan', 'js/mine', 'js/app'];
-  const DOC = '<div id="app"><header><div class="search"><input id="q"><button id="clr"></button><button id="indefs"></button><div id="sug"></div></div><nav id="modes"></nav></header><main id="out"></main></div>';
+    'data/milog', 'data/academy', 'data/loaz', 'data/loazdef', 'data/wikdef', 'data/mindef', 'data/laaz', 'js/icons', 'js/core', 'js/nakdan', 'js/mine', 'js/app', 'js/host', 'js/version', 'data/mh-index', 'data/grammar', 'data/hamichlol-titles', 'js/sd-links'];
+  // רק לעמוד המלא — נטענים בפתיחה הראשונה שלו
+  const PAGE_FILES = ['data/seder-hadorot',
+    'data/changelog', 'data/roadmap', 'js/reader', 'js/ideas-a', 'js/ideas-b', 'js/audio'];
   const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let loading = null, engine = null, lastError = '';
 
@@ -19,11 +23,32 @@
       document.head.appendChild(s);
     });
   }
+  // הקריאות של לשון הקודש לאוצריא יוצאות בשם עינים. פתיחת ״עינים למקרא״ — כאן במקום, בלי לפתוח תוסף
+  async function hostCall(m, p){
+    if (m === 'plugin.openOther' && p && /madaeihatanach/.test(p.pluginId || '')){
+      const a = p.param || {}; closePage(); return { success: typeof openSection === 'function' && !!openSection(a.section, a.term, a.entry) };
+    }
+    if (!(window.Otzaria && Otzaria.call)){ if (m === 'app.openUrl' && p && p.url){ window.open(p.url, '_blank', 'noopener'); return { success: true }; } return { success: false }; }
+    if (m !== 'ui.exportPdf' && m !== 'ui.print') return Otzaria.call(m, p || {});
+    document.documentElement.classList.add('kli-printing');
+    try { return await Otzaria.call(m, p || {}); } finally { document.documentElement.classList.remove('kli-printing'); }
+  }
+  let pageLoad = null;
+  function ensurePage(){
+    if (!pageLoad) pageLoad = (async () => {
+      await Promise.all(PAGE_FILES.map(f => loadScript('kli/' + f + '.js')));
+      KLI_API.start();
+    })().catch(e => { pageLoad = null; throw e; });
+    return pageLoad;
+  }
   const until = (test, ms, what) => new Promise((res, rej) => { const t0 = Date.now(); (function f(){ if (test()) return res(); if (Date.now() - t0 > ms) return rej(new Error(what)); setTimeout(f, 60); })(); });
   async function loadHere(){
-    const d = document.implementation.createHTMLDocument('kli'); d.body.innerHTML = DOC;
-    window.KLI_ENGINE = { doc: d };
-    await Promise.all(FILES.map(f => loadScript('kli/' + f + '.js')));
+    await loadScript('kli/js/host.js');
+    if (!window.KLI_ENGINE) window.KLI_ENGINE = KLIHost.create(document.getElementById('kliFull'), { css: ['kli/eyes.css', 'shell/kli-eyes.css'], call: hostCall, scroller: document.getElementById('kliPage') });
+    const first = ['js/version', 'data/mh-index', 'data/grammar', 'data/hamichlol-titles', 'js/sd-links'], order = FILES.filter(f => f !== 'js/host' && !first.includes(f));
+    const mine = window.HAMICHLOL_TITLES;   // לעינים יש אינדקס כותרות משלו באותו שם — כל תוסף ממשיך עם שלו
+    await Promise.all(first.concat(order).map(f => loadScript('kli/' + f + '.js')));
+    if (window.HAMICHLOL_TITLES !== mine){ KLI_ENGINE.titles = window.HAMICHLOL_TITLES; window.HAMICHLOL_TITLES = mine; }
     await until(() => window.KLI_API && KLI_API.card && KLI_API.ready(), 20000, 'המנוע נטען אבל לא עלה');
     return {
       via: 'here',
@@ -93,6 +118,7 @@
     out += words('כתיב מלא / חסר', (c.plene || []).map(x => x.w));
     if (!c.found) out += words('אולי התכוונתם', c.similar);
     out += '<div class="kli-acts"><button type="button" class="panel-btn secondary" data-kli-find="' + h(c.title) + '">🔎 חיפוש בספרייה</button>'
+      + '<button type="button" class="panel-btn secondary" data-kli-full="' + h(c.title) + '">📖 לערך המלא בלשון הקודש</button>'
       + '<button type="button" class="panel-btn secondary" data-kli-eyes="' + h(c.title) + '">👁 זיהוי בעינים למקרא</button>'
       + '<button type="button" class="panel-btn secondary" data-kli-rep="' + h(c.title) + '">🚩 טעות בפירוש / הוספת פירוש</button></div>'
       + '<p class="mini-note">הפירושים מתוך ״לשון הקודש״. זיהוי השורש והבניין אוטומטי ועלול לטעות.</p>';
@@ -126,11 +152,12 @@
     if (m && typeof openInReader === 'function') openInReader(m[1], 'פרק ' + m[2] + ' פסוק ' + m[3]);
   }
   document.addEventListener('click', ev => {
-    const t = ev.target.closest && ev.target.closest('[data-kli-w],[data-kli-back],[data-kli-ref],[data-kli-find],[data-kli-eyes],[data-kli-rep],[data-kli-retry],[data-kli-card]'); if (!t) return;
+    const t = ev.target.closest && ev.target.closest('[data-kli-w],[data-kli-back],[data-kli-ref],[data-kli-find],[data-kli-eyes],[data-kli-rep],[data-kli-retry],[data-kli-card],[data-kli-full]'); if (!t) return;
     ev.preventDefault();
     const box = t.closest('.kli-card'), d = t.dataset;
     if ('kliCard' in d) return openCard(d.kliCard, d.raw || '');
     if ('kliW' in d) return box ? into(box, d.kliW, '', true) : openCard(d.kliW);
+    if ('kliFull' in d) return openPage(d.kliFull);
     if ('kliBack' in d){ const hs = box.__kliHist || []; hs.pop(); const p = hs[hs.length - 1]; if (p) into(box, p.w, p.raw, 'back'); return; }
     if ('kliRetry' in d){ const n = box.__kliNow; if (n) into(box, n.w, n.raw); return; }
     if ('kliRef' in d) return openRef(d.kliRef);
@@ -143,21 +170,28 @@
   // ---------- עמוד ״לשון הקודש״ ----------
   const page = document.createElement('div'); page.id = 'kliView';
   page.innerHTML = '<div id="kliBar"><button type="button" id="kliBackBtn">→ חזרה</button><img src="icon/cats/leshon.png" alt=""><b>לשון הקודש</b>'
-    + '<div id="kliSearch"><input type="search" id="kliQ" autocomplete="off" spellcheck="false" placeholder="מילה, ראשי תיבות או צירוף — פירוש, שורש וניתוח…"><div id="kliDrop" class="hs-drop"></div></div>'
+    + '<div id="kliSearch" hidden><input type="search" id="kliQ" autocomplete="off" spellcheck="false" placeholder="מילה, ראשי תיבות או צירוף — פירוש, שורש וניתוח…"><div id="kliDrop" class="hs-drop"></div></div>'
     + '<button type="button" class="sr-b" id="kliMsg" title="פנייה למפתח">✉️ הודעה</button></div>'
-    + '<div id="kliPage"><div id="kliOut" class="result-row-detail"></div></div>';
+    + '<div id="kliPage"><div id="kliFull" hidden></div><div id="kliOut" class="result-row-detail"></div></div>';
   document.body.appendChild(page);
-  const q = page.querySelector('#kliQ'), drop = page.querySelector('#kliDrop'), out = page.querySelector('#kliOut');
+  const full = page.querySelector('#kliFull'), search = page.querySelector('#kliSearch'), q = page.querySelector('#kliQ'), drop = page.querySelector('#kliDrop'), out = page.querySelector('#kliOut');
   const intro = () => { out.classList.remove('kli-card'); out.__kliHist = []; out.innerHTML = '<div class="kli-intro"><h2>פירוש המילים</h2><p>כתבו מילה למעלה — כפי שהיא בספר, גם עם אותיות השימוש — ויוצגו כאן הפירוש, השורש, הניתוח והמילים הקרובות.</p><p class="co-list">' + ['אולם', 'אפוד', 'ויזד', 'טרקלין', 'רש״י'].map(w => '<span class="co-link" role="button" tabindex="0" data-kli-try="' + h(w) + '">' + h(w) + '</span>').join(' ') + '</p><p class="mini-note" id="kliState"></p></div>'; };
-  function openPage(word){
+  // tab — לשונית לפתיחה (word/read/root/nth/syn/loaz/fav/rules/books/set/about); בלי word ובלי tab — חוזרים למקום שבו עצרו
+  async function openPage(word, raw, tab){
     if (window.StudyReader && StudyReader.isOpen()) StudyReader.hide();
     const ov = document.getElementById('entryOverlay'); if (ov) ov.classList.remove('open');
     page.classList.add('open');
-    if (word){ q.value = strip(word); into(out, word, ''); } else {
-      intro(); const st = page.querySelector('#kliState'); st.textContent = engine ? '' : 'טוען את המילון…';
-      ensure().then(() => { if (st.isConnected) st.textContent = ''; }).catch(e => { if (st.isConnected) out.innerHTML = errHTML(e); });
+    if (full.hidden){ out.classList.remove('kli-card'); out.innerHTML = '<div class="kli-intro"><p class="mini-note">טוען את לשון הקודש…</p></div>'; }
+    let en; try { en = await ensure(); if (en.via === 'here') await ensurePage(); } catch(e){ out.hidden = false; full.hidden = true; out.innerHTML = errHTML(e); return; }
+    if (en.via === 'here'){
+      out.hidden = true; full.hidden = false;
+      if (word) KLI_API.go(word, raw || ''); else if (tab) KLI_API.page(tab);
+      if (!word && !tab) KLI_ENGINE.doc.querySelector('#q').focus();
+      return;
     }
-    setTimeout(() => q.focus(), 40);
+    search.hidden = false; full.hidden = true; out.hidden = false;   // המטען הנסתר: רק כרטיסי מילים
+    if (word){ q.value = strip(word); into(out, word, raw || ''); } else intro();
+    q.focus();
   }
   function closePage(){ page.classList.remove('open'); drop.classList.remove('open'); }
   const go = w => { drop.classList.remove('open'); q.value = strip(w); into(out, w, ''); };
