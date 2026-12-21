@@ -309,7 +309,6 @@ window.TRANSLATIONS.en = {
   'סך התמונות בדיווח גדול מדי. אפשר להסיר אחת ולצרף במקומה.': 'The total size of images in the report is too large. Remove one and attach another instead.',
   'הסרה': 'Remove',
   'מתוך': 'of',
-  '🖼️ צירוף צילום מסך — לחיצה, גרירה לכאן, או הדבקה בשדה למעלה': '🖼️ Attach a screenshot — click, drag here, or paste into the field above',
   '(לא הוזן)': '(not entered)',
   'אין מה להוריד — הדיווח ריק.': 'Nothing to download — the report is empty.',
   'ההעתקה נכשלה כאן — נסו שוב.': 'Copying failed here — try again.',

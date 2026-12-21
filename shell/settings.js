@@ -226,6 +226,7 @@ function syncSettingsUI(){
   mark('setBarLabels', uiPrefs.barLabels || 'icons');
   mark('setExtLinks', uiPrefs.extLinks || 'ask');
   mark('setLookStyle', uiPrefs.lookStyle || 'soft');
+  mark('setKliView', uiPrefs.kliView || 'eyes');
   mark('setTheme', uiPrefs.theme);
   mark('setFont', uiPrefs.font);
   mark('setDensity', uiPrefs.density);
@@ -367,7 +368,7 @@ function wireSettings(){
   const scrim = document.getElementById('settingsScrim');
   if (scrim) scrim.addEventListener('click', closeSettings);
 
-  [['setUiLang','uiLang'], ['setLook','look'], ['setCardsLong','cardsLong'], ['setBarLabels','barLabels'], ['setExtLinks','extLinks'], ['setLookStyle','lookStyle'], ['setTheme','theme'], ['setFont','font'], ['setDensity','density'], ['setDivine','divineName'], ['setShemMode','shemMode'], ['setShemScope','shemScope']].forEach(([id, key]) => {
+  [['setUiLang','uiLang'], ['setLook','look'], ['setCardsLong','cardsLong'], ['setBarLabels','barLabels'], ['setExtLinks','extLinks'], ['setLookStyle','lookStyle'], ['setKliView','kliView'], ['setTheme','theme'], ['setFont','font'], ['setDensity','density'], ['setDivine','divineName'], ['setShemMode','shemMode'], ['setShemScope','shemScope']].forEach(([id, key]) => {
     const g = document.getElementById(id);
     if (!g) return;
     const sel = g.querySelector('select');
