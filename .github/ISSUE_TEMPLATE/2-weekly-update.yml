@@ -1,0 +1,8 @@
+name: "🗓️ שיפור, תוכן או תקלה קלה"
+description: "ייכלל בעדכון השבועי"
+labels: ["עדכון-שבועי"]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: "מה לשפר, להוסיף או לתקן?"}
+    validations: {required: true}
