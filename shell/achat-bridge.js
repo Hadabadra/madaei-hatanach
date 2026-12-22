@@ -4,6 +4,7 @@
 (function(){
   'use strict';
   const PORTS = [47917, 47918, 47919, 47920, 47921], TOKEN_KEY = 'achat_bridge_token';
+  const MAX_MS = 120000; // התקרה של אוצריא ל-network.fetchStream. ערך גבוה ממנה נדחה מיד, לפני שהבקשה יוצאת (7.23.1)
   let port = 0, token = null, tokenRead = false, checkedAt = 0, pairing = null, needUpdate = false;
   const cache = new Map();
   const err = (code, msg) => Object.assign(new Error(msg), { code });
@@ -11,7 +12,7 @@
   async function stream(p, path, opts){
     if (!(window.Otzaria && Otzaria.call)) throw err('unavailable', 'אוצריא אינה זמינה');
     const headers = Object.assign({ 'X-Otzaria-Bridge': '1' }, opts.headers || {});
-    const q = { url: 'http://127.0.0.1:' + p + path, method: opts.method || 'POST', headers, timeoutMs: opts.ms || 20000 };
+    const q = { url: 'http://127.0.0.1:' + p + path, method: opts.method || 'POST', headers, timeoutMs: Math.min(opts.ms || 20000, MAX_MS) };
     if (q.method === 'POST'){ headers['Content-Type'] = 'application/json; charset=utf-8'; q.body = JSON.stringify(opts.body || {}); }
     let it = Otzaria.call('network.fetchStream', q);
     if (it && typeof it.then === 'function' && !it[Symbol.asyncIterator]) it = await it;
@@ -49,7 +50,7 @@
     pairing = (async () => {
       if (!await probe(true)) throw err('unreachable', '״אחת שאלתי״ אינה פועלת במחשב הזה');
       if (paired) return true;
-      const d = await stream(port, '/pair/request', { body: { client: 'einayim-lamikra', name: 'עינים למקרא' }, ms: 130000 });
+      const d = await stream(port, '/pair/request', { body: { client: 'einayim-lamikra', name: 'עינים למקרא' }, ms: MAX_MS });
       token = d.token; paired = true; try { await storageSet(TOKEN_KEY, token); } catch(e){}
       return true;
     })().finally(() => { pairing = null; });
