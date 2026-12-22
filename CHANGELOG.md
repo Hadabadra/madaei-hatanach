@@ -2,6 +2,23 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 7.23.0 — י״ב בטבת תשפ״ז (22/12/2026)
+
+**לשון הקודש בסרגל של עינים, תצוגת טבלה וחיבור לאחת שאלתי**
+
+* **לשון הקודש כחלק מעינים:** הלשוניות והחיפוש בסרגל העליון, עם בית, חזרה וקדימה; ההגדרות והאודות בתוך אלה של עינים, וספרי הדקדוק ב״ספרים וסופרים״. ([#1149](https://github.com/Hadabadra/madaei-hatanach/issues/1149))
+* **מבט כולל:** ארבע עמודות מקבילות — מילים, לועזיות, נרדפות וכללי הדקדוק — עם חיפוש אחד לכולן, וכרטיס המילה נפתח בצד. ([#1149](https://github.com/Hadabadra/madaei-hatanach/issues/1149))
+* **תצוגת טבלה במדריכים:** שם, תמונה, הסבר וזיהוי מודרני; לחיצה על השם פותחת את הכרטיס בצד. כפתור בסרגל המדריך, או בהגדרות. ([#1147](https://github.com/Hadabadra/madaei-hatanach/issues/1147))
+* **חיבור ל״אחת שאלתי״ בהגדרות:** מצב החיבור וכפתור חיבור, ואחריו עינים מופיע ברשימת התוספים המצומדים. ([#1146](https://github.com/Hadabadra/madaei-hatanach/issues/1146))
+* **הודעה על גרסה חדשה בגיטהאב, ומה נוסף בה.** לחנות הגרסאות עולות פעמיים בשבוע; ההסבר באודות. ([#1148](https://github.com/Hadabadra/madaei-hatanach/issues/1148))
+* **הפירוש נבחר לפי הניקוד:** חָרֵב מול חֶרֶב, שְׁתַּיִם ועוד, וגם ״ברית המילה״. ([#1150](https://github.com/Hadabadra/madaei-hatanach/issues/1150)) ([#1151](https://github.com/Hadabadra/madaei-hatanach/issues/1151)) ([#1154](https://github.com/Hadabadra/madaei-hatanach/issues/1154))
+* **טיימר החורבן** מתחיל בט׳ באב לעת ערב, כמובא בתענית כט ע״א, עם הסבר ליד הטיימר. ([#1158](https://github.com/Hadabadra/madaei-hatanach/issues/1158))
+* **תקופת הסבוראים:** שמות החכמים בטבלת סדר הדורות מובילים לכרטיסים שלהם. ([#1157](https://github.com/Hadabadra/madaei-hatanach/issues/1157))
+* **שבעה כוכבי לכת:** כל השבעה לחיצים, ונוסף הכינוי שצ״ם חנכ״ל. ([#1160](https://github.com/Hadabadra/madaei-hatanach/issues/1160)) ([#1161](https://github.com/Hadabadra/madaei-hatanach/issues/1161))
+* **כרטיסים וסרגלים:** הערות העריכה תמיד בסוף הכרטיס, ״לערך המלא״ בראש כרטיס המילה, ואיקונים בקו אחיד במקום צבעוניים. ([#1152](https://github.com/Hadabadra/madaei-hatanach/issues/1152)) ([#1153](https://github.com/Hadabadra/madaei-hatanach/issues/1153)) ([#1162](https://github.com/Hadabadra/madaei-hatanach/issues/1162))
+
+_נארז ע״י: C_
+
 ## 7.22.0 — י״א בטבת תשפ״ז (21/12/2026)
 
 **סרגל קריאה בשורה אחת, נרדפות המלבי״ם ויוסיפון**

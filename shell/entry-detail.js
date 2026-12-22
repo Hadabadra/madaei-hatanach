@@ -747,7 +747,7 @@ function moveIssueRefsToEnd(html){
     let t = sent.replace(/\(?\[#(\d+)\]\((https:\/\/github\.com\/[^)\s"]+\/issues\/\d+)\)\)?/g, (m, n, url) => { ids.push([n, url]); return ''; })
       .replace(/\s\(#(\d{2,4})\)/g, (m, n) => { ids.push([n, REPO + n]); return ''; });
     t = t.replace(/\(\s*,?\s*\)/g, '').replace(/\s+([.,)])/g, '$1').replace(/[\s,(—-]+$/, '').replace(/^[\s.,]+/, '').trim();
-    t = t.replace(/\.$/, '');
+    t = t.replace(/\.$/, '').replace(/(בעקבות|לפי|מתוך)$/, '$1 פניית משתמש');   // 7.23.0 (#1162): ״נוסף בעקבות״ בלי המשך
     notes.push({ t, ids });
     return '';
   });
@@ -895,7 +895,14 @@ function wireEntryDetail(container, entry, onEdit){
 
 // תוספות שמגיעות אחרי הרינדור (ביוגרפיה, ״היכן עוד מוזכר״, גימטריה) נוספות לסוף
 // הכרטיס — מזיזים את בלוק המקורות חזרה לסוף בכל פעם, כך שהוא תמיד אחרון.
+// 7.23.0 (#1162): ״הערות עריכה״ — תמיד השורה האחרונה בכרטיס, גם אחרי חלקים שנוספים אחר כך
+function issueRefsLast(container){
+  const r = container.querySelector('.entry-issue-refs'); if (!r) return;
+  const root = r.parentNode, mv = () => { if (r.parentNode === root && root.lastElementChild !== r) root.appendChild(r); };
+  mv(); const mo = new MutationObserver(mv); mo.observe(root, { childList: true }); setTimeout(() => mo.disconnect(), 12000);
+}
 function keepSourcesLast(container){
+  issueRefsLast(container);
   // 6.20.0 (#736): הסדר בסוף הכרטיס — המקורות, ״פרטים שאינם במדריך״, ואחריהם, הכי בסוף, כל כפתורי
   // החיפוש והקישור (חיפוש בספרייה, ״היכן עוד מוזכר״, קישורים לתוספים).
   const TAIL = ':scope > .entry-sources, :scope > .missing-box, :scope > .otz-mentions, :scope > .mentions-where, :scope > .otz-actions';

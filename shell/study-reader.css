@@ -134,15 +134,64 @@ body.sr-open.sr-right.entry-side #entryModal { border-width: 0 0 0 1px; }
 /* 7.16.0 (#1123) — לשון הקודש כחלק מעינים למקרא (shell/kli-native.js) */
 #kliView { display: none; position: fixed; inset: 0; z-index: 900; background: var(--color-surface); flex-direction: column; font-family: var(--font-main); }
 #kliView.open { display: flex; }
-#kliBar { display: flex; align-items: center; gap: .6em; padding: .5em .9em; background: var(--color-surface-container-high); }
-#kliBackBtn { border: 0; background: none; color: var(--color-primary); font: inherit; cursor: pointer; }
-#kliBar img { width: 1.8em; height: 1.8em; }
-#kliSearch { position: relative; flex: 1; max-width: 40em; margin: 0 auto; }
-#kliQ { width: 100%; box-sizing: border-box; font: inherit; padding: .5em 1.1em; border: 1px solid transparent; border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-on-surface); }
-#kliQ:focus { outline: none; border-color: var(--color-primary); }
+#kliBar { display: flex; align-items: center; gap: .5em; padding: .3em .9em; min-height: 2.9em; background: var(--color-surface-container-high); }
+#kliTitle { font-family: var(--font-ui); font-weight: 600; white-space: nowrap; }
+#kliSearch { position: relative; flex: 1 1 14em; min-width: 11em; max-width: 26em; display: flex; align-items: center; background: var(--color-surface); border-radius: var(--radius-pill); border: 1px solid transparent; }
+#kliSearch:focus-within { border-color: var(--color-primary); }
+#kliQ { flex: 1; min-width: 0; font: inherit; padding: .4em 1em; border: 0; background: none; color: var(--color-on-surface); }
+#kliQ:focus { outline: none; }
+#kliIn { border: 0; background: none; color: var(--color-on-surface-dim); font: inherit; font-size: .8em; white-space: nowrap; cursor: pointer; padding: .4em .9em; border-radius: var(--radius-pill); }
+#kliIn[aria-pressed="true"] { color: var(--color-primary); font-weight: 600; }
+#kliTabs { display: flex; flex: 2 1 auto; gap: .1em; overflow-x: auto; scrollbar-width: none; font-family: var(--font-ui); }
+#kliTabs button { border: 0; background: none; color: var(--color-on-surface); font: inherit; font-size: .92em; white-space: nowrap; cursor: pointer; padding: .4em .7em; border-radius: var(--radius-pill); }
+#kliTabs button:hover { background: var(--color-primary-subtle); }
+#kliTabs button.on { background: var(--color-primary-subtle); color: var(--color-primary); font-weight: 600; }
+#kliTabs[hidden], #kliTabs button[hidden], #kliIn[hidden], #kliBoard[hidden] { display: none; }
+@media (max-width: 70em) { #kliBar { flex-wrap: wrap; } #kliTabs { order: 9; flex: 1 1 100%; } #kliSearch { max-width: none; } }
+/* מבט כולל — ארבע עמודות מקבילות, כל אחת נגללת לעצמה */
+#kliBoard { height: 100%; display: flex; flex-direction: column; font-family: var(--font-ui); }
+.kb-letters { display: flex; flex-wrap: wrap; justify-content: center; gap: .1em; padding: .5em 1em; }
+.kb-letters button { border: 0; background: none; font: inherit; color: var(--color-on-surface); cursor: pointer; min-width: 2em; padding: .25em .4em; border-radius: var(--radius-md); }
+.kb-letters button:hover { background: var(--color-primary-subtle); }
+.kb-letters button.on { background: var(--color-primary); color: var(--color-on-primary); }
+.kb-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--color-outline-faint); }
+.kb-col { display: flex; flex-direction: column; min-height: 0; border-inline-start: 1px solid var(--color-outline-faint); }
+.kb-col:first-child { border-inline-start: 0; }
+.kb-col header { display: flex; align-items: baseline; justify-content: space-between; gap: .5em; padding: .7em 1em .5em; border-bottom: 1px solid var(--color-outline-faint); }
+.kb-col header button { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; font-size: 1.05em; color: var(--color-primary); cursor: pointer; }
+.kb-col header button:hover { text-decoration: underline; }
+.kb-col header small { color: var(--color-on-surface-dim); }
+.kb-list { flex: 1; overflow-y: auto; padding: .3em 0 2em; }
+.kb-row { display: block; width: 100%; text-align: start; border: 0; background: none; font: inherit; color: var(--color-on-surface); padding: .5em 1em; line-height: 1.5; cursor: pointer; }
+.kb-row:hover { background: var(--color-primary-subtle); }
+.kb-row b { font-family: var(--font-main); font-size: 1.1em; }
+.kb-row i { font-style: normal; font-size: .8em; color: var(--color-primary); }
+.kb-row > span { display: block; font-size: .88em; color: var(--color-on-surface-dim); }
+.kb-syn { cursor: default; }
+.kb-syn b { cursor: pointer; }
+.kb-more { display: block; margin: .6em auto; border: 0; background: var(--color-primary-subtle); color: var(--color-primary); font: inherit; padding: .4em 1.2em; border-radius: var(--radius-pill); cursor: pointer; }
+.kb-none { padding: .6em 1em; color: var(--color-on-surface-dim); }
+@media (max-width: 56em) { #kliBoard { height: auto; } .kb-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kb-list { max-height: 60vh; } }
+.kli-full { margin: .2em 0 .8em; }
+.set-sub { display: block; font-size: .85em; opacity: .75; font-weight: 400; }
+#setKliDetails > summary { cursor: pointer; padding: .5em 0; color: var(--color-primary); }
+/* תצוגת טבלה במדריכים (#1147) */
+#guideGrid .gt-wrap { grid-column: 1 / -1; min-width: 0; }
+.gt { width: 100%; border-collapse: collapse; background: var(--color-surface); }
+.gt th { position: sticky; top: -1.25em; z-index: 1; text-align: start; font-weight: 600; font-size: .9em; padding: .6em .8em; background: var(--color-surface-container-high); color: var(--color-on-surface); }
+.gt td { padding: .6em .8em; vertical-align: top; border-bottom: 1px solid var(--color-outline-faint); line-height: 1.55; }
+.gt .c-name { width: 16%; min-width: 8em; }
+.gt .c-img { width: 5.5em; }
+.gt .c-mod { width: 28%; }
+.gt tr.entry-card { display: table-row; box-shadow: none; border-radius: 0; background: none; cursor: default; padding: 0; transform: none; }
+.gt tr.entry-card:hover { background: var(--color-primary-subtle); transform: none; box-shadow: none; }
+.gt .gt-name { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; font-size: 1.08em; color: var(--color-primary); cursor: pointer; text-align: start; }
+.gt .gt-name:hover { text-decoration: underline; }
+.gt .c-img img { width: 4.5em; height: 4.5em; object-fit: cover; border-radius: var(--radius-md); display: block; }
+.gt .c-img .entry-card-img { width: auto; height: auto; margin: 0; background: none; }
+.gt small { display: block; color: var(--color-on-surface-dim); }
 #kliPage { flex: 1; overflow-y: auto; }
-#kliSearch[hidden], #kliFull[hidden], #kliOut[hidden] { display: none; }
-#kliBar #kliMsg { margin-inline-start: auto; }
+#kliFull[hidden], #kliOut[hidden] { display: none; }
 #kliOut { max-width: 48em; margin: 0 auto; padding: 1.4em 1em 4em; }
 html.kli-printing body > *:not(#kliView), html.kli-printing #kliBar { display: none !important; }
 html.kli-printing #kliView { position: static; display: block; }
@@ -192,3 +241,7 @@ body.sr-right #srBoth { left: auto; right: .8em; }
 #srText a.sr-w.sr-H { border-bottom: .1em dashed var(--color-secondary); }
 #srBridge.on { background: var(--color-primary-subtle); color: var(--color-primary); font-weight: 700; }
 #srBridge[hidden] { display: none; }
+/* כרטיס המילה ליד העמודות — בחלונית הצד הרגילה */
+body.entry-side #kliView.open #kliPage { margin-left: var(--side-w, 30em); }
+body.entry-side:has(#kliView.open) #entryOverlay { z-index: 1100; }
+body.entry-side #kliView.open .kb-cols { grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); }

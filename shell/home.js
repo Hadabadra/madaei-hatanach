@@ -797,8 +797,10 @@ let templeTimerInterval = null;
 function updateTempleTimer(){
   const now = new Date(); { const c = document.getElementById('dpClock'); if (c) c.textContent = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }); }
   // 7.18.0 (#1122): לפי הלוח העברי, מט׳ באב ג׳תתכ״ח (elapsedSinceChurbanRaw) — אותו מניין של המשבצת ״לחורבן הבית״
-  const el = elapsedSinceChurbanRaw(gregToHebDate(now.getFullYear(), now.getMonth() + 1, now.getDate()));
-  const y = el.years, m = el.months, d = el.days, h = now.getHours(), mi = now.getMinutes(), s = now.getSeconds();
+  // 7.23.0 (#1158): השעות נמנות מעת ערב של ט׳ באב, שאז הוצת ההיכל (תענית כט ע״א) — שש בערב, בקירוב
+  const t = new Date(now.getTime() - 18 * 3600000);
+  const el = elapsedSinceChurbanRaw(gregToHebDate(t.getFullYear(), t.getMonth() + 1, t.getDate()));
+  const y = el.years, m = el.months, d = el.days, h = t.getHours(), mi = t.getMinutes(), s = t.getSeconds();
   const set = (id, val) => { document.querySelectorAll('#' + id + ', [data-tt="' + id + '"]').forEach(e => { e.textContent = val; }); };
   set('ttYears', y); set('ttMonths', m); set('ttDays', d);
   set('ttHours', h); set('ttMinutes', mi); set('ttSeconds', s);

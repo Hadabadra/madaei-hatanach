@@ -163,6 +163,7 @@
     <button id="guideTimelineToggle" type="button" title="תצוגת ציר זמן לפי דורות" style="display:none;">🕰️ ציר זמן</button>
     <!-- ייצוא כרטסת (2.5): מדפיס את התצוגה המסוננת שרואים כרגע, ערך אחרי ערך -->
     <!-- 6.1.0 — מדריך בית המקדש: פתיחת תוסף ״בית המקדש״ (מודל תלת-ממדי) -->
+    <button id="guideTableToggle" type="button">☰ טבלה</button>
     <button id="guideTempleBtn" type="button" title="פתיחת תוסף ״בית המקדש״ — מודל תלת-ממדי של בית ראשון ובית שני" style="display:none;">🏛 בתוסף בית המקדש</button>
     <button id="guideMarotBtn" type="button" title="פתיחת תוסף ״מראות תורה״ — המחשות בתלת-ממד ותרשימים" style="display:none;">🧊 בתוסף מראות תורה</button>
     <button id="guidePrintBtn" type="button" title="הדפסת כל הערכים שבתצוגה הנוכחית">🖨 ייצוא כרטסת</button>
@@ -479,12 +480,11 @@
       </div>
     </div>
     <div class="settings-row">
-      <div class="field-label">עמוד לשון הקודש</div>
-      <div class="dropdown-field" id="setKliView">
-        <select id="setKliViewSelect" aria-label="עמוד לשון הקודש">
-          <option value="eyes">מלא, בעיצוב של עינים למקרא (ברירת מחדל)</option>
-          <option value="orig">מלא, בעיצוב המקורי של לשון הקודש</option>
-          <option value="cards">העמוד הקודם — חיפוש וכרטיסי מילים</option>
+      <div class="field-label">תצוגת המדריכים</div>
+      <div class="dropdown-field" id="setGuideView">
+        <select id="setGuideViewSelect" aria-label="תצוגת המדריכים">
+          <option value="cards">כרטיסיות (ברירת מחדל)</option>
+          <option value="table">טבלה — שם, תמונה, הסבר וזיהוי מודרני</option>
         </select>
       </div>
     </div>
@@ -693,6 +693,33 @@
   </div>
 
   <!-- 3.9.0 — הגדרות קריאה; נשמרות באחסון אוצריא ומחווטות ב-shell/otzaria-extras.js -->
+  <div class="set-group" id="setKliGroup">
+    <div class="set-title">לשון הקודש</div>
+    <div class="set-card">
+    <div class="settings-row">
+      <div class="field-label">מראה העמוד</div>
+      <div class="dropdown-field" id="setKliView">
+        <select id="setKliViewSelect" aria-label="עמוד לשון הקודש">
+          <option value="eyes">בעיצוב של עינים למקרא (ברירת מחדל)</option>
+          <option value="orig">בעיצוב המקורי של לשון הקודש</option>
+          <option value="cards">העמוד הקודם — חיפוש וכרטיסי מילים</option>
+        </select>
+      </div>
+    </div>
+    <details id="setKliDetails"><summary>הגדרות המילון, השורשים והחיפוש</summary><div id="setKliPrefs"></div></details>
+    </div>
+  </div>
+
+  <!-- 7.23.0 (#1146) — החיבור לתוכנה ״אחת שאלתי״: מצב וכפתור (shell/achat-bridge.js) -->
+  <div class="set-group" id="setAchatGroup">
+    <div class="set-title">חיבור ל״אחת שאלתי״</div>
+    <div class="set-card">
+      <p class="set-note" id="setAchatState">בודק…</p>
+      <p class="set-note">החיבור משמש במצב הקריאה: שם שאינו במדריכים נבדק במכלול. בלי החיבור כל שאר התוסף עובד כרגיל.</p>
+      <button class="set-action" id="setAchatBtn" type="button" hidden>חיבור</button>
+    </div>
+  </div>
+
   <div class="set-group" id="setReadingGroup">
     <div class="set-title">בזמן קריאה בספר</div>
     <div class="set-card">

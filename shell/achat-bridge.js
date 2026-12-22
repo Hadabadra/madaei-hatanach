@@ -67,5 +67,23 @@
       });
     cache.set(k, p); return p;
   }
-  window.AchatBridge = { probe, connect, lookup, get running(){ return !!port; }, get paired(){ return paired; }, get needUpdate(){ return needUpdate; } };
+  // 7.23.0 (#1146): מצב החיבור וכפתור בהגדרות. הצימוד נעשה רק בלחיצה, ואחריו עינים מופיע ברשימת התוספים המצומדים
+  let painting = false;
+  async function paintSettings(){
+    const st = document.getElementById('setAchatState'), b = document.getElementById('setAchatBtn'); if (!st || !b || painting) return;
+    painting = true;
+    try {
+      await probe(true).catch(() => false);
+      b.hidden = !!paired; b.disabled = false; b.textContent = port ? 'חיבור' : 'בדיקה חוזרת';
+      st.textContent = paired ? 'מחובר ✓ — ״עינים למקרא״ מופיע ב״אחת שאלתי״ ברשימת התוספים המצומדים.'
+        : port ? '״אחת שאלתי״ פועלת, אבל עינים עדיין לא מחובר אליה. לוחצים ״חיבור״ ומאשרים בחלון שייפתח במחשב.'
+        : '״אחת שאלתי״ אינה פועלת כרגע במחשב הזה.';
+    } finally { painting = false; }
+  }
+  { const b = document.getElementById('setAchatBtn'); if (b) b.addEventListener('click', async () => {
+      const st = document.getElementById('setAchatState');
+      if (!port) return paintSettings();
+      b.disabled = true; st.textContent = 'ממתין לאישור בחלון של ״אחת שאלתי״…';
+      try { await connect(); await paintSettings(); } catch(e){ st.textContent = 'החיבור לא הושלם: ' + (e.message || e); b.disabled = false; } }); }
+  window.AchatBridge = { paintSettings, probe, connect, lookup, get running(){ return !!port; }, get paired(){ return paired; }, get needUpdate(){ return needUpdate; } };
 })();

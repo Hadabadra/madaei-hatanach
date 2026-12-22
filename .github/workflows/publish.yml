@@ -46,6 +46,10 @@ on:
       - 'ROADMAP.md'
       - '.otzignore'
       - '.github/workflows/publish.yml'
+  # החנות — פעמיים בשבוע (ראשון ורביעי בערב, שלושה ניסיונות כי החנות לא תמיד עונה); גרסה שכבר בחנות מדולגת.
+  # גיטהאב — מיד, בכל גרסה. שינוי גדול או באג דחוף: ״[חנות]״ בכותרת הקומיט/ה-PR מעלה לחנות מיד, או הרצה ידנית.
+  schedule:
+    - cron: '17 16,18,20 * * 0,3'
   workflow_dispatch:        # מאפשר הרצה ידנית מלשונית Actions
     inputs:
       publish:
@@ -100,7 +104,7 @@ jobs:
           publish: 'false'
 
   publish:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     # #92: בלי זה ריצה שנתקעת מול שרת החנות רצה 6 שעות (ברירת המחדל של GitHub)
     # וחוסמת את תור הפרסום שאחריה. 20 דקות מספיקות לולידציה + קיפול + פרסום.
@@ -162,7 +166,7 @@ jobs:
           path: .
           otzaria-user: ${{ secrets.OTZARIA_USER }}
           otzaria-password: ${{ secrets.OTZARIA_PASSWORD }}
-          publish: ${{ github.event.inputs.publish || 'auto' }}
+          publish: ${{ github.event_name == 'schedule' && 'auto' || github.event_name == 'workflow_dispatch' && (github.event.inputs.publish || 'auto') || (contains(github.event.head_commit.message, '[חנות]') && 'auto' || 'false') }}
           force: ${{ github.event.inputs.force || false }}
           # לשחרור ראשון של תוסף חדש החנות דורשת צילומי מסך. יש חומר ב-
           # assets/icons-store/ ו-docs/screenshots/, אבל בשמות עבריים עם
@@ -425,7 +429,7 @@ jobs:
           path: /tmp/plus/pkg
           otzaria-user: ${{ secrets.OTZARIA_USER }}
           otzaria-password: ${{ secrets.OTZARIA_PASSWORD }}
-          publish: ${{ github.event.inputs.publish || 'auto' }}
+          publish: ${{ github.event_name == 'schedule' && 'auto' || github.event_name == 'workflow_dispatch' && (github.event.inputs.publish || 'auto') || (contains(github.event.head_commit.message, '[חנות]') && 'auto' || 'false') }}
           force: ${{ github.event.inputs.force || false }}
           screenshots: '/tmp/plus-shots/01.png,/tmp/plus-shots/02.png'
           reports-consent: 'true'
