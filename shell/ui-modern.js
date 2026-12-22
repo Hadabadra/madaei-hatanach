@@ -73,6 +73,10 @@
     knife:  '<path d="M3 21 15 9l3-6 3 3-6 3L3 21z"/>',
     flask:  '<path d="M9 3h6M10 3v6L4 20a1 1 0 0 0 .9 1.5h14.2A1 1 0 0 0 20 20l-6-11V3"/><path d="M7 15h10"/>',
     hash:   '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+    home:   '<path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/>',
+    letters:'<path d="M4 7V4h16v3M12 4v16M8 20h8"/>',
+    link:   '<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7L12 7M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7L12 17"/>',
+    info:   '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/>',
     health: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
   };
   const E = {
@@ -84,7 +88,8 @@
     '🟢':'dot','⚪':'dot','🔖':'bookmark','👁':'eye','💬':'chat','🤝':'hands','✉':'mail','📧':'mail',
     '📅':'calendar','🐞':'bug','🖼':'image','📤':'upload','⬇':'save','📡':'signal','📦':'box','🔄':'refresh',
     '🛣':'road','🔔':'bell','🌍':'globe','⏸':'pause','🗑':'trash','♥':'heart','💚':'heart','🚧':'cone',
-    '🎲':'dice','⚙':'gear','🧩':'puzzle','🔪':'knife','🧪':'flask','🔢':'hash','🩺':'health'
+    '🎲':'dice','⚙':'gear','🧩':'puzzle','🔪':'knife','🧪':'flask','🔢':'hash','🩺':'health',
+    '🏠':'home', '🔤':'letters', '🌉':'link', '🧊':'gem', 'ℹ':'info', '🎴':'image', '🆕':'star', '🛒':'box'
   };
   const keys = Object.keys(E).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const RE = new RegExp('(' + keys.join('|') + ')\\uFE0F?', 'g');
@@ -96,7 +101,7 @@
 
   // איפה ממירים: רכיבים "שלוחצים עליהם" וכותרות. לא בתוך תוכן ערכים/טקסט רץ.
   const SCOPE = 'button, a, label, summary, [role="button"], [role="tab"], .chip, .tab, h1, h2, h3, h4, '
-    + '[class*="btn"], [class*="-title"], [class*="card-head"], .ui-dlg-title, option-label';
+    + '[class*="btn"], [class*="-title"], [class*="card-head"], #homeSearchIcon, #srTitle, #personalTitle, #guideViewTitle, #talmudViewTitle, .bc-icon, .sr-note, .ui-dlg-title, option-label';
   const SKIP = 'textarea, input, pre, code, .no-icons, .entry-body, .verse, .reader-text, script, style';
   let busy = false;
   function convertNode(t){

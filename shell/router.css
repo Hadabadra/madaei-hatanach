@@ -684,13 +684,13 @@ html[dir="ltr"] body { direction: ltr; }
 }
 #guideView.open { display: flex; }
 #guideViewBar { flex-wrap: wrap; padding-block: 6px; }
-#guideBackBtn, #guideAddNewBtn, #guideIdentifyBtn, #guideFiltersToggle, #guidePrintBtn, #guideTimelineToggle, #guideTreeBtn, #guideTempleBtn, #guideMarotBtn, #talmudMarotBtn, #talmudMevootBtn, #talmudTemple3dBtn, #talmudHamchashotBtn {
+#guideBackBtn, #guideAddNewBtn, #guideIdentifyBtn, #guideFiltersToggle, #guidePrintBtn, #guideTableToggle, #guideTimelineToggle, #guideTreeBtn, #guideTempleBtn, #guideMarotBtn, #talmudMarotBtn, #talmudMevootBtn, #talmudTemple3dBtn, #talmudHamchashotBtn {
   border: 1px solid var(--color-outline); background: var(--color-surface);
   border-radius: var(--radius-pill); padding: 6px 14px; cursor: pointer;
   font-family: var(--font-main); font-size: .86em; color: var(--color-on-surface);
   white-space: nowrap; transition: background .15s, border-color .15s;
 }
-#guideBackBtn:hover, #guideAddNewBtn:hover, #guidePrintBtn:hover,
+#guideBackBtn:hover, #guideAddNewBtn:hover, #guidePrintBtn:hover, #guideTableToggle:hover,
 #guideIdentifyBtn:hover, #guideFiltersToggle:hover, #guideTimelineToggle:hover, #guideTreeBtn:hover, #guideTempleBtn:hover, #guideMarotBtn:hover, #talmudMarotBtn:hover, #talmudMevootBtn:hover, #talmudTemple3dBtn:hover, #talmudHamchashotBtn:hover { background: var(--color-hover); border-color: var(--color-primary); }
 /* ״סינון פעיל״ / ״ציר זמן פעיל״ — הכפתור נצבע כדי שלא ישכחו מה מוצג מתחתיו */
 #guideFiltersToggle.on, #guideTimelineToggle.on {

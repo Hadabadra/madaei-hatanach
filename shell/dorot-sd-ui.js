@@ -105,7 +105,7 @@ function sdyTableHTML(p){
       const html = entry.__table === 'all' ? allDatesTableHTML() : entry.__table === 'sdy' ? sdyTableHTML(entry.__p) : mkTableHTML(entry.__p);
       box.innerHTML = typeof maskDivineName === 'function' ? maskDivineName(html) : html;
       entryModalInner.appendChild(box);
-      nameLinkifyTable(box);
+      nameLinkifyTable(box, null, entry.__p);
     } catch(_){}
     return res;
   };
@@ -296,14 +296,26 @@ function nameLinkMapBuild(){
   alt.forEach((v, f) => { if (v !== 'x' && !map.has(f)) map.set(f, v); });
   return map;
 }
-async function nameLinkifyTable(box, selfName){
+// 7.23.0 (#1157): בטבלת תקופה — גם שמות קצרים (״רב סימונא״, ״רב עינא״) מובילים לחכמי אותה תקופה, וגם הכתיב של סדר הדורות
+const SD_NAME_ALT = { 'רב יוסי (סבורא)': ["ר' יוסי ראש רבנן סבוראי", 'ר׳ יוסי ראש רבנן סבוראי'], 'רבינא מאמוציא': ['רבינא בר אומצא'], 'רב אחא בריה דרבה בר אבוה': ["רב אחאי ברי' דרבה בר אבהו"],
+  'רבאי מרוב': ['רב רבאי מרוב'], 'רב חנן מאישקיא': ['רב חנן מאישקא'], 'מר זוטרא בר מר זוטרא': ['מר זוטרא בן מר זוטרא'], 'מר זוטרא בר רב חיננא': ['מר זוטרא בני חיננא'] };
+function periodNameMap(base, p){
+  if (!p || !Array.isArray(p.amoraim) || !p.amoraim.length) return base;
+  const m = new Map(base), cnt = new Map(), add = [];
+  (dataCache.amoraim || []).filter(e => e && p.amoraim.includes(e.cat)).forEach(e => {
+    [e.name, e.name.replace(/\s*\([^)]*\)\s*/g, ' ').trim()].concat(e.aliases || [], SD_NAME_ALT[e.name] || []).forEach(n => { n = String(n || '').trim(); if (n.indexOf(' ') < 0 || /[()]/.test(n)) return; if (cnt.has(n) && cnt.get(n) !== e.name) cnt.set(n, 'x'); else if (!cnt.has(n)){ cnt.set(n, e.name); add.push(n); } });
+  });
+  add.forEach(n => { if (cnt.get(n) !== 'x') m.set(n, ['amoraim', cnt.get(n)]); });
+  return m;
+}
+async function nameLinkifyTable(box, selfName, period){
   try {
     for (const id of ['people', 'amoraim']) { const c = typeof CATEGORIES !== 'undefined' && CATEGORIES.find(x => x.id === id); if (c && !dataCache[id]) await loadGuideData(c); }
     if (typeof loadMentions === 'function') await loadMentions();
   } catch(_){}
   const size = (dataCache.people || []).length + (dataCache.amoraim || []).length + ((typeof mentionsData === 'function' && mentionsData()) ? 1 : 0);
   if (!nameLinkMap || nameLinkMap.__n !== size){ nameLinkMap = nameLinkMapBuild(); nameLinkMap.__n = size; nameLinkMap.__re = null; }
-  const map = nameLinkMap;
+  const map = periodNameMap(nameLinkMap, period);
   if (!map.size) return;
   if (!map.__re){
     const names = [...map.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));

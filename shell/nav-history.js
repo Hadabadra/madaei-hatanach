@@ -33,10 +33,11 @@
   // המסך הנוכחי, מהשכבה העליונה ומטה
   function current(){
     const base = baseScreen();
-    if (base && cardMeta && isOpen('entryOverlay')) return { ...base, card: { ...cardMeta } };
+    if (base && base.t !== 'kli' && cardMeta && isOpen('entryOverlay')) return { ...base, card: { ...cardMeta } };
     return base;
   }
   function baseScreen(){
+    if (isOpen('kliView') && window.MHKli) return MHKli.state();   // 7.23.0 (#1149)
     if (isOpen('ftPage')) return treeMeta ? { ...treeMeta } : null;
     if (isOpen('frameWrap')) return frameMeta ? { ...frameMeta } : null;
     if (isOpen('guideView')) return guideMeta ? { ...guideMeta } : null;
@@ -56,7 +57,7 @@
 
   // סוגר הכול בלי לעבור דרך כפתורי ״חזרה״ (שיש להם לוגיקת חזרה משלהם)
   function hideAll(){
-    ['ftPage', 'frameWrap', 'guideView', 'talmudView'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.remove('open'); });
+    ['ftPage', 'frameWrap', 'guideView', 'talmudView', 'kliView'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.remove('open'); });
     const gf = document.getElementById('guideFrame'); if (gf){ gf.removeAttribute('srcdoc'); gf.src = 'about:blank'; }
     window.__guideReturn = null;
     if (typeof landing !== 'undefined' && landing) landing.style.display = '';
@@ -67,7 +68,8 @@
     try {
       hideAll();
       const e0 = document.getElementById('entryOverlay'); if (e0) e0.classList.remove('open');
-      if (s.t === 'talmud') openTalmudView();
+      if (s.t === 'kli') MHKli.restore(s);
+      else if (s.t === 'talmud') openTalmudView();
       else if (s.t === 'guide'){ guideMeta = s; openGuide.__orig(s.id, null); }
       else if (s.t === 'mas'){ guideMeta = s; openMasechetPage.__orig(s.name); }
       else if (s.t === 'dates'){ guideMeta = s; openDatesPage.__orig(); }
@@ -94,12 +96,13 @@
     setTimeout(record, 80);
   }
   window.navGoHome = goHome;
+  window.navRecord = () => record();
   window.navHistoryBack = () => go(-1);
   window.navHistoryForward = () => go(1);
   window.__navState = () => ({ idx: H.idx, list: H.list.map(s => s.t + (s.id ? ':' + s.id : '') + (s.card ? '+card:' + s.card.cat + ':' + s.card.i : '')) });
 
   // ---- כפתורים: בתחילת כל סרגל (בצד ימין), בעיצוב כפתורי הסרגל הקיימים ----
-  const BARS = ['.topbar', '#frameBar', '#guideViewBar', '#talmudViewBar', '#personalBar', '#ftPage .ftp-bar'];
+  const BARS = ['.topbar', '#frameBar', '#guideViewBar', '#talmudViewBar', '#personalBar', '#ftPage .ftp-bar', '#kliBar'];
   function addButtons(bar){
     if (!bar || bar.querySelector('.hb-nav')) return;
     const g = document.createElement('span'); g.className = 'hb-nav';
@@ -120,7 +123,7 @@
   ['backBtn', 'guideBackBtn', 'talmudBackBtn', 'personalBackBtn'].forEach(id => miniBack(document.getElementById(id)));
 
   let tm = null;
-  const WATCH = new Set(['entryOverlay', 'ftPage', 'frameWrap', 'guideView', 'talmudView', 'landing']);
+  const WATCH = new Set(['entryOverlay', 'ftPage', 'frameWrap', 'guideView', 'talmudView', 'landing', 'kliView']);
   new MutationObserver(muts => {
     if (muts.some(m => m.type === 'childList')){ const ftb = document.querySelector('#ftPage .ftp-bar'); if (ftb){ addButtons(ftb); miniBack(ftb.querySelector('.ftp-close')); } }
     if (!muts.some(m => m.type === 'attributes' && WATCH.has(m.target.id))) return;

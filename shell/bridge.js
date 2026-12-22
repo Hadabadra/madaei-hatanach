@@ -549,7 +549,7 @@ function fetchUpdateManifest(url){
   );
 }
 
-async function fetchRemoteVersionViaOtzaria(url){
+async function fetchRemoteText(url){
   let chunks = Otzaria.call('network.fetchStream', { url, headers: { 'Accept': 'application/vnd.github.raw' }, timeoutMs: UPDATE_FETCH_TIMEOUT_MS });
   if (chunks && typeof chunks.then === 'function' && !chunks[Symbol.asyncIterator]) chunks = await chunks;
   let ok = false, body = '';
@@ -557,9 +557,26 @@ async function fetchRemoteVersionViaOtzaria(url){
     if (c.type === 'response'){ ok = !!c.ok; if (!ok) break; continue; }
     if (typeof c.body === 'string') body += c.body;
   }
-  if (!ok) return null;
+  return ok ? body : null;
+}
+async function fetchRemoteVersionViaOtzaria(url){
+  const body = await fetchRemoteText(url); if (!body) return null;
   const data = JSON.parse(body);
   return isPlainVersion(data && data.version) ? data.version : null;
+}
+// 7.23.0 (#1148): מה חדש בגרסה שבגיטהאב — כותרות הסעיפים מיומן השינויים, מכל הגרסאות שאחרי המותקנת
+const UPDATE_CHANGELOG_URL = 'https://raw.githubusercontent.com/Hadabadra/madaei-hatanach/main/CHANGELOG.md';
+async function fetchRemoteNews(local){
+  if (!(window.Otzaria && Otzaria.call)) return [];
+  try {
+    const md = await fetchRemoteText(UPDATE_CHANGELOG_URL); if (!md) return [];
+    const out = [];
+    for (const part of md.split(/^## /m).slice(1)){
+      const v = (part.match(/^(\d+(?:\.\d+)+)/) || [])[1]; if (!v || cmpVersion(v, local) <= 0) break;
+      (part.match(/^\* \*\*.+?\*\*/gm) || []).forEach(x => out.push(x.replace(/^\* \*\*|\*\*$/g, '').replace(/[:.]\s*$/, '')));
+    }
+    return out;
+  } catch(e){ return []; }
 }
 
 async function fetchRemoteVersion(){
@@ -584,7 +601,7 @@ async function fetchRemoteVersion(){
 // הודעה עדינה בפינה. לא מודאל, לא overlay, לא חוסמת שום פעולה — ואפשר לסגור.
 // הקישור עובר דרך data-external-link, כלומר דרך confirmOpenExternal שב-refs.js
 // (אישור + app.openUrl), ולא דרך ניווט ישיר ב-WebView שגורם לקריסה.
-function showUpdateNotice(remoteVersion){
+function showUpdateNotice(remoteVersion, news){
   if (document.getElementById('updateNotice')) return;
   const box = document.createElement('div');
   box.id = 'updateNotice';
@@ -597,14 +614,16 @@ function showUpdateNotice(remoteVersion){
   box.innerHTML =
     '<span aria-hidden="true" style="font-size:18px;line-height:1.2;">🔔</span>'
     + '<div style="flex:1;min-width:0;">'
-    +   '<div style="font-weight:600;">גרסה חדשה של עינים למקרא זמינה — ' + esc(remoteVersion) + '</div>'
-    +   '<a href="#" data-external-link="' + esc(UPDATE_RELEASES_URL) + '" data-requires-net '
-    +      'style="color:var(--color-link);text-decoration:underline;cursor:pointer;">לדף ההורדות בגיטהב ›</a>'
+    +   '<div style="font-weight:600;">יש גרסה חדשה בגיטהאב — ' + esc(remoteVersion) + '</div>'
+    +   (news && news.length ? '<ul style="margin:4px 0;padding-inline-start:18px;">' + news.slice(0, 4).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' + (news.length > 4 ? '<div>ועוד ' + (news.length - 4) + ' חידושים</div>' : '') : '')
+    +   '<div style="opacity:.8;">לחנות היא תעלה בהעלאה הקרובה (פעמיים בשבוע).</div>'
+    +   '<a href="#" data-external-link="' + esc(UPDATE_RELEASES_URL + '/tag/v' + remoteVersion) + '" data-requires-net '
+    +      'style="color:var(--color-link);text-decoration:underline;cursor:pointer;">להורדה מגיטהאב ›</a>'
     + '</div>'
     + '<button type="button" data-update-notice-close title="סגירה" aria-label="סגירה" '
     +   'style="background:none;border:none;color:var(--color-on-surface-faint);cursor:pointer;'
     +   'font-size:15px;line-height:1;padding:2px 4px;">✕</button>';
-  box.querySelector('[data-update-notice-close]').addEventListener('click', () => box.remove());
+  box.querySelector('[data-update-notice-close]').addEventListener('click', () => { box.remove(); try { localStorage.setItem('mh_update_seen', remoteVersion); } catch(e){} });
   document.body.appendChild(box);
 }
 
@@ -624,7 +643,8 @@ async function checkForUpdate(){
     // החותמת נכתבת גם כשהבקשה נכשלה: אין רשת אינה סיבה לנסות שוב בכל פתיחה.
     await storageSetJson(UPDATE_CHECK_KEY, { ts: Date.now(), local: local, remote: remote || null });
     if (!remote) return;
-    if (cmpVersion(remote, local) > 0) showUpdateNotice(remote);
+    let seen = ''; try { seen = localStorage.getItem('mh_update_seen') || ''; } catch(e){}
+    if (cmpVersion(remote, local) > 0 && seen !== remote) showUpdateNotice(remote, await fetchRemoteNews(local));   // סגירה ב-✕: לא חוזרת לאותה גרסה
   } catch(e){ /* שקט מוחלט — הבדיקה הזו לעולם לא מפריעה למשתמש */ }
 }
 

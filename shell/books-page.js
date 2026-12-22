@@ -94,7 +94,7 @@ function buildBooksPageData(){
 }
 
 function booksPageHeaderHTML(){
-  const gates = [['tanakh', '📖', 'תנ״ך'], ['mishna', '📕', 'משנה'], ['bavli', '📚', 'בבלי'], ['yerushalmi', '📗', 'ירושלמי'], ['midrash', '📜', 'מדרשים'], ['parasha', '🕮', 'פרשת השבוע']];
+  const gates = [['tanakh', '📖', 'תנ״ך'], ['mishna', '📕', 'משנה'], ['bavli', '📚', 'בבלי'], ['yerushalmi', '📕', 'ירושלמי'], ['midrash', '📜', 'מדרשים'], ['parasha', '🕮', 'פרשת השבוע'], ['leshon', '🔤', 'דקדוק ולשון']];
   return `<div class="books-page-head" style="grid-column:1/-1;">
     <p class="panel-hint" style="margin:0 0 0.4em;">במה לומדים עכשיו? בחרו — ונציג את כל הערכים שיש להם מקור במה שתבחרו. למטה: ספרים ומחברים מ״סדר הדורות״ ומספריית אוצריא.</p>
     <div class="book-choice-grid bp-gates" style="margin-bottom:0.5em;grid-template-columns:repeat(auto-fill,minmax(9em,1fr));">${gates.map(g => `<button type="button" class="book-choice bp-gate" data-bp-gate="${g[0]}"><span class="bc-icon">${g[1]}</span><span class="bc-label">${g[2]}</span></button>`).join('')}
@@ -145,6 +145,7 @@ function looseHeb(s){
     const g = ev.target && ev.target.closest && ev.target.closest('.bp-gate');
     if (!g) return;
     ev.preventDefault();
+    if (g.dataset.bpGate === 'leshon'){ ev.preventDefault(); if (window.MHKliPage) MHKliPage('', '', 'books'); return; }   // 7.23.0 (#1149)
     const sel = g.dataset.bpGate ? `#bookChooserOverlay [data-gate="${g.dataset.bpGate}"]` : '#' + g.dataset.bpRow;
     const b = document.querySelector(sel);
     if (b) { b.hidden = false; b.click(); }

@@ -11,8 +11,9 @@
   // #guideView הוא position:fixed ולכן offsetParent שלו תמיד null — בודקים את המחלקה open
   const resPage = () => { const r = document.getElementById('resultsOverlay'); return document.body.classList.contains('results-page') && !!(r && r.classList.contains('open')); };
   const srOpen = () => document.body.classList.contains('sr-open');   // 7.11.0 (#1080): מצב הקריאה
-  const inGuide = () => { if (srOpen() || resPage()) return true; const g = document.getElementById('guideView'); return !!(g && g.classList.contains('open')); };
-  const grid = () => document.getElementById(srOpen() ? 'srText' : resPage() ? 'resultsList' : 'guideGrid');
+  const kliOpen = () => { const k = document.getElementById('kliView'); return !!(k && k.classList.contains('open')); };   // 7.23.0 (#1149)
+  const inGuide = () => { if (srOpen() || resPage() || kliOpen()) return true; const g = document.getElementById('guideView'); return !!(g && g.classList.contains('open')); };
+  const grid = () => document.getElementById(kliOpen() ? 'kliPage' : srOpen() ? 'srText' : resPage() ? 'resultsList' : 'guideGrid');
   // החלונית מתחילה מתחת לסרגל העליון ולמסננים, כדי שהם יישארו לכל הרוחב
   const setTop = () => { const g = grid(); if (g) document.documentElement.style.setProperty('--side-top', Math.max(0, g.getBoundingClientRect().top) + 'px'); };
   let curCard = null;
@@ -50,7 +51,7 @@
   let seen = {};
   try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}; } catch(e){}
   const catNow = () => (typeof currentGuideCat !== 'undefined' && currentGuideCat) || '';
-  const nameOf = c => ((c.querySelector('.entry-card-name') || {}).textContent || '').trim();
+  const nameOf = c => ((c.querySelector('.entry-card-name, .gt-name') || {}).textContent || '').trim();
   const applySeen = () => {
     const set = seen[catNow()] || [];
     document.querySelectorAll('#guideGrid .entry-card').forEach(c => c.classList.toggle('seen', set.indexOf(nameOf(c)) >= 0));
@@ -75,7 +76,7 @@
     const list = cards(); if (!list.length) return;
     const i = list.indexOf(curCard);
     const n = list[(i + d + list.length) % list.length];
-    if (n) n.click();
+    if (n) (n.querySelector('.gt-name') || n).click();   // 7.23.0 (#1147): בטבלה השם הוא הכפתור
   };
   nav.querySelector('.side-prev').addEventListener('click', () => step(-1));
   nav.querySelector('.side-next').addEventListener('click', () => step(1));
@@ -98,7 +99,7 @@
   // לחיצה על כרטיסייה במדריך: מצב צד, ולחיצה חוזרת סוגרת
   document.addEventListener('click', ev => {
     const c = ev.target.closest && ev.target.closest('#guideGrid .entry-card');
-    if (!c) return;
+    if (!c || (c.tagName === 'TR' && !ev.target.closest('.gt-name'))) return;
     if (WIDE() && c === curCard && ov.classList.contains('open')) {
       ev.stopImmediatePropagation(); ov.classList.remove('open'); return;
     }

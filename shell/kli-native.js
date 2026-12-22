@@ -99,7 +99,8 @@
     if (!c) return '<p class="panel-hint">לא התקבלה מילה.</p>';
     const b = c.best && !isInfo(c.best.d) ? c.best : null, ns = s => String(s || '').trim();
     const sub = [c.lang ? (c.lang === 'ארמית' ? 'ארמית' : 'מילה לועזית (' + c.lang + ')') : '', c.root ? 'שורש ' + c.root.root + (c.root.sure ? '' : ' (משוער)') : '', c.root && c.root.binyan ? c.root.binyan : ''].filter(Boolean).join(' · ');
-    let out = '<h2>🔤 ' + h(c.title) + '</h2><div class="entry-sub">לשון הקודש' + (sub ? ' · ' + h(sub) : '') + '</div>';
+    let out = '<h2>' + h(c.title) + '</h2><div class="entry-sub">לשון הקודש' + (sub ? ' · ' + h(sub) : '') + '</div>'
+      + '<p class="kli-full"><button type="button" class="panel-btn secondary" data-kli-full="' + h(c.title) + '">לערך המלא בלשון הקודש</button></p>';
     if (b) out += '<div class="kli-best"><b>הפירוש הקצר:</b> ' + (b.pre ? '<small>(' + h(b.pre) + '׳ + ' + h(b.title) + ')</small> ' : '') + def(b.d) + '</div>';
     if (!c.found && !b) out += '<p>אין למילה הזאת פירוש במאגר.</p>';
     const rest = c.senses.filter(s => !isInfo(s.d)).filter(s => !b || ns(s.d) !== ns(b.d));
@@ -118,13 +119,12 @@
     out += words('כתיב מלא / חסר', (c.plene || []).map(x => x.w));
     if (!c.found) out += words('אולי התכוונתם', c.similar);
     out += '<div class="kli-acts"><button type="button" class="panel-btn secondary" data-kli-find="' + h(c.title) + '">🔎 חיפוש בספרייה</button>'
-      + '<button type="button" class="panel-btn secondary" data-kli-full="' + h(c.title) + '">📖 לערך המלא בלשון הקודש</button>'
       + '<button type="button" class="panel-btn secondary" data-kli-eyes="' + h(c.title) + '">👁 זיהוי בעינים למקרא</button>'
       + '<button type="button" class="panel-btn secondary" data-kli-rep="' + h(c.title) + '">🚩 טעות בפירוש / הוספת פירוש</button></div>'
       + '<p class="mini-note">הפירושים מתוך ״לשון הקודש״. זיהוי השורש והבניין אוטומטי ועלול לטעות.</p>';
     return out;
   }
-  const errHTML = e => '<h2>🔤 לשון הקודש</h2><p>המילון לא נטען. אפשר לנסות שוב, או לשלוח לנו את פרטי התקלה.</p><p class="mini-note">' + h(e && e.message || e) + '</p>'
+  const errHTML = e => '<h2>לשון הקודש</h2><p>המילון לא נטען. אפשר לנסות שוב, או לשלוח לנו את פרטי התקלה.</p><p class="mini-note">' + h(e && e.message || e) + '</p>'
     + '<div class="kli-acts"><button type="button" class="panel-btn" data-kli-retry>ניסיון נוסף</button><button type="button" class="panel-btn secondary" data-kli-rep="" data-err="' + h(e && e.message || e) + '">✉️ שליחת התקלה</button></div>';
 
   // הצגת מילה בתוך תיבה, עם חזרה למילה הקודמת. hist נשמר על התיבה עצמה
@@ -134,12 +134,12 @@
     if (keep !== 'back' && (!hist.length || hist[hist.length - 1].w !== w)) hist.push({ w, raw: raw || '' });
     const seq = box.__kliSeq = (box.__kliSeq || 0) + 1;
     box.classList.add('kli-card'); box.__kliNow = { w, raw };
-    if (!engine) box.innerHTML = '<h2>🔤 ' + h(strip(w)) + '</h2><p class="panel-hint">טוען את לשון הקודש…</p>';
+    if (!engine) box.innerHTML = '<h2>' + h(strip(w)) + '</h2><p class="panel-hint">טוען את לשון הקודש…</p>';
     let html;
     try { const en = await ensure(); html = cardHTML(await en.card(w, raw || '')); } catch(e){ html = errHTML(e); }
     if (seq !== box.__kliSeq) return;
     box.innerHTML = (hist.length > 1 ? '<p class="sr-parent"><a href="#" data-kli-back>→ חזרה ל״' + h(strip(hist[hist.length - 2].w)) + '״</a></p>' : '') + html;
-    const sc = box.closest('#entryModal, #kliPage'); if (sc) sc.scrollTop = 0;
+    const sc = box.closest('#entryModal') || (box === out && document.getElementById('kliPage')); if (sc) sc.scrollTop = 0;
   }
   // כרטיס המילה — באותה חלונית של כרטיסי הערכים (בצד במצב הקריאה ובתוצאות, חלון בעמוד הבית)
   function openCard(word, raw){
@@ -167,17 +167,24 @@
   });
   document.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('[data-kli-w],[data-kli-ref]')){ ev.preventDefault(); ev.target.click(); } });
 
-  // ---------- עמוד ״לשון הקודש״ ----------
+  // ---------- עמוד ״לשון הקודש״ (7.23.0, #1149) ----------
+  // הסרגל, הלשוניות, החיפוש, ההגדרות והאודות — של עינים; מלשון הקודש נשאב רק התוכן.
+  // ״מבט כולל״ (board) — עמודות מקבילות: מילים, לועזיות, נרדפות וכללי הדקדוק, מצוירות כאן מנתונים (KLI_API.board).
+  const TABS = [['board', 'מבט כולל'], ['word', 'מילים'], ['root', 'שורשים'], ['syn', 'נרדפות'], ['loaz', 'לועזיות'], ['rules', 'כללי הדקדוק'], ['books', 'ספרי דקדוק'], ['nth', 'ניתוח וכלים'], ['pr', 'תרגול'], ['fav', 'מועדפים והיסטוריה']];
+  const TAB_OF = { all: 'word', hist: 'fav', audio: 'rules', terms: 'rules', taam: 'rules' };
+  const PH = { board: 'חיפוש בכל העמודות: מילה, שורש או נושא בדקדוק…', root: 'שורש…', syn: 'מילה — והנרדפות שלה…', loaz: 'מילה לועזית…', nth: 'משפט או פסוק לניתוח…' };
+  const LETTERS = [...'אבגדהוזחטיכלמנסעפצקרשת'];
   const page = document.createElement('div'); page.id = 'kliView';
-  page.innerHTML = '<div id="kliBar"><button type="button" id="kliBackBtn">→ חזרה</button><img src="icon/cats/leshon.png" alt=""><b>לשון הקודש</b>'
-    + '<div id="kliSearch" hidden><input type="search" id="kliQ" autocomplete="off" spellcheck="false" placeholder="מילה, ראשי תיבות או צירוף — פירוש, שורש וניתוח…"><div id="kliDrop" class="hs-drop"></div></div>'
-    + '<button type="button" class="sr-b" id="kliMsg" title="פנייה למפתח">✉️ הודעה</button></div>'
-    + '<div id="kliPage"><div id="kliFull" hidden></div><div id="kliOut" class="result-row-detail"></div></div>';
+  page.innerHTML = '<div id="kliBar"><span id="kliTitle">לשון הקודש</span>'
+    + '<div id="kliSearch"><input type="search" id="kliQ" autocomplete="off" spellcheck="false" aria-label="חיפוש בלשון הקודש"><button type="button" id="kliIn" aria-pressed="false" title="חיפוש גם בתוך הפירושים">גם בפירושים</button><div id="kliDrop" class="hs-drop"></div></div>'
+    + '<nav id="kliTabs" aria-label="לשון הקודש">' + TABS.map(t => '<button type="button" data-kt="' + t[0] + '">' + t[1] + '</button>').join('') + '</nav>'
+    + '<button type="button" class="tool-btn" id="kliSet" title="הגדרות לשון הקודש" aria-label="הגדרות לשון הקודש">⚙️</button>'
+    + '<button type="button" class="tool-btn" id="kliMsg" title="פנייה למפתח" aria-label="פנייה למפתח">✉️</button></div>'
+    + '<div id="kliPage"><div id="kliFull" hidden></div><div id="kliBoard" hidden></div><div id="kliOut" class="result-row-detail"></div></div>';
   document.body.appendChild(page);
-  const full = page.querySelector('#kliFull'), search = page.querySelector('#kliSearch'), q = page.querySelector('#kliQ'), drop = page.querySelector('#kliDrop'), out = page.querySelector('#kliOut');
-  const intro = () => { out.classList.remove('kli-card'); out.__kliHist = []; out.innerHTML = '<div class="kli-intro"><h2>פירוש המילים</h2><p>כתבו מילה למעלה — כפי שהיא בספר, גם עם אותיות השימוש — ויוצגו כאן הפירוש, השורש, הניתוח והמילים הקרובות.</p><p class="co-list">' + ['אולם', 'אפוד', 'ויזד', 'טרקלין', 'רש״י'].map(w => '<span class="co-link" role="button" tabindex="0" data-kli-try="' + h(w) + '">' + h(w) + '</span>').join(' ') + '</p><p class="mini-note" id="kliState"></p></div>'; };
-  // tab — לשונית לפתיחה (word/read/root/nth/syn/loaz/fav/rules/books/set/about); בלי word ובלי tab — חוזרים למקום שבו עצרו
-  // הגדרות ← ״עמוד לשון הקודש״: eyes / orig — הממשק המלא בשני העיצובים; cards — עמוד כרטיסי המילים שהיה עד 7.20
+  const $k = s => page.querySelector(s), full = $k('#kliFull'), q = $k('#kliQ'), drop = $k('#kliDrop'), out = $k('#kliOut'), brd = $k('#kliBoard'), tabsEl = $k('#kliTabs'), inBtn = $k('#kliIn');
+  const intro = () => { out.classList.remove('kli-card'); out.__kliHist = []; out.innerHTML = '<div class="kli-intro"><h2>פירוש המילים</h2><p>כתבו מילה למעלה — כפי שהיא בספר, גם עם אותיות השימוש — ויוצגו כאן הפירוש, השורש, הניתוח והמילים הקרובות.</p><p class="co-list">' + ['אולם', 'אפוד', 'ויזד', 'טרקלין', 'רש״י'].map(w => '<span class="co-link" role="button" tabindex="0" data-kli-try="' + h(w) + '">' + h(w) + '</span>').join(' ') + '</p></div>'; };
+  // הגדרות ← ״עמוד לשון הקודש״: eyes / orig — שני העיצובים; cards — עמוד כרטיסי המילים שהיה עד 7.20
   const view = () => (typeof uiPrefs !== 'undefined' && uiPrefs.kliView) || 'eyes';
   function applyLook(){
     const el = KLI_ENGINE.doc.documentElement, orig = view() === 'orig';
@@ -186,36 +193,102 @@
     const c = (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || []).map(Number);
     el.classList.toggle('kli-dark', orig && c.length > 2 && c[3] !== 0 && (c[0] + c[1] + c[2]) / 3 < 110);
   }
-  async function openPage(word, raw, tab, forceFull){
+  let tab = '', word = '', letter = 'א', max = 150, seqP = 0;
+  const innerQ = () => KLI_ENGINE.doc.querySelector('#q');
+  const mode = () => !engine || engine.via !== 'here' || view() === 'cards' ? 'cards' : 'full';
+  const navSave = () => { if (typeof window.navRecord === 'function') window.navRecord(); };
+  function show(what){ full.hidden = what !== 'full'; brd.hidden = what !== 'board'; out.hidden = what !== 'cards'; tabsEl.hidden = what === 'cards' && !!engine; inBtn.hidden = what !== 'full' || tab !== 'word'; }
+  function mark(t){
+    tab = t; tabsEl.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.kt === t); if (b.dataset.kt === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    q.placeholder = PH[t] || 'מילה, ראשי תיבות או שורש…'; inBtn.hidden = full.hidden || t !== 'word';
+    const pr = tabsEl.querySelector('[data-kt="pr"]'); if (pr) pr.hidden = !(engine && engine.via === 'here' && KLI_API.prefs && KLI_API.prefs().some(x => x.k === 'practice' && x.v));
+  }
+  // המנוע מודיע על כל מעבר פנימי (מילה שנפתחה, לשונית) — הסרגל וההיסטוריה של עינים מתעדכנים
+  function onNav(s){
+    if (full.hidden || !page.classList.contains('open')) return;
+    const iq = innerQ(); if (iq && document.activeElement !== q) q.value = iq.value;
+    word = s.w || ''; mark(TAB_OF[s.m] || s.m); navSave();
+  }
+  function board(){
+    const v = strip(q.value).trim(), b = KLI_API.board(v, letter, max), P = document.getElementById('kliPage');
+    const more = c => c.n > c.a.length ? '<button type="button" class="kb-more" data-kb-more>עוד ' + (c.n - c.a.length).toLocaleString('he') + '</button>' : '';
+    const col = (id, title, c, row, empty) => '<section class="kb-col"><header><button type="button" data-kt="' + id + '" title="לעמוד המלא">' + title + '</button><small>' + c.n.toLocaleString('he') + '</small></header><div class="kb-list">' + (c.a.length ? c.a.map(row).join('') + more(c) : '<p class="kb-none">' + empty + '</p>') + '</div></section>';
+    const item = (w, sub, d) => '<button type="button" class="kb-row" data-kli-w="' + h(w) + '"><b>' + h(w) + '</b>' + (sub ? ' <i>' + h(sub) + '</i>' : '') + (d ? '<span>' + h(d) + '</span>' : '') + '</button>';
+    brd.innerHTML = '<div class="kb-letters" role="group" aria-label="אות">' + LETTERS.map(l => '<button type="button" data-kb-l="' + l + '" class="' + (!v && l === letter ? 'on' : '') + '">' + l + '</button>').join('') + '</div><div class="kb-cols">'
+      + col('word', 'מילים', b.words, x => item(x.w, '', x.d), 'אין מילה כזאת. נסו צורה אחרת.')
+      + col('loaz', 'לועזיות', b.loaz, x => item(x.w, x.lang, x.d), 'אין מילה לועזית שמתחילה כך.')
+      + col('syn', 'נרדפות', b.syn, x => '<div class="kb-row kb-syn"><b data-kli-w="' + h(x.w) + '" role="button" tabindex="0">' + h(x.w) + '</b><span>' + x.a.map(w => link(w)).join(' ') + '</span></div>', 'אין נרדפות למילה כזאת.')
+      + col('rules', 'כללי הדקדוק', b.rules, x => '<button type="button" class="kb-row" data-kb-rule="' + h(x.full) + '"><b>' + h(x.t) + '</b>' + (x.d ? '<span>' + h(x.d) + '</span>' : '') + '</button>', 'אין כלל שמזכיר את המילה.') + '</div>';
+    P.scrollTop = 0;
+  }
+  // t — לשונית; w — מילה. בלי שניהם: מבט כולל
+  async function openPage(w, raw, t, forceFull){
     if (window.StudyReader && StudyReader.isOpen()) StudyReader.hide();
     const ov = document.getElementById('entryOverlay'); if (ov) ov.classList.remove('open');
-    page.classList.add('open');
-    if (full.hidden){ out.classList.remove('kli-card'); out.innerHTML = '<div class="kli-intro"><p class="mini-note">טוען את לשון הקודש…</p></div>'; }
-    let en; try { en = await ensure(); if (en.via === 'here' && (forceFull || view() !== 'cards')) await ensurePage(); } catch(e){ out.hidden = false; full.hidden = true; out.innerHTML = errHTML(e); return; }
-    if (en.via === 'here' && (forceFull || view() !== 'cards')){
-      applyLook(); search.hidden = true; out.hidden = true; full.hidden = false;
-      if (word) KLI_API.go(word, raw || ''); else if (tab) KLI_API.page(tab);
-      if (!word && !tab) KLI_ENGINE.doc.querySelector('#q').focus();
+    page.classList.add('open'); drop.classList.remove('open');
+    const seq = ++seqP; word = w || ''; mark(w ? 'word' : t || 'board');
+    if (!engine){ show('cards'); out.classList.remove('kli-card'); out.innerHTML = '<div class="kli-intro"><p class="mini-note">טוען את לשון הקודש…</p></div>'; }
+    try { const en = await ensure(); if (en.via === 'here' && (forceFull || mode() === 'full')) await ensurePage(); } catch(e){ show('cards'); out.innerHTML = errHTML(e); return; }
+    if (seq !== seqP) return;
+    if (engine.via === 'here' && (forceFull || mode() === 'full')){
+      KLI_ENGINE.onNav = onNav; applyLook();
+      if (tab === 'board'){ show('board'); mark('board'); board(); }
+      else { show('full'); mark(tab); if (w) KLI_API.go(w, raw || ''); else { innerQ().value = q.value; KLI_API.page(tab); } }
+      navSave(); if (!w && matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
       return;
     }
-    search.hidden = false; full.hidden = true; out.hidden = false;   // לפי ההגדרה, או כשעובד רק המטען הנסתר
-    if (word){ q.value = strip(word); into(out, word, raw || ''); } else intro();
-    q.focus();
+    show('cards');   // לפי ההגדרה, או כשעובד רק המטען הנסתר
+    if (w){ q.value = strip(w); into(out, w, raw || ''); } else intro();
+    navSave(); q.focus();
   }
-  function closePage(){ page.classList.remove('open'); drop.classList.remove('open'); }
+  function closePage(){ page.classList.remove('open'); drop.classList.remove('open'); if (document.body.classList.contains('entry-side')) document.getElementById('entryOverlay').classList.remove('open'); }
   const go = w => { drop.classList.remove('open'); q.value = strip(w); into(out, w, ''); };
-  page.querySelector('#kliBackBtn').addEventListener('click', closePage);
-  page.querySelector('#kliMsg').addEventListener('click', () => openReportPanel({ autoTitle: 'לשון הקודש — ' }));
-  out.addEventListener('click', ev => { const t = ev.target.closest('[data-kli-try]'); if (t) go(t.dataset.kliTry); });
+  page.addEventListener('click', ev => {
+    const t = ev.target.closest('[data-kt],[data-kb-l],[data-kb-more],[data-kb-rule],[data-kli-try]'); if (!t) return; const d = t.dataset;
+    if ('kt' in d)openPage('', '', d.kt);
+    else if ('kbL' in d){ letter = d.kbL; q.value = ''; max = 150; board(); }
+    else if ('kbMore' in d){ const tops = [...brd.querySelectorAll('.kb-list')].map(x => x.scrollTop); max += 300; board(); brd.querySelectorAll('.kb-list').forEach((x, i) => { x.scrollTop = tops[i]; }); }
+    else if ('kbRule' in d){ word = ''; document.getElementById('entryOverlay').classList.remove('open'); show('full'); mark('rules'); KLI_API.rule(d.kbRule); }
+    else go(d.kliTry);
+  });
+  $k('#kliMsg').addEventListener('click', () => openReportPanel({ autoTitle: 'לשון הקודש — ' }));
+  $k('#kliSet').addEventListener('click', () => { closePage(); openSettings(); const g = document.getElementById('setKliGroup'), dt = document.getElementById('setKliDetails'); if (dt) dt.open = true; if (g) setTimeout(() => g.scrollIntoView({ block: 'start' }), 80); });
+  inBtn.addEventListener('click', () => { const b = KLI_ENGINE.doc.querySelector('#indefs'); innerQ().value = q.value; b.click(); inBtn.setAttribute('aria-pressed', b.getAttribute('aria-pressed')); });
+  // החיפוש: במבט הכולל — מסנן את ארבע העמודות; בשאר הלשוניות — מועבר לחיפוש של לשון הקודש, עם אותן הצעות
   let tm = null, qs = 0;
-  q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(async () => {
-    const v = q.value.trim(), s = ++qs; if (v.length < 2){ drop.classList.remove('open'); return; }
-    let a = []; try { a = await (await ensure()).suggest(v); } catch(e){}
-    if (s !== qs) return;
-    drop.innerHTML = a.map(w => '<div class="hs-row" data-w="' + h(w) + '"><span class="hs-name">' + h(w) + '</span></div>').join(''); drop.classList.toggle('open', !!a.length);
-  }, 140); });
-  q.addEventListener('keydown', ev => { if (ev.key === 'Enter' && q.value.trim()){ qs++; clearTimeout(tm); go(q.value.trim()); } else if (ev.key === 'Escape') drop.classList.remove('open'); });
+  q.addEventListener('input', () => {
+    clearTimeout(tm);
+    if (!brd.hidden){ tm = setTimeout(() => { max = 150; board(); }, 140); return; }
+    if (!full.hidden){ const i = innerQ(); i.value = q.value; i.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    tm = setTimeout(async () => {
+      const v = q.value.trim(), s = ++qs; if (v.length < 2){ drop.classList.remove('open'); return; }
+      let a = []; try { a = await (await ensure()).suggest(v); } catch(e){}
+      if (s !== qs) return;
+      drop.innerHTML = a.map(w => '<div class="hs-row" data-w="' + h(w) + '"><span class="hs-name">' + h(w) + '</span></div>').join(''); drop.classList.toggle('open', !!a.length);
+    }, 140);
+  });
+  q.addEventListener('keydown', ev => {
+    if (!full.hidden && ['Enter', 'ArrowDown', 'ArrowUp', 'Escape'].includes(ev.key)){ const i = innerQ(); i.value = q.value; i.dispatchEvent(new KeyboardEvent('keydown', { key: ev.key, bubbles: true, cancelable: true })); if (ev.key !== 'Escape') ev.preventDefault(); return; }
+    if (ev.key === 'Enter' && q.value.trim()){ qs++; clearTimeout(tm); if (!brd.hidden) openCard(q.value.trim()); else go(q.value.trim()); }
+    else if (ev.key === 'Escape') drop.classList.remove('open');
+  });
+  q.addEventListener('blur', () => setTimeout(() => { if (engine && engine.via === 'here' && !full.hidden){ const s = KLI_ENGINE.doc.querySelector('#sug'); if (s) s.classList.add('hid'); } }, 250));
   drop.addEventListener('click', ev => { const r = ev.target.closest('.hs-row'); if (r) go(r.dataset.w); });
+
+  // ---------- הגדרות לשון הקודש — בתוך ההגדרות של עינים ----------
+  function prefsHTML(){
+    return KLI_API.prefs().map(p => p.o
+      ? '<div class="settings-row"><div class="field-label">' + h(p.t) + '</div><div class="set-opts">' + p.o.map(o => '<button type="button" class="set-opt' + (String(o[0]) === String(p.v) ? ' active' : '') + '" data-kp="' + p.k + '" data-val="' + o[0] + '">' + h(o[1]) + '</button>').join('') + '</div></div>'
+      : '<div class="settings-row toggle-row"><div class="settings-row-title">' + h(p.t) + (p.s ? '<small class="set-sub">' + h(p.s) + '</small>' : '') + '</div><button type="button" role="switch" class="switch" aria-checked="' + p.v + '" aria-label="' + h(p.t) + '" data-kp="' + p.k + '"></button></div>').join('');
+  }
+  const det = document.getElementById('setKliDetails');
+  if (det){
+    const box = document.getElementById('setKliPrefs');
+    det.addEventListener('toggle', async () => { if (!det.open) return; if (!engine) box.innerHTML = '<p class="mini-note">טוען את לשון הקודש…</p>';
+      try { await ensure(); box.innerHTML = engine.via === 'here' ? prefsHTML() : '<p class="mini-note">ההגדרות אינן זמינות בטעינה החלופית.</p>'; } catch(e){ box.innerHTML = '<p class="mini-note">לשון הקודש לא נטען: ' + h(e.message || e) + '</p>'; } });
+    box.addEventListener('click', ev => { const b = ev.target.closest('[data-kp]'); if (!b) return; const k = b.dataset.kp;
+      KLI_API.setPref(k, 'val' in b.dataset ? b.dataset.val : b.getAttribute('aria-checked') !== 'true'); const st = box.scrollTop; box.innerHTML = prefsHTML(); box.scrollTop = st; });
+  }
 
   // ---------- פירוש קצר בעמוד הבית ובתוצאות הזיהוי ----------
   // עד ארבע מילים — פירוש לכל אחת, בראש תוצאות הזיהוי; פסוק שלם — רק הזיהויים (המילים נפתחות במצב הקריאה)
@@ -225,15 +298,15 @@
     if (!el){ el = document.createElement('div'); el.id = 'kliStrip'; host.parentNode.insertBefore(el, host); }
     const raw = (String(selected || '').match(new RegExp('[א-ת]' + HEB_POINT_SRC + '*(?:["״׳\']?[א-ת]' + HEB_POINT_SRC + '*)*', 'g')) || []);
     const seq = el.__s = (el.__s || 0) + 1; el.innerHTML = ''; el.hidden = !raw.length || raw.length > 4; if (el.hidden) return;
-    el.innerHTML = '<span class="mini-note">🔤 לשון הקודש — מחפש פירוש…</span>';
-    let r; try { r = await MHKli.gloss(raw.map(w => ({ w: strip(w), r: w })), false, false); } catch(e){ if (seq === el.__s) el.innerHTML = '<span class="mini-note">🔤 לשון הקודש לא נטען: ' + h(e.message || e) + '</span>'; return; }
+    el.innerHTML = '<span class="mini-note">לשון הקודש — מחפש פירוש…</span>';
+    let r; try { r = await MHKli.gloss(raw.map(w => ({ w: strip(w), r: w })), false, false); } catch(e){ if (seq === el.__s) el.innerHTML = '<span class="mini-note">לשון הקודש לא נטען: ' + h(e.message || e) + '</span>'; return; }
     if (seq !== el.__s) return;
     const rows = raw.map((w, i) => r[i] ? '<div class="kli-row"><b>' + h(w) + '</b><span>' + def(r[i].d) + '</span><button type="button" class="panel-btn secondary" data-kli-card="' + h(strip(w)) + '" data-raw="' + h(selected) + '">לפירוש המלא</button></div>' : '').join('');
-    el.innerHTML = rows ? '<div class="field-label">🔤 פירוש המילה — לשון הקודש</div>' + rows : ''; el.hidden = !rows;
+    el.innerHTML = rows ? '<div class="field-label">פירוש המילה — לשון הקודש</div>' + rows : ''; el.hidden = !rows;
   }
   if (typeof showResults === 'function'){ const o = showResults; window.showResults = showResults = function(m, text){ const r = o.apply(this, arguments); try { glossStrip(text); } catch(e){} return r; }; }
 
-  window.MHKli = { ensure, openCard, openPage, closePage, glossStrip, into, get ready(){ return !!engine; }, get via(){ return engine && engine.via; },
+  window.MHKli = { ensure, openCard, openPage, closePage, glossStrip, into, state: () => page.classList.contains('open') ? { t: 'kli', m: tab, w: tab === 'word' ? word : '' } : null, restore: s => openPage(s.w || '', '', s.m || 'board'), get ready(){ return !!engine; }, get via(){ return engine && engine.via; },
     gloss: (words, exact, aram) => ensure().then(e => e.gloss(words, exact, aram)).then(clean) };
   window.MHKliPage = openPage; window.openLeshonHakodesh = () => openPage('');
   const kc = document.getElementById('kliCard'); if (kc) kc.addEventListener('click', () => openPage(''));

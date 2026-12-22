@@ -3,7 +3,6 @@
 .kli-html:not(.kli-orig) { --color-outline-variant: var(--color-outline-faint); }
 .kli-html { min-height: 100%; }
 .kli-html, .kli-body { background: var(--color-surface); }
-.kli-html:not(.kli-orig) header { background: var(--color-surface); box-shadow: none; border-bottom: 1px solid var(--color-outline-faint); backdrop-filter: none; -webkit-backdrop-filter: none; z-index: 15; }
 .kli-html:not(.kli-orig) #q { font-family: var(--font-ui); background: var(--color-surface-container-high); border-color: transparent; }
 .kli-html:not(.kli-orig) h2 { font-size: 1.6em; }
 .kli-html:not(.kli-orig) nav#modes button { font-family: var(--font-ui); }
@@ -12,4 +11,9 @@
 .toc { max-height: calc(100vh - var(--hdr, 6.5em) - 8em); }
 /* העיצוב המקורי (הגדרות ← עמוד לשון הקודש): הצבעים והגופנים של התוסף עצמו, מ-kli/orig.css */
 .kli-html.kli-orig { color: var(--color-on-surface); font-family: var(--font-ui); }
-.kli-html.kli-orig header { z-index: 15; }
+/* 7.23.0 (#1149) — הלשוניות והחיפוש יושבים בסרגל של עינים; כאן נשארת רק רשימת ההצעות */
+.kli-html.kli-hosted header, .kli-html.kli-hosted.kli-orig header { height: 0; min-height: 0; padding: 0; margin: 0; border: 0; box-shadow: none; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; overflow: visible; z-index: 15; display: block; }
+.kli-hosted header .search { position: static; margin: 0; padding: 0; }
+.kli-hosted header .search > :not(#sug), .kli-hosted nav#modes { display: none; }
+.kli-hosted #sug { position: absolute; top: .3em; inset-inline-start: 1em; width: min(36em, 90%); }
+.kli-hosted #out { padding-top: 1em; }

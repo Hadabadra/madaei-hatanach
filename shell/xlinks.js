@@ -83,7 +83,8 @@ function linkifyEntryNames(root, self, selfCat){
         if (!ent) continue;
         if (L === 1 && /^(ר|רב|רבי|רבן|מר)$/.test(words[i].n) && words[i + 1] && XLINK_SEP.test(s.slice(words[i].i + words[i].t.length, words[i + 1].i))) continue;
         const key = ent[0] + '|' + ent[1];
-        if (done.has(key) || selfNames.has(normalizeHeb(ent[1])) && ent[0] === selfCat) { i += L - 1; break; }
+        // 7.23.0 (#1161): רשימת ״לכל אחד כרטיס משלו״ — כל השמות לחיצים, גם אם כבר קושרו למעלה
+        if ((done.has(key) && !/כרטיס משלו/.test(s)) || selfNames.has(normalizeHeb(ent[1])) && ent[0] === selfCat) { i += L - 1; break; }
         done.add(key);
         const start = words[i].i + (cut ? cutOffset(words[i].t, cut) : 0);
         const end = words[i + L - 1].i + words[i + L - 1].t.length;

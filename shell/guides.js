@@ -107,6 +107,28 @@ function entryCardHTML(entry, idx){
   </div>`);
 }
 
+// 7.23.0 (#1147): תצוגת טבלה — שם, תמונה, הסבר וזיהוי מודרני. לחיצה על השם פותחת את הכרטיס (בחלונית הצד)
+function guideTableOn(){ return typeof uiPrefs !== 'undefined' && uiPrefs.guideView === 'table'; }
+function entryModernText(entry){
+  const clean = t => { t = String(t || ''); if (typeof stripIssueNotes === 'function') t = stripIssueNotes(t); return t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim(); };
+  const a = [entry.identification];
+  (entry.methods || []).forEach(m => { if (!m) return; if (m.modern) a.push(m.modern); else if (/מודרני|היום/.test(m.label || '')) a.push(m.explanation); });
+  return [...new Set(a.map(clean).filter(Boolean))].slice(0, 2).join(' · ');
+}
+function entryRowHTML(entry){
+  const sub = entry.tribe || entry.region || [entry.role, entry.dor].filter(Boolean).join(' · ');
+  let desc = entry.explanation || (entry.methods && entry.methods[0] && entry.methods[0].explanation) || entry.note || '';
+  if (typeof stripIssueNotes === 'function') desc = stripIssueNotes(desc);
+  const img = (currentGuideCat ? lookupEntryImage(entry, currentGuideCat.id) : null) || entry.customImage;
+  const wiki = !img && entry.methods && entry.methods[0] && entry.methods[0].wiki, mod = entryModernText(entry);
+  return maskDivineName(`<tr class="entry-card"><td class="c-name"><button type="button" class="gt-name">${esc(entry.name)}</button>${sub ? `<small>${esc(sub)}</small>` : ''}</td>`
+    + `<td class="c-img">${img ? `<img src="${img}" alt="" loading="lazy">` : (wiki ? `<div class="entry-card-img" data-wiki-lazy="${esc(wiki)}"></div>` : '')}</td>`
+    + `<td class="c-desc">${esc(desc)}</td><td class="c-mod">${esc(mod === desc ? '' : mod)}</td></tr>`);
+}
+function guideItemsHTML(items){
+  if (!guideTableOn()) return items.map(e => entryCardHTML(e)).join('');
+  return `<div class="gt-wrap"><table class="gt"><thead><tr><th>שם</th><th>תמונה</th><th>הסבר</th><th>זיהוי מודרני</th></tr></thead><tbody>${items.map(entryRowHTML).join('')}</tbody></table></div>`;
+}
 function lazyLoadWikiThumbnails(container){
   const targets = container.querySelectorAll('[data-wiki-lazy]');
   if (!targets.length) return;
@@ -524,6 +546,10 @@ function renderGuideTimeline(list){
 }
 // 6.13.0 — כפתור ״עץ משפחה״ בסרגל מדריך האישים
 document.getElementById('guideTreeBtn')?.addEventListener('click', () => { if (typeof openFamilyTreeFromGuide === 'function') openFamilyTreeFromGuide(); });
+// 7.23.0 (#1147) — מעבר מהיר בין כרטיסיות לטבלה; אותה הגדרה של ״תצוגת המדריכים״
+const guideTableToggle = document.getElementById('guideTableToggle');
+function paintTableToggle(){ if (!guideTableToggle) return; const on = guideTableOn(); guideTableToggle.classList.toggle('on', on); guideTableToggle.textContent = on ? '▤ כרטיסיות' : '☰ טבלה'; guideTableToggle.title = on ? 'מעבר לתצוגת כרטיסיות' : 'מעבר לתצוגת טבלה: שם, תמונה, הסבר וזיהוי מודרני'; }
+if (guideTableToggle) guideTableToggle.addEventListener('click', () => { setPref('guideView', guideTableOn() ? 'cards' : 'table'); paintTableToggle(); renderGuideGrid(guideSearchBox.value); });
 if (guideTimelineToggle) guideTimelineToggle.addEventListener('click', () => {
   guideViewMode = guideViewMode === 'timeline' ? 'grid' : 'timeline';
   guideTimelineToggle.classList.toggle('on', guideViewMode === 'timeline');
@@ -534,6 +560,7 @@ if (guideTimelineToggle) guideTimelineToggle.addEventListener('click', () => {
 // כשאין חיפוש והצ'יפ הפעיל הוא "הכל" - מקבצים לפי הקטגוריות המקוריות של המדריך (בדיוק
 // כמו שהיה בכל מדריך בנפרד: כותרת קטגוריה + מספר סידורי + הסבר). אחרת - רשימה שטוחה.
 function renderGuideGrid(filterText){
+  paintTableToggle();
   renderGuideChips();
   const q = normalizeHeb(filterText || '').trim();
   let list = currentGuideData;
@@ -569,7 +596,7 @@ function renderGuideGrid(filterText){
       html += `<div class="entry-section-head sec-toggle${isC ? ' collapsed' : ''}" data-sec="${esc(c.id)}" role="button" tabindex="0" aria-expanded="${!isC}" title="לחיצה: ${isC ? 'הרחבה' : 'כיווץ לשם בלבד'}"><span class="sec-chevron" aria-hidden="true">${isC ? '◂' : '▾'}</span><span class="entry-section-num">${esc(c.num||'')}</span><h3>${esc(c.label)}</h3><button type="button" class="sec-info" data-cat-info="${esc(c.id)}" title="הסבר על הקטגוריה" aria-label="הסבר על הקטגוריה ${esc(c.label)}">ⓘ</button><span class="sec-count">${items.length}</span>${firstHead ? `<button type="button" class="sec-all" data-sec-all="1">${collapsed.size ? 'הרחבת הכל' : 'כיווץ הכל'}</button>` : ''}</div>`;
       firstHead = false;
       html += `<div class="entry-section-body${isC ? ' collapsed' : ''}" data-sec-body="${esc(c.id)}">`;
-      items.forEach(entry => { html += entryCardHTML(entry); flatIdx.push(entry); });
+      html += guideItemsHTML(items); flatIdx.push(...items);
       html += `</div>`;
     });
     const uncategorized = list.filter(e => !cats.some(c => c.id === e.cat));
@@ -578,11 +605,11 @@ function renderGuideGrid(filterText){
       const isC = collapsed.has('__other');
       html += `<div class="entry-section-head sec-toggle${isC ? ' collapsed' : ''}" data-sec="__other" role="button" tabindex="0" aria-expanded="${!isC}" title="לחיצה: ${isC ? 'הרחבה' : 'כיווץ לשם בלבד'}"><span class="sec-chevron" aria-hidden="true">${isC ? '◂' : '▾'}</span><span class="entry-section-num"></span><h3>שונות</h3><span class="entry-section-count">${uncategorized.length}</span></div>`;
       html += `<div class="entry-section-body${isC ? ' collapsed' : ''}" data-sec-body="__other">`;
-      uncategorized.forEach(entry => { html += entryCardHTML(entry); flatIdx.push(entry); });
+      html += guideItemsHTML(uncategorized); flatIdx.push(...uncategorized);
       html += `</div>`;
     }
   } else {
-    list.forEach(entry => { html += entryCardHTML(entry); flatIdx.push(entry); });
+    html += guideItemsHTML(list); flatIdx.push(...list);
   }
 
   // במקומות בלבד: מפת עולם מלאה עם כל ציוני הדרך, בסוף הרשימה (בדיוק כמו במקור,
@@ -608,7 +635,7 @@ function renderGuideGrid(filterText){
   // אחרת במצב ״הכל״ (מקובץ לפי קטגוריה) אף כרטיס לא נפתח.
   guideGrid.querySelectorAll('.entry-card').forEach(card => {
     const entry = flatIdx[cardI++];
-    card.addEventListener('click', () => openEntryDetail(entry));
+    (card.querySelector('.gt-name') || card).addEventListener('click', () => openEntryDetail(entry));
   });
   lazyLoadWikiThumbnails(guideGrid);
 
