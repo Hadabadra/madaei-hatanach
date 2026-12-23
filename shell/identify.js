@@ -648,12 +648,23 @@ function resolveUlam(ctx, g){
 
 // #841 — שמות ספרים ופירושים שיש בהם שם של אדם (״מצודת דוד״) אינם האדם עצמו — מוסרים לפני הזיהוי
 const BOOK_TITLE_RE = /(מצודת\s+(דוד|ציון)|כסף\s+משנה|לחם\s+משנה|מגן\s+אברהם|מגן\s+דוד|אור\s+החיים|תפארת\s+ישראל|עטרת\s+זקנים|ברכי\s+יוסף|בית\s+יוסף|קרבן\s+אהרן|מנחת\s+אהרן|שערי\s+משה|זרע\s+אברהם|חסדי\s+דוד|פני\s+משה|מראה\s+הפנים|תולדות\s+יצחק|פחד\s+יצחק|אבי\s+עזרי|נחלת\s+יעקב)/g;
+// 7.25.0 — ראשי תיבות הם מילה אחת: גרשיים לפני האות האחרונה (מהרח״ו), וגרש בסוף (וכו׳). עד כה המילה נחתכה
+// בגרשיים, ו״הגר״א״ זוהה כ״הגר״. אותו פירוק משמש את מצב הקריאה (shell/study-reader.js) — מספור המילים חייב להיות זהה.
+const ACR_MARK_SRC = '(?:["״“”]|\'\'|׳׳)';
+const readerTokRe = () => new RegExp('[א-ת]' + HEB_POINT_SRC + '*(?:[א-ת]' + HEB_POINT_SRC + '*)*(?:' + ACR_MARK_SRC + '[א-ת]' + HEB_POINT_SRC + '*(?!' + HEB_POINT_SRC + '|[א-ת])|[\'׳’](?![א-ת\'׳]))?', 'g');
+const ACR_RE = new RegExp('([א-ת]' + HEB_POINT_SRC + '*)' + ACR_MARK_SRC + '(?=[א-ת]' + HEB_POINT_SRC + '*(?!' + HEB_POINT_SRC + '|[א-ת]))', 'g');
+const isAcr = w => new RegExp(ACR_MARK_SRC + '[א-ת]').test(String(w || '').replace(HEB_POINT_RE, ''));
+// ערך מתאים לראשי תיבות רק כשהוא עצמו רשום בגרשיים (שם או כינוי) — ״ע״ז״ אינו ״עז״
+function entryHasAcr(entry, joined){
+  return [entry.name || ''].concat(entry.aliases || []).some(a => isAcr(a) && String(a).replace(/[^א-ת]/g, '') === joined);
+}
 async function identify(rawText, opts){
   opts = opts || {};
   rawText = String(rawText || '').replace(BOOK_TITLE_RE, m => m.replace(/[א-ת]/g, '־'));
   const allowStopwords = opts.allowStopwords || null;
-  const toks = tokenizeHebPairs(rawText);
+  const toks = tokenizeHebPairs(rawText.replace(ACR_RE, '$1'));
   if (!toks.length) return [];
+  (rawText.match(readerTokRe()) || []).forEach((w, k) => { if (toks[k] && isAcr(w)) toks[k].acr = true; });
   if (opts.vocalizedText) applyLiveVocalization(toks, opts.vocalizedText);
   const source = detectSource(rawText, opts);
   const vocalized = toks.some(t => HAS_VOWEL_RE.test(t.v));
@@ -679,7 +690,7 @@ async function identify(rawText, opts){
       const cands = [];
       for (const { cat, lookup } of catLookups){
         const m = matchWindow(ctx, i, len, cat, lookup);
-        if (m) cands.push(...m);
+        if (m) cands.push(...(len === 1 && w0.acr ? m.filter(c => entryHasAcr(c.entry, w0.c)) : m));
       }
       if (cands.length){ found = { i, len, cands }; break; }
     }

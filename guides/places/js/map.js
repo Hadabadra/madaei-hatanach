@@ -6,7 +6,8 @@ const CAT_COLORS = {
   valleys:'#2E8B57', deserts:'#B8860B', lands:'#2F6F6F', stations:'#D6408A',
   // יישובי היהודים בבבל בתקופת חז"ל (3.3.4). צבע נפרד בכוונה: המיקום שלהם
   // אזורי ומשוער בלבד ולא זיהוי אתר, ולכן הם צריכים להיקרא במפה כקבוצה נבדלת.
-  bavel:'#6B4E9B'
+  bavel:'#6B4E9B',
+  borders:'#A0522D'
 };
 const MAP_MAX_ZOOM = 12;
 
