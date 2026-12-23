@@ -8,7 +8,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const call = (m, p) => (window.Otzaria && Otzaria.call) ? Otzaria.call(m, p || {}).then(r => (r && typeof r === 'object' && 'success' in r) ? (r.success ? r.data : Promise.reject(new Error(r.error || 'שגיאה'))) : r) : Promise.reject(new Error('אוצריא אינה זמינה'));
-  const pref = (k, d) => (typeof uiPrefs !== 'undefined' && uiPrefs[k] != null) ? uiPrefs[k] : d;
+  const pref = (k, d) => k === 'readerSrc' && window.MHKliPaused ? 'eyes' : /* 7.26.1: לשון הקודש מושהה */ (typeof uiPrefs !== 'undefined' && uiPrefs[k] != null) ? uiPrefs[k] : d;
   const setP = (k, v) => { if (typeof setPref === 'function') setPref(k, v); else if (typeof uiPrefs !== 'undefined') uiPrefs[k] = v; };
   const ls = { get(k, d){ try { const v = localStorage.getItem('mh.sr.' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
                set(k, v){ try { localStorage.setItem('mh.sr.' + k, JSON.stringify(v)); } catch(e){} } };
@@ -466,6 +466,7 @@
   }
   async function applyPicks(line, toks, cover){
     for (const { x, t } of picksFor(line, toks)){
+      if (x.p.k === 'K' && window.MHKliPaused) continue;
       const p = x.p, base = { key: p.k + (++mkSeq), kind: p.k, tok: t, n: x.n, tw: x.w, word: x.w, raw: x.n === 1 ? toks[t].r : '', line, conf: 'לפי בחירתכם', pick: x };
       if (p.k === 'E'){
         const cat = CATEGORIES.find(c => c.id === p.cat), data = cat ? await Promise.resolve(loadGuideData(cat)).catch(() => null) : null;
@@ -480,7 +481,7 @@
     if (m.tok == null) return [];
     if (m.opts) return m.opts;
     const p = text.querySelector('[data-i="' + m.line + '"]'), out = [];
-    if (m.n === 1 && window.MHKli){
+    if (m.n === 1 && window.MHKli && !window.MHKliPaused){
       const a = await MHKli.choices(m.tw, m.raw || m.tw, isAram((cur && cur.title) || '')).catch(() => []);
       a.forEach(x => out.push({ k: 'K', w: x.w, nk: x.nk, d: x.d, pre: x.pre, from: 'לשון הקודש' }));
     }
@@ -752,6 +753,7 @@
 
   // ---------- הגדרות בסרגל ----------
   function syncSeg(){
+    if (window.MHKliPaused) $('#srSrc').style.display = 'none';
     const v = pref('readerSrc', 'both');
     $('#srSrc').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     const s = ls.get('scope', 'chap');
@@ -808,7 +810,7 @@
     };
     const frag = document.createDocumentFragment();
     frag.appendChild(mk('כפתור ״עינים למקרא״ בסרגל הקורא', 'toolbarMode', [['reader', 'פותח את הספר במצב קריאה עם הערכים'], ['identify', 'עמוד זיהוי (כמו פעם)']]));
-    frag.appendChild(mk('מצב הקריאה — זיהוי מילים מ…', 'readerSrc', [['both', 'עינים למקרא + לשון הקודש'], ['eyes', 'עינים למקרא'], ['kli', 'לשון הקודש']]));
+    if (!window.MHKliPaused) frag.appendChild(mk('מצב הקריאה — זיהוי מילים מ…', 'readerSrc', [['both', 'עינים למקרא + לשון הקודש'], ['eyes', 'עינים למקרא'], ['kli', 'לשון הקודש']]));
     frag.appendChild(mk('מצב הקריאה — זיהוי', 'readerExact', [['exact', 'מדויק (פירוש משוער מסומן ״לא ודאי״)'], ['full', 'מלא (ייתכנו טעויות)']]));
     frag.appendChild(mk('מצב הקריאה — שליחת הפירושים שבחרתם למפתחים', 'picksSend', [['daily', 'פעם ביום'], ['each', 'אחרי כל בחירה'], ['off', 'לא לשלוח']]));
     frag.appendChild(mk('מצב הקריאה — חלונית הערכים', 'readerSide', [['left', 'משמאל'], ['right', 'מימין']]));

@@ -22,9 +22,10 @@ function renderPersonalAbout(){
   <p>מאוצריא 0.9.99 אפשר לראות את ערכי התוסף בחלונית המפרשים של כל פסוק, כ״עינים למקרא על <ספר>״: לכל פסוק — האישים, המקומות, בעלי החיים, הצמחים והחפצים שבו. מורידים את <a href="https://github.com/Hadabadra/madaei-hatanach/releases/latest/download/einayim-lamikra.db" target="_blank" rel="noopener">קובץ המסד einayim-lamikra.db</a> (מתעדכן בכל גרסה), ובאוצריא: הגדרות ← ספרייה ← ״מסדי ספרים אישיים״ ← ״הוסף קובץ מסד״.</p>
   <div id="pAboutDb" style="margin:0.6em 0;"></div>
   <h3>לשון הקודש</h3>
+  ${window.MHKliPaused ? '<p>מושהה לבדיקה.</p>' : `
   <p>פירוש וניתוח של מילים, בתוך עינים: ב״מבט כולל״ ארבע עמודות מקבילות — מילים, לועזיות, נרדפות וכללי הדקדוק — ובלשוניות שלצידו שורשים, ספרי הדקדוק, ניתוח פסוק, מועדפים והיסטוריה. לחיצה על מילה פותחת את הכרטיס שלה בצד.</p>
   <p>המקורות: מאגר המילון של פרויקט כליקודש, ספר השרשים לרד״ק, אוצר לעזי רש״י, נרדפות מיאיר אור ומהכרמל למלבי״ם, ורשימות מילים ממילוג, מוויקימילון ומהאקדמיה ללשון; המקור כתוב ליד כל פירוש. זיהוי השורש והבניין אוטומטי ועלול לטעות. אפשר גם להוריד את <a href="https://github.com/Hadabadra/KLI-MULON/releases/download/db-latest/leshon-hakodesh.db" target="_blank" rel="noopener">מסד הפירושים לתנ״ך</a>, ולצרף אותו לאוצריא כמפרש.</p>
-  <details class="p-kli-log"><summary>יומן השינויים של לשון הקודש</summary><div id="pKliLog"><p class="mini-note">טוען…</p></div></details>
+  <details class="p-kli-log"><summary>יומן השינויים של לשון הקודש</summary><div id="pKliLog"><p class="mini-note">טוען…</p></div></details>`}
   <h3>עדכונים</h3>
   <p>גרסה חדשה יוצאת מיד <a href="https://github.com/Hadabadra/madaei-hatanach/releases" target="_blank" rel="noopener">בגיטהאב</a>. כדי לא להכביד, לחנות התוספים היא עולה אוטומטית פעמיים בשבוע, בימים ראשון ורביעי, ורק אם היה עדכון; תיקון דחוף עולה מיד. הקצב תלוי גם בשאר המפתחים. מי שרוצה את החדש ביותר מוריד מגיטהאב, והתוסף מודיע כשיש שם גרסה חדשה ומה נוסף בה.</p>
   <h3>מקורות ונאמנות</h3>
