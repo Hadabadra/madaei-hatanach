@@ -281,7 +281,7 @@ async function printBookmarks(){
     const cat = CATEGORIES.find(c => c.id === b.catId);
     if (!cat){ missing++; continue; }
     const data = await loadGuideData(cat).catch(() => []);
-    const e = data.find(x => (x.__origName || x.name) === b.key) || data.find(x => x.name === b.key);
+    const e = data.find(x => (x.__origName || x.name) === b.key) || data.find(x => x.name === b.key) || data.find(x => (x.aliases || []).includes(b.key));
     if (e) items.push({ entry: e, catId: b.catId });
     else missing++;
   }

@@ -646,6 +646,21 @@ function resolveUlam(ctx, g){
   });
 }
 
+// 7.26.0 (#1175) — ״חרב״ בכתיב חסר: הר חורב (הר סיני) או חרב של מלחמה. ההר רק כשזה ברור: ניקוד (חֹרֵב), פסוק
+// שרשום בכרטיס, ״הר״ לפניה, או מילה ממעמד הר סיני בסמוך בלי מילה של מלחמה. בכל מקרה אחר אין זיהוי של ההר.
+const HOREB_CUES = new Set(['סיני','סנה','הסנה','מעמד','לוחות','הלוחות','מתן']);
+const SWORD_CUES = new Set(['לפי','קשת','רעב','מלחמה','הרג','הרב','הרוג','חלל','חללי','נפל','נפלו','יפלו','ימות','ימותו','שלף','שלופה','שולפי','חגור','חנית','מגן','סייף']);
+function resolveHoreb(ctx, g){
+  const isH = c => c.cat.id === 'places' && c.entry.name === 'הר סיני' && (c.key === 'חרב' || c.key === 'חרבה');
+  if (g.len !== 1 || !g.cands.some(isH)) return;
+  const prev = (ctx.toks[g.i - 1] || {}).c || '', ww = windowWords(ctx, g);
+  const sure = g.cands.some(c => isH(c) && (c.ev.includes('ניקוד תואם') || ownsContext(ctx, g, c.entry)))
+    || /^[ובהלמש]{0,3}הר$/.test(prev)
+    || ([...ww].some(w => HOREB_CUES.has(w)) && ![...ww].some(w => SWORD_CUES.has(w)));
+  g.cands = g.cands.filter(c => isH(c) === sure);
+  if (sure) g.cands.forEach(c => { c.ambig = null; c.bonus = Math.max(c.bonus, 0.25); c.ev.push('חרב — ההר'); });
+}
+
 // #841 — שמות ספרים ופירושים שיש בהם שם של אדם (״מצודת דוד״) אינם האדם עצמו — מוסרים לפני הזיהוי
 const BOOK_TITLE_RE = /(מצודת\s+(דוד|ציון)|כסף\s+משנה|לחם\s+משנה|מגן\s+אברהם|מגן\s+דוד|אור\s+החיים|תפארת\s+ישראל|עטרת\s+זקנים|ברכי\s+יוסף|בית\s+יוסף|קרבן\s+אהרן|מנחת\s+אהרן|שערי\s+משה|זרע\s+אברהם|חסדי\s+דוד|פני\s+משה|מראה\s+הפנים|תולדות\s+יצחק|פחד\s+יצחק|אבי\s+עזרי|נחלת\s+יעקב)/g;
 // 7.25.0 — ראשי תיבות הם מילה אחת: גרשיים לפני האות האחרונה (מהרח״ו), וגרש בסוף (וכו׳). עד כה המילה נחתכה
@@ -703,7 +718,8 @@ async function identify(rawText, opts){
     } else i++;
   }
 
-  scoreGroups(ctx, groups);
+  groups.forEach(g => resolveHoreb(ctx, g));
+  scoreGroups(ctx, groups.filter(g => g.cands.length));
   groups.forEach(g => resolveUlam(ctx, g));
 
   const floor = opts.includePossible ? SCORE.FLOOR : SCORE.LIKELY;

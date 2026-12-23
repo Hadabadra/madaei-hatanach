@@ -1047,7 +1047,7 @@ async function openEntryByBookmark(catId, key, label){
   const cat = CATEGORIES.find(c => c.id === catId);
   if (!cat) return;
   const data = await loadGuideData(cat);
-  const entry = data.find(e => (e.__origName || e.name) === key) || data.find(e => e.name === key);
+  const entry = data.find(e => (e.__origName || e.name) === key) || data.find(e => e.name === key) || data.find(e => (e.aliases || []).includes(key));
   if (!entry){
     window.alert('הערך "' + (label || key) + '" לא נמצא במדריך ' + cat.label + '. ייתכן שנמחק או ששמו שונה.');
     return;

@@ -456,7 +456,7 @@ function registerPhrase(phrase, idx){
 
 DATA.forEach((item, idx) => {
   registerPhrase(item.name, idx);
-  (item.aliases || []).forEach(a => registerPhrase(a, idx));
+  (item.aliases || []).forEach(a => { if (a !== 'חרב') registerPhrase(a, idx); });   // #1175: חרב של מלחמה
 });
 
 // כל הצירופים האפשריים: הסרת עד שתי קידומות (אותיות השימוש) X הסרת סיומת ריבוי

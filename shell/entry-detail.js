@@ -99,7 +99,8 @@ function placesNameIndex(){
   const data = dataCache['places'];
   if (!data || !data.length) return null;
   const idx = new Map();
-  const put = (s, e) => { const n = normalizeHeb(s); if (n && n.length >= 2 && !idx.has(n)) idx.set(n, e); };
+  // ״חרב״ — בטקסט חופשי זו לרוב חרב של מלחמה, ולכן אינה קישור להר סיני (#1175)
+  const put = (s, e) => { const n = normalizeHeb(s); if (n && n.length >= 2 && n !== 'חרב' && !idx.has(n)) idx.set(n, e); };
   data.forEach(e => {
     let core = e.name || '', paren = '';
     const pm = core.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
