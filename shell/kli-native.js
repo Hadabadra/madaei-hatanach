@@ -102,8 +102,8 @@
     let out = '<h2>' + h(c.title) + '</h2><div class="entry-sub">לשון הקודש' + (sub ? ' · ' + h(sub) : '') + '</div>'
       + '<p class="kli-full"><button type="button" class="panel-btn secondary" data-kli-full="' + h(c.title) + '">לערך המלא בלשון הקודש</button></p>';
     if (b) out += '<div class="kli-best"><b>הפירוש הקצר:</b> ' + (b.pre ? '<small>(' + h(b.pre) + '׳ + ' + h(b.title) + ')</small> ' : '') + def(b.d) + '</div>';
-    if (!c.found && !b) out += '<p>אין למילה הזאת פירוש במאגר.</p>';
     const rest = c.senses.filter(s => !isInfo(s.d)).filter(s => !b || ns(s.d) !== ns(b.d));
+    if (!b && !rest.length && !c.min) out += '<p><b>אין פירוש למילה הזאת.</b> <button type="button" class="panel-btn" data-kli-rep="' + h(c.title) + '">➕ להוספת פירוש</button></p>';   // 7.24.1
     const top = rest.filter(s => s.best), other = rest.filter(s => !s.best);
     out += sec('הפירוש המתאים להקשר', top.map(senseHTML).join(''));
     ['lex', 'enc', 'laaz', 'acr'].forEach(k => { const a = other.filter(s => s.kind === k); out += sec(b && k === 'lex' ? 'פירושים נוספים' : KIND[k], a.length ? fold(a, 5) : ''); });
