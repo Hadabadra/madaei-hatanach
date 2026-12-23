@@ -255,3 +255,14 @@ body.sr-right #srBoth { left: auto; right: .8em; }
 body.entry-side #kliView.open #kliPage { margin-left: var(--side-w, 30em); }
 body.entry-side:has(#kliView.open) #entryOverlay { z-index: 1100; }
 body.entry-side #kliView.open .kb-cols { grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); }
+
+/* 7.26.0 (#1186, #1187) — בחירה בין כמה פירושים, בראש הכרטיס */
+.sr-choose { display: flex; flex-direction: column; gap: .3em; margin: 0 0 1em; padding: .7em .8em; border-radius: var(--radius-md, .6em); background: var(--color-surface-container); color: var(--color-on-surface); }
+.sr-choose > small { color: var(--color-on-surface-variant); }
+.sr-choose .sr-opt { display: block; width: 100%; text-align: start; font: inherit; line-height: 1.5; padding: .4em .6em; border: 0; border-radius: var(--radius-sm, .4em); background: var(--color-surface); color: var(--color-on-surface); cursor: pointer; }
+.sr-choose .sr-opt:hover { background: var(--color-primary-subtle, var(--color-surface-container-high)); }
+.sr-choose .sr-opt.on { background: var(--color-primary-container, var(--color-primary-subtle)); color: var(--color-on-primary-container, var(--color-on-surface)); }
+.sr-choose .sr-opt small { color: inherit; opacity: .75; font-size: .8em; }
+.sr-choose .sr-optf { display: flex; flex-wrap: wrap; gap: .4em; margin-top: .2em; }
+.sr-choose .sr-ask { display: flex; flex-direction: column; gap: .3em; margin-top: .3em; padding-top: .5em; border-top: 1px solid var(--color-outline-variant); }
+.sr-choose .sr-ask small { color: var(--color-on-surface-variant); line-height: 1.5; }

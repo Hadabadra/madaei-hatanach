@@ -86,6 +86,8 @@
 
   const text = $('#srText'), list = $('#srList'), tip = $('#srTip');
   let cur = null;            // { bookId, bookUid, title, lines:[], toc:[], secStart, secEnd, index }
+  const PICKS_KEY = 'madaei_reader_picks';
+  let picks = null, mkSeq = 0;   // picks: { ספר: [{ l שורה, t מילה בשורה, n מספר המילים, w המילה, c ההקשר, p הפירוש שנבחר }] }
   let marks = [];            // { key, kind:'E'|'K', name, cat, catLabel, icon, entry, gloss, word, line }
 
   // ---------- לשון הקודש ----------
@@ -147,6 +149,7 @@
     if (!ref || !ref.bookId) { pick(); return; }
     text.innerHTML = '<p class="sr-empty">טוען את הספר…</p>'; list.innerHTML = '';
     try {
+      await loadPicks();
       const same = cur && cur.bookId === ref.bookId && cur.lines && cur.lines.length;
       if (!same){
         const lines = await fetchLines(ref, n => { text.innerHTML = '<p class="sr-empty">טוען את הספר… (' + n + ')</p>'; });
@@ -244,7 +247,7 @@
   async function kliGlossAll(seq){
     if (kliState !== 'ready') return;
     const want = new Map();
-    marks.forEach(m => { if ((m.kind === 'K' || (m.kind === 'E' && m.raw)) && !want.has(m.raw || m.word)) want.set(m.raw || m.word, m.word); });
+    marks.forEach(m => { if (!m.pick && (m.kind === 'K' || (m.kind === 'E' && m.raw)) && !want.has(m.raw || m.word)) want.set(m.raw || m.word, m.word); });
     const keys = Array.from(want.keys()), got = new Map(), ex = exactMode(), aram = isAram((cur && cur.title) || '');
     for (let i = 0; i < keys.length; i += 400){
       const part = keys.slice(i, i + 400), r = await MHKli.gloss(part.map(k => ({ w: want.get(k), r: k })), ex, aram).catch(() => null);
@@ -259,13 +262,14 @@
       }
     }
     // צירופים במקף: רק פירוש ודאי של הצירוף עצמו (ולא של אחת המילים) גובר על פירוש המילה הבודדת
-    const hys = Array.from(new Set(marks.filter(m => m.kind === 'K' && m.hy).map(m => m.hy))), hyG = new Map();
+    const hys = Array.from(new Set(marks.filter(m => m.kind === 'K' && m.hy && !m.pick).map(m => m.hy))), hyG = new Map();
     for (let i = 0; i < hys.length; i += 400){
       const part = hys.slice(i, i + 400), r = await MHKli.gloss(part.map(w => ({ w, r: w })), true, aram).catch(() => null);
       if (seq !== renderSeq) return;
       if (Array.isArray(r)) part.forEach((w, j) => { if (r[j] && r[j].sure && / /.test(r[j].title)) hyG.set(w, r[j]); });
     }
     marks.forEach(m => {
+      if (m.pick) return;
       const hg = m.kind === 'K' && m.hy && hyG.get(m.hy);
       if (hg){ m.word = m.hy; m.raw = m.hy; }
       const g = hg || got.get(m.raw || m.word);
@@ -288,13 +292,14 @@
     for (let a = 0; a < toks.length; a++){ let b = a; while (toks[b + 1] && /^[־\-‐‑]$/.test(plain.slice(toks[b].e, toks[b + 1].s))) b++;
       if (b > a && b - a < 5){ const p = toks.slice(a, b + 1).map(t => t.w).join(' '); for (let k = a; k <= b; k++) hy[k] = p; } a = b; }
     const line = Number(el.dataset.i);
+    await applyPicks(line, toks, cover);
     if (useE && typeof identify === 'function'){
       let res = [];
       try { res = await identify(plain, { withSpans: true, source: { book: cur.title } }); } catch(e){}
       res.filter(r => r.entry && r.spans && r.spans.length && !(exactMode() && r.confidence === 'אפשרי')).sort((a, b) => b.score - a.score).forEach(r => {
         r.spans.forEach(sp => {
           for (let k = sp.i; k < sp.i + sp.len; k++) if (cover[k]) return;
-          const mk = { key: 'E' + marks.length, kind: 'E', name: r.name, cat: r.catId, catLabel: r.catLabel, entry: r.entry, word: toks.slice(sp.i, sp.i + sp.len).map(t => t.w).join(' '), raw: sp.len === 1 ? toks[sp.i].r : '', line, conf: r.confidence };
+          const mk = { key: 'E' + (++mkSeq), kind: 'E', tok: sp.i, n: sp.len, tw: toks.slice(sp.i, sp.i + sp.len).map(t => t.w).join(' '), name: r.name, cat: r.catId, catLabel: r.catLabel, entry: r.entry, word: toks.slice(sp.i, sp.i + sp.len).map(t => t.w).join(' '), raw: sp.len === 1 ? toks[sp.i].r : '', line, conf: r.confidence };
           marks.push(mk);
           for (let k = sp.i; k < sp.i + sp.len; k++) cover[k] = { mk, first: k === sp.i, last: k === sp.i + sp.len - 1 };
         });
@@ -304,7 +309,7 @@
       // 7.12.0 (#1084): כל מילה — לחיצה, בלי סימון. הפירוש נשאל מלשון הקודש בבת אחת אחרי הרינדור (kliGlossAll)
       toks.forEach((t, k) => {
         if (cover[k] || t.w.length < 2 && t.w !== 'ר') return;   // 7.24.1: גם מילות הקישור (את, על, לו…) — עד אז דילגנו עליהן
-        const mk = { key: 'K' + marks.length, kind: 'K', name: t.w, cat: 'kli', catLabel: 'לשון הקודש', gloss: null, word: t.w, raw: t.r, line, hy: hy[k] };
+        const mk = { key: 'K' + (++mkSeq), kind: 'K', tok: k, n: 1, tw: t.w, name: t.w, cat: 'kli', catLabel: 'לשון הקודש', gloss: null, word: t.w, raw: t.r, line, hy: hy[k] };
         marks.push(mk); cover[k] = { mk, first: true, last: true };
       });
     }
@@ -359,7 +364,7 @@
     // מהסוף להתחלה, כדי שההיסטים בפסקה יישארו נכונים
     jobs.filter(j => got.has(j.title)).sort((a, b) => b.s - a.s).forEach(j => {
       const d = got.get(j.title), line = Number(j.p.dataset.i);
-      const mk = { key: 'H' + marks.length, kind: 'H', name: d.title || j.title, cat: 'bridge', catLabel: 'המכלול — דרך ״אחת שאלתי״', word: j.title, wiki: d, gloss: String(d.extract), line };
+      const mk = { key: 'H' + (++mkSeq), kind: 'H', name: d.title || j.title, cat: 'bridge', catLabel: 'המכלול — דרך ״אחת שאלתי״', word: j.title, wiki: d, gloss: String(d.extract), line };
       marks.push(mk); wrapRange(j.p, j.s, j.e, mk);
     });
   }
@@ -422,16 +427,148 @@
     const t = p ? p.textContent.replace(/\s+/g, ' ').trim() : '';
     return 'הספר: ' + cur.title + '\nהמקום: ' + (secTitle() || '—') + ', שורה ' + (i + 1) + ' (bookId: ' + cur.bookId + ')\n' + (t ? 'הקטע: ״' + t.slice(0, 220) + (t.length > 220 ? '…' : '') + '״\n' : '');
   }
-  function reportMark(){
+  async function reportMark(){
     const m = lastMark, sel = selWord(), w = sel || (m && m.word) || '';
     const same = m && (!sel || sel === m.word);
+    const opts = same ? await choicesOf(m).catch(() => []) : [];
     openReportPanel({ kind: 'טעות בתוכן', title: 'שגיאה בזיהוי' + (w ? ': ״' + w + '״' : '') + (cur ? ' — ' + cur.title : ''),
-      details: placeLines(same ? m.line : null) + (w ? 'המילה: ' + w + '\n' : '') + (same ? 'זוהה כ: ' + m.name + ' (' + m.catLabel + ')' + (m.kind === 'K' && m.gloss ? ' — ' + String(m.gloss).slice(0, 160) : '') + '\n' : '') + '\nמה הטעות, ומה הנכון: ' });
+      details: placeLines(same ? m.line : null) + (w ? 'המילה: ' + w + '\n' : '') + (same ? 'זוהה כ: ' + m.name + ' (' + m.catLabel + ')' + (m.kind === 'K' && m.gloss ? ' — ' + String(m.gloss).slice(0, 160) : '') + '\n' : '') + optsText(m, opts) + '\nמה הטעות, ומה הנכון: ' });
   }
   $('#srErr').addEventListener('click', reportMark);
   $('#srMsg').addEventListener('click', () => openReportPanel({ kind: 'משוב', title: cur ? 'קריאה ולימוד: ' + cur.title + ' — ' : 'קריאה ולימוד — ', details: placeLines(null) + '\nההודעה: ' }));
 
   const markOf = k => marks.find(m => m.key === k);
+
+  // ---------- בחירה בין כמה פירושים (7.26.0, #1186, #1187) ----------
+  // לכל מילה: כל הפירושים של לשון הקודש וכל הערכים של עינים למקרא, בלי הכרעה. הבחירה נשמרת לספר, לשורה ולמילה,
+  // עם שלוש מילים מכל צד — כך היא נמצאת גם אם הספרייה התעדכנה והשורה זזה מעט.
+  const plainLine = i => cleanHTML(String(cur.lines[i] || '').replace(/<\/?h\d[^>]*>/gi, '')).textContent;
+  const toksOf = s => Array.from(s.matchAll(TOK_RE()), m => ({ w: m[0].replace(HEB_POINT_RE, '') }));
+  const wordsAt = (T, t, n) => T.slice(t, t + n).map(x => x.w).join(' ');
+  const ctxAt = (T, t, n) => T.slice(Math.max(0, t - 3), t + n + 3).map(x => x.w).join(' ');
+  async function loadPicks(){
+    if (picks) return;
+    const local = ls.get('picks', null);
+    const saved = typeof storageGetJson === 'function' ? await Promise.race([storageGetJson(PICKS_KEY), new Promise(r => setTimeout(() => r(null), 2500))]).catch(() => null) : null;
+    picks = saved || local || {};
+  }
+  function savePicks(){ ls.set('picks', picks); if (typeof storageSetJson === 'function') storageSetJson(PICKS_KEY, picks); }
+  function picksFor(line, toks){
+    const out = [];
+    ((picks && picks[cur.bookId]) || []).forEach(x => {
+      if (Math.abs(x.l - line) > 40) return;
+      if (x.l === line && wordsAt(toks, x.t, x.n) === x.w) return out.push({ x, t: x.t });
+      if (x.l !== line && wordsAt(toksOf(plainLine(x.l)), x.t, x.n) === x.w) return;   // המילה עומדת במקומה, בשורה אחרת
+      const t = toks.findIndex((_, k) => wordsAt(toks, k, x.n) === x.w && ctxAt(toks, k, x.n) === x.c);
+      if (t >= 0) out.push({ x, t });
+    });
+    return out;
+  }
+  async function applyPicks(line, toks, cover){
+    for (const { x, t } of picksFor(line, toks)){
+      const p = x.p, base = { key: p.k + (++mkSeq), kind: p.k, tok: t, n: x.n, tw: x.w, word: x.w, raw: x.n === 1 ? toks[t].r : '', line, conf: 'לפי בחירתכם', pick: x };
+      if (p.k === 'E'){
+        const cat = CATEGORIES.find(c => c.id === p.cat), data = cat ? await Promise.resolve(loadGuideData(cat)).catch(() => null) : null;
+        const entry = data && (data.find(e => e.name === p.name) || data.find(e => (e.aliases || []).includes(p.name))); if (!entry) continue;
+        Object.assign(base, { name: entry.name, cat: cat.id, catLabel: cat.label, entry });
+      } else Object.assign(base, { name: p.w, cat: 'kli', catLabel: 'לשון הקודש', gloss: p.d });
+      marks.push(base);
+      for (let k = t; k < t + x.n; k++) cover[k] = { mk: base, first: k === t, last: k === t + x.n - 1 };
+    }
+  }
+  async function choicesOf(m){
+    if (m.tok == null) return [];
+    if (m.opts) return m.opts;
+    const p = text.querySelector('[data-i="' + m.line + '"]'), out = [];
+    if (m.n === 1 && window.MHKli){
+      const a = await MHKli.choices(m.tw, m.raw || m.tw, isAram((cur && cur.title) || '')).catch(() => []);
+      a.forEach(x => out.push({ k: 'K', w: x.w, nk: x.nk, d: x.d, pre: x.pre, from: 'לשון הקודש' }));
+    }
+    if (p && typeof identify === 'function'){
+      const res = await identify(p.textContent, { withSpans: true, includePossible: true, source: { book: cur.title } }).catch(() => []);
+      res.filter(r => r.entry && (r.spans || []).some(s => s.i === m.tok && s.len === m.n)).sort((a, b) => b.score - a.score)
+        .forEach(r => out.push({ k: 'E', cat: r.catId, name: r.name, w: r.name, d: shortOf({ kind: 'E', entry: r.entry }), from: r.catLabel }));
+    }
+    if (m.kind === 'E' && !out.some(o => o.k === 'E' && o.cat === m.cat && o.name === m.name)) out.push({ k: 'E', cat: m.cat, name: m.name, w: m.name, d: shortOf(m), from: m.catLabel });
+    return (m.opts = out);
+  }
+  const isNow = (m, o) => m.kind === o.k && (o.k === 'E' ? m.cat === o.cat && m.name === o.name : String(m.gloss) === String(o.d));
+  const optLine = o => (o.nk || o.w) + (o.pre ? ' (' + o.pre + '׳ + ' + o.w + ')' : '') + (o.d ? ' — ' + o.d : '') + ' [' + o.from + ']';
+  function optsText(m, opts){
+    if (!opts || !opts.length) return '';
+    return 'הפירושים האפשריים:\n' + opts.map((o, i) => (i + 1) + '. ' + optLine(o)).join('\n') + '\nהפירוש הנכון כאן: ' + (m.pick ? optLine(opts.find(o => isNow(m, o)) || { w: m.name, d: m.gloss, from: m.catLabel }) : '(מספר מהרשימה, או פירוש אחר)') + '\n';
+  }
+  async function chooseBox(m){
+    const opts = await choicesOf(m).catch(() => []);
+    const inner = document.getElementById('entryModalInner');
+    if (!inner || lastMark !== m || (opts.length < 2 && !m.pick)) return;
+    inner.querySelectorAll('.sr-choose').forEach(e => e.remove());
+    const box = document.createElement('div'); box.className = 'sr-choose'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'בחירת הפירוש');
+    const ask = m.pick && !pref('picksSend', '');
+    box.innerHTML = '<b>מה הפירוש של ״' + esc(m.tw) + '״ כאן?</b><small>' + (m.pick ? 'הפירוש המסומן נשמר לפי בחירתכם, למקום הזה בספר.' : 'בחרו את הנכון. הבחירה נשמרת למקום הזה בספר.') + '</small>'
+      + opts.map((o, i) => { const on = isNow(m, o); return '<button type="button" class="sr-opt' + (on ? ' on' : '') + '" aria-pressed="' + (on && !!m.pick) + '" data-o="' + i + '"><b>' + esc(o.nk || o.w) + '</b>' + (o.pre ? ' <small>(' + esc(o.pre) + '׳ + ' + esc(o.w) + ')</small>' : '') + ' <span>' + esc(o.d || '') + '</span> <small>' + esc(o.from) + (on ? (m.pick ? ' · נבחר ✓' : ' · מוצג עכשיו') : '') + '</small></button>'; }).join('')
+      + '<div class="sr-optf">' + (m.pick ? '<button type="button" class="sr-b" data-o="undo">↩ ביטול הבחירה</button>' : '') + '<button type="button" class="sr-b" data-o="rep">🚩 דיווח: מה הפירוש הנכון</button><button type="button" class="sr-b" data-o="add">➕ פירוש אחר</button></div>'
+      + (ask ? '<div class="sr-ask"><b>לשלוח את הבחירות שלכם למפתחים, כדי שנתקן לכולם?</b><small>נשלחים המילה וההקשר שלה, הספר והמקום, והפירוש שבחרתם. הם יופיעו בפנייה פתוחה לכולם בגיטהאב. אפשר לשנות בהגדרות.</small><div class="sr-optf"><button type="button" class="sr-b" data-o="s-daily">כן, פעם ביום</button><button type="button" class="sr-b" data-o="s-each">כן, אחרי כל בחירה</button><button type="button" class="sr-b" data-o="s-off">לא</button></div></div>' : '');
+    box.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-o]'); if (!b) return; ev.preventDefault(); const o = b.dataset.o;
+      if (o === 'rep') return reportMark(); if (o === 'add') return openAdd(m.tw);
+      if (o.slice(0, 2) === 's-'){ setP('picksSend', o.slice(2)); const q = box.querySelector('.sr-ask'); if (q) q.remove(); sendPicks(); return; }
+      setPick(m, o === 'undo' ? null : opts[Number(o)]);
+    });
+    inner.prepend(box);
+  }
+  // הבחירות מצטברות ונשלחות למפתחים בפנייה אחת לגיטהאב: פעם ביום או אחרי כל בחירה, ורק אחרי שהקורא הסכים (ההגדרה picksSend)
+  const PQ_KEY = 'madaei_reader_picks_queue', DAY = 864e5;
+  let pq = null, pqBusy = false;
+  async function loadPq(){
+    if (pq) return pq;
+    const s = typeof storageGetJson === 'function' ? await Promise.race([storageGetJson(PQ_KEY), new Promise(r => setTimeout(() => r(null), 2500))]).catch(() => null) : null;
+    pq = s || ls.get('picksQ', null) || { at: 0, items: [] }; return pq;
+  }
+  function savePq(){ ls.set('picksQ', pq); if (typeof storageSetJson === 'function') storageSetJson(PQ_KEY, pq); }
+  async function queuePick(m, o){
+    await loadPq();
+    const id = cur.bookId + '|' + m.line + '|' + m.tok, was = pq.items.find(x => x.id === id);
+    pq.items = pq.items.filter(x => x.id !== id);
+    if (o) pq.items.push({ id, w: m.tw, at: curRefAt(m.line), c: ctxAt(toksOf(plainLine(m.line)), m.tok, m.n), o: optLine(o), d: was ? was.d : m.pick ? '' : m.name + (m.gloss ? ' — ' + m.gloss : '') + ' [' + m.catLabel + ']' });
+    if (!pq.items.length || !pq.at) pq.at = Date.now();   // היום הראשון נספר מהבחירה הראשונה
+    savePq(); sendPicks();
+  }
+  async function sendPicks(){
+    const how = pref('picksSend', ''); if (pqBusy || (how !== 'daily' && how !== 'each') || typeof sendReport !== 'function') return;
+    await loadPq(); if (pqBusy || !pq.items.length || (how === 'daily' && Date.now() - pq.at < DAY)) return;
+    pqBusy = true;
+    try {
+      const a = pq.items.splice(0, 40); pq.at = Date.now(); savePq();   // מכאן הפנייה שמורה בתור הדיווחים, גם בלי רשת
+      await sendReport('הצעת פירוש', 'פירושים שנבחרו בקריאה: ' + a.slice(0, 3).map(x => '״' + x.w + '״').join(', ') + (a.length > 3 ? ' ועוד ' + (a.length - 3) : '') + ' (' + new Date().toLocaleDateString('he-IL') + ')',
+        'הקורא בחר את הפירוש הנכון מתוך כמה אפשרויות:\n\n' + a.map((x, i) => (i + 1) + '. ״' + x.w + '״ — ' + x.at + '\n   ההקשר: ' + x.c + '\n   נבחר: ' + x.o + (x.d ? '\n   הוצג קודם: ' + x.d : '')).join('\n'));
+    } catch(e){} finally { pqBusy = false; }
+  }
+  setTimeout(sendPicks, 25000);
+  const curRefAt = line => { let h = ''; (cur.toc || []).forEach(t => { if (t.idx <= line) h = t.text; }); return cur.title + (h ? ' — ' + h : '') + ' (שורה ' + (line + 1) + ')'; };
+  async function setPick(m, o){
+    await loadPicks();
+    const p = text.querySelector('[data-i="' + m.line + '"]'); if (!p || !cur) return;
+    const T = toksOf(p.textContent), id = cur.bookId;
+    const list = (picks[id] || []).filter(x => x !== m.pick && !(x.l === m.line && x.t === m.tok));
+    if (o) list.push({ l: m.line, t: m.tok, n: m.n, w: m.tw, c: ctxAt(T, m.tok, m.n), p: o.k === 'E' ? { k: 'E', cat: o.cat, name: o.name } : { k: 'K', w: o.w, nk: o.nk, d: o.d, pre: o.pre } });
+    if (list.length) picks[id] = list; else delete picks[id];
+    savePicks(); await queuePick(m, o);
+    await redrawLine(m.line);
+    const nm = marks.find(x => x.line === m.line && x.tok === m.tok); if (nm) openMark(nm);
+    if (typeof showToast === 'function') showToast(o ? 'הבחירה נשמרה למקום הזה בספר.' : 'הבחירה בוטלה.');
+  }
+  // סימון מחדש של שורה אחת — בלי לגלול ובלי לרנדר את כל הפרק
+  async function redrawLine(line){
+    const old = text.querySelector('[data-i="' + line + '"]'); if (!old) return;
+    const src = pref('readerSrc', 'both'), hadH = marks.some(x => x.line === line && x.kind === 'H'), el = old.cloneNode(false);
+    marks = marks.filter(x => x.line !== line);
+    el.appendChild(cleanHTML(String(cur.lines[line]).replace(/<\/?h\d[^>]*>/gi, ''))); old.replaceWith(el);
+    await annotate(el, src !== 'kli', src !== 'eyes');
+    if (src !== 'eyes') await kliGlossAll(renderSeq);
+    if (hadH) await bridgeNames(renderSeq);
+    marks.sort((a, b) => a.line - b.line); drawList();
+  }
 
   // ---------- רשימת הערכים ----------
   const CAT_ORDER = ['people', 'places', 'amoraim', 'animal', 'flora', 'domem', 'beithamikdash', 'archaeology', 'bridge', 'kli'];
@@ -479,7 +616,7 @@
     hideTip();
     both.hidden = true; lastMark = m;
     if (m.kind === 'H') return wikiCard(m);
-    if (m.kind === 'K'){ const p = text.querySelector('[data-i="' + m.line + '"]'); MHKli.openCard(m.raw || m.word, p ? p.textContent.slice(0, 400) : ''); altStrip(m); return; }
+    if (m.kind === 'K'){ const p = text.querySelector('[data-i="' + m.line + '"]'); MHKli.openCard(m.raw || m.word, p ? p.textContent.slice(0, 400) : '', m.pick && { title: m.name, d: m.gloss, pre: m.pick.p.pre }).then(() => chooseBox(m)); altStrip(m); return; }
     if (typeof openEntryDetail === 'function') openEntryDetail(m.entry);
     // 7.12.0 (#1084): בלימוד ליד ספר — בראש כל כרטיס המדריך שהוא שייך אליו, לחיץ
     const inner = document.querySelector('#entryOverlay .entry-modal-inner') || (typeof entryModalInner !== 'undefined' ? entryModalInner : null);
@@ -487,7 +624,7 @@
       pl.innerHTML = '📚 מתוך המדריך: <a href="#">' + esc(m.catLabel || m.cat) + ' ›</a>';
       pl.querySelector('a').addEventListener('click', ev => { ev.preventDefault(); hide(); if (typeof openGuide === 'function') openGuide(m.cat, m.name); });
       inner.prepend(pl); }
-    bothStrip(m);
+    bothStrip(m); chooseBox(m);
   }
   // מילה שיש לה גם ערך בעינים למקרא וגם פירוש בלשון הקודש — שני ההסברים: הכרטיס, ומתחתיו פס עם פירוש המילה
   const both = document.createElement('div'); both.id = 'srBoth'; both.hidden = true; document.body.appendChild(both);
@@ -515,7 +652,8 @@
   text.addEventListener('mouseover', ev => {
     const a = ev.target.closest && ev.target.closest('a.sr-w'); if (!a) return;
     const m = markOf(a.dataset.k); if (!m || (m.kind === 'K' && !m.gloss && !m.none)) return;
-    tip.innerHTML = '<b>' + esc(m.name) + '</b><small>' + esc(m.catLabel) + (m.conf && m.conf !== 'ודאי' ? ' · ' + esc(m.conf) : '') + '</small><span>' + esc(shortOf(m)) + '</span>' + (m.kind === 'E' && m.kg ? '<small>🔤 לשון הקודש: ' + esc(String(m.kg.d).slice(0, 110)) + '</small>' : '');
+    tip.innerHTML = '<b>' + esc(m.name) + '</b><small>' + esc(m.catLabel) + (m.conf && m.conf !== 'ודאי' ? ' · ' + esc(m.conf) : '') + '</small><span>' + esc(shortOf(m)) + '</span>' + (m.kind === 'E' && m.kg ? '<small>🔤 לשון הקודש: ' + esc(String(m.kg.d).slice(0, 110)) + '</small>' : '')
+      + (m.kind === 'K' && !m.pick && m.kg && (m.kg.more || []).length ? '<small>או: ' + m.kg.more.map(x => esc(x.length > 60 ? x.slice(0, 58) + '…' : x)).join(' · ') + '</small><small>לבחירת הפירוש הנכון — לחצו על המילה</small>' : '');
     tip.hidden = false;
     const r = a.getBoundingClientRect(), tr = tip.getBoundingClientRect();
     let top = r.bottom + 6; if (top + tr.height > window.innerHeight - 8) top = r.top - tr.height - 6;
@@ -672,6 +810,7 @@
     frag.appendChild(mk('כפתור ״עינים למקרא״ בסרגל הקורא', 'toolbarMode', [['reader', 'פותח את הספר במצב קריאה עם הערכים'], ['identify', 'עמוד זיהוי (כמו פעם)']]));
     frag.appendChild(mk('מצב הקריאה — זיהוי מילים מ…', 'readerSrc', [['both', 'עינים למקרא + לשון הקודש'], ['eyes', 'עינים למקרא'], ['kli', 'לשון הקודש']]));
     frag.appendChild(mk('מצב הקריאה — זיהוי', 'readerExact', [['exact', 'מדויק (פירוש משוער מסומן ״לא ודאי״)'], ['full', 'מלא (ייתכנו טעויות)']]));
+    frag.appendChild(mk('מצב הקריאה — שליחת הפירושים שבחרתם למפתחים', 'picksSend', [['daily', 'פעם ביום'], ['each', 'אחרי כל בחירה'], ['off', 'לא לשלוח']]));
     frag.appendChild(mk('מצב הקריאה — חלונית הערכים', 'readerSide', [['left', 'משמאל'], ['right', 'מימין']]));
     row.after(frag);
   }

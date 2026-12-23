@@ -2447,3 +2447,9 @@ body:has(#talmudView.open) #hbFixedCredit { display: block; }
 /* 7.20.0 (#1111): השורה שהכרטיס שלה פתוח ליד הטבלה */
 .pv7-table tr.on > td { background: var(--color-primary-subtle); }
 #topPersonalBtn img { width: 1.6em; height: 1.6em; display: block; }
+
+/* 7.26.0 (#1178) — הורדת תמונה מהכרטיס */
+.img-dl-box { display: inline-flex; flex-direction: column; align-items: flex-start; max-width: 100%; }
+.img-dl { font: inherit; font-size: .8em; padding: .25em .6em; margin: .2em 0 .5em; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-primary); cursor: pointer; }
+.img-dl:hover { background: var(--color-surface-container); }
+.img-dl:disabled { opacity: .5; }
