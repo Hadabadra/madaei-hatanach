@@ -190,6 +190,15 @@ body.sr-open.sr-right.entry-side #entryModal { border-width: 0 0 0 1px; }
 .gt .c-img img { width: 4.5em; height: 4.5em; object-fit: cover; border-radius: var(--radius-md); display: block; }
 .gt .c-img .entry-card-img { width: auto; height: auto; margin: 0; background: none; }
 .gt small { display: block; color: var(--color-on-surface-dim); }
+/* 7.24.0 (#1180): מסך צר — כל ערך בשורה מלאה, זה מתחת לזה, במקום עמודות צרות */
+@media (max-width: 44em) {
+  .gt, .gt tbody { display: block; }
+  .gt thead { display: none; }
+  .gt tr.entry-card { display: block; padding: .7em .2em; border-bottom: 1px solid var(--color-outline-faint); }
+  .gt td, .gt .c-name, .gt .c-img, .gt .c-mod { display: block; width: auto; min-width: 0; border: 0; padding: .15em .4em; }
+  .gt td:empty { display: none; }
+  .gt .c-mod { color: var(--color-on-surface-dim); }
+}
 #kliPage { flex: 1; overflow-y: auto; }
 #kliFull[hidden], #kliOut[hidden] { display: none; }
 #kliOut { max-width: 48em; margin: 0 auto; padding: 1.4em 1em 4em; }
