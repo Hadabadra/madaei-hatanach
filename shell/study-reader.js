@@ -13,7 +13,6 @@
   const ls = { get(k, d){ try { const v = localStorage.getItem('mh.sr.' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
                set(k, v){ try { localStorage.setItem('mh.sr.' + k, JSON.stringify(v)); } catch(e){} } };
   const TOK_RE = () => new RegExp('[א-ת]' + HEB_POINT_SRC + '*(?:[א-ת]' + HEB_POINT_SRC + '*)*', 'g');
-  const KLI_STOP = new Set('של את על אל כי אשר לא הוא היא הם הן גם אם או עם כל זה זו זאת אין יש מה מי לו לה בו בה כן אלא רק עד אף כך כמו הנה ולא וכל וגם והוא'.split(' '));
 
   // ---------- מבנה ----------
   const view = document.createElement('div');
@@ -263,7 +262,7 @@
       const g = got.get(m.raw || m.word);
       const els = text.querySelectorAll('.sr-w[data-k="' + m.key + '"]');
       if (m.kind === 'K'){
-        if (g){ m.gloss = g.d; m.name = g.title; m.kg = g; if (g.guess){ m.conf = 'לא ודאי'; els.forEach(e => e.classList.add('sr-guess')); } } else els.forEach(e => e.classList.add('sr-none'));
+        if (g){ m.gloss = g.d; m.name = g.title; m.kg = g; if (g.guess){ m.conf = 'לא ודאי'; els.forEach(e => e.classList.add('sr-guess')); } } else { m.none = true; els.forEach(e => e.classList.add('sr-none')); }
       } else if (g && !g.guess){
         m.kg = g;
         if (ex && m.conf !== 'ודאי' && g.sure){ m.kind = 'K'; m.cat = 'kli'; m.catLabel = 'לשון הקודש'; m.gloss = g.d; m.name = g.title; els.forEach(e => { e.classList.remove('sr-E', 'sr-maybe'); e.classList.add('sr-K'); }); }
@@ -291,7 +290,7 @@
     if (useK){
       // 7.12.0 (#1084): כל מילה — לחיצה, בלי סימון. הפירוש נשאל מלשון הקודש בבת אחת אחרי הרינדור (kliGlossAll)
       toks.forEach((t, k) => {
-        if (cover[k] || t.w.length < 2 || KLI_STOP.has(t.w)) return;
+        if (cover[k] || t.w.length < 2 && t.w !== 'ר') return;   // 7.24.1: גם מילות הקישור (את, על, לו…) — עד אז דילגנו עליהן
         const mk = { key: 'K' + marks.length, kind: 'K', name: t.w, cat: 'kli', catLabel: 'לשון הקודש', gloss: null, word: t.w, raw: t.r, line };
         marks.push(mk); cover[k] = { mk, first: true, last: true };
       });
@@ -449,6 +448,7 @@
         + g.items.map(m => '<li><a href="#" data-k="' + m.key + '"><b>' + esc(m.name) + '</b>' + (m.word && m.word !== m.name ? ' <small>(' + esc(m.word) + ')</small>' : '') + '<span>' + esc(shortOf(m)) + '</span></a></li>').join('') + '</ul></section>'; }).join('');
   }
   function shortOf(m){
+    if (m.none) return 'אין פירוש. להוספת פירוש — לחצו על המילה.';
     if (m.kind === 'K' || m.kind === 'H') return String(m.gloss || '').slice(0, 110);
     const e = m.entry || {};
     let d = e.explanation || (e.methods && e.methods[0] && (e.methods[0].explanation || e.methods[0].modern)) || e.note || [e.role, e.dor, e.tribe, e.region].filter(Boolean).join(' · ') || '';
@@ -487,13 +487,13 @@
   }
   function onPick(ev){
     const a = ev.target.closest && ev.target.closest('a[data-k]'); if (!a) return;
-    ev.preventDefault(); if (a.classList.contains('sr-none')) return; const m = markOf(a.dataset.k); if (m) openMark(m);
+    ev.preventDefault(); const m = markOf(a.dataset.k); if (m) openMark(m);
   }
   text.addEventListener('click', onPick); list.addEventListener('click', onPick);
   function hideTip(){ tip.hidden = true; }
   text.addEventListener('mouseover', ev => {
-    const a = ev.target.closest && ev.target.closest('a.sr-w'); if (!a || a.classList.contains('sr-none')) return;
-    const m = markOf(a.dataset.k); if (!m || (m.kind === 'K' && !m.gloss)) return;
+    const a = ev.target.closest && ev.target.closest('a.sr-w'); if (!a) return;
+    const m = markOf(a.dataset.k); if (!m || (m.kind === 'K' && !m.gloss && !m.none)) return;
     tip.innerHTML = '<b>' + esc(m.name) + '</b><small>' + esc(m.catLabel) + (m.conf && m.conf !== 'ודאי' ? ' · ' + esc(m.conf) : '') + '</small><span>' + esc(shortOf(m)) + '</span>' + (m.kind === 'E' && m.kg ? '<small>🔤 לשון הקודש: ' + esc(String(m.kg.d).slice(0, 110)) + '</small>' : '');
     tip.hidden = false;
     const r = a.getBoundingClientRect(), tr = tip.getBoundingClientRect();
