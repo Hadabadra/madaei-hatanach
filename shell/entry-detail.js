@@ -910,7 +910,8 @@ function keepSourcesLast(container){
   const rank = el => el.matches('.entry-sources') ? 0 : el.matches('.missing-box') ? 1 : el.matches('.otz-actions') ? 3 : 2;
   const fix = () => {
     const tail = [...container.querySelectorAll(TAIL)].sort((a, b) => rank(a) - rank(b));
-    const cur = [...container.children].slice(-tail.length);
+    // 7.26.0: בלי שורת ״הערות עריכה״ — issueRefsLast מחזיק אותה אחרונה, ושני המשגיחים הזיזו זה את זה בלי סוף (התוסף נתקע)
+    const cur = [...container.children].filter(el => !el.matches('.entry-issue-refs')).slice(-tail.length);
     if (tail.length && tail.every((el, i) => cur[i] === el)) return;
     tail.forEach(el => container.appendChild(el));
   };

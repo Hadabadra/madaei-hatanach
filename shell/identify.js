@@ -658,7 +658,7 @@ function resolveHoreb(ctx, g){
     || /^[ובהלמש]{0,3}הר$/.test(prev)
     || ([...ww].some(w => HOREB_CUES.has(w)) && ![...ww].some(w => SWORD_CUES.has(w)));
   g.cands = g.cands.filter(c => isH(c) === sure);
-  if (sure) g.cands.forEach(c => { c.ambig = null; c.bonus = Math.max(c.bonus, 0.25); c.ev.push('חרב — ההר'); });
+  if (sure) g.cands.forEach(c => { c.ambig = null; c.bonus = Math.max(c.bonus, 0.85 - c.base); c.ev.push('חרב — ההר'); });
 }
 
 // #841 — שמות ספרים ופירושים שיש בהם שם של אדם (״מצודת דוד״) אינם האדם עצמו — מוסרים לפני הזיהוי

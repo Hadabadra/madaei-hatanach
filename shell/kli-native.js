@@ -53,7 +53,7 @@
     return {
       via: 'here',
       gloss: async (words, exact, aram) => words.map(x => { try { return KLI_API.gloss(x.w, x.r, exact, aram); } catch(e){ return null; } }),
-      card: async (w, raw) => KLI_API.card(w, raw), suggest: async q => KLI_API.suggest(q, 12)
+      card: async (w, raw) => KLI_API.card(w, raw), choices: async (w, raw, aram) => KLI_API.choices ? KLI_API.choices(w, raw, aram) : [], suggest: async q => KLI_API.suggest(q, 12)
     };
   }
   function loadHidden(){
@@ -65,7 +65,7 @@
       const timer = setTimeout(() => { if (!ok){ fr.remove(); rej(new Error('גם המטען הנסתר לא עלה')); } }, 45000);
       window.addEventListener('message', ev => {
         const m = ev.data; if (!m || !m.__mhKliRe || ev.source !== fr.contentWindow) return;
-        if (m.t === 'ready'){ ok = true; clearTimeout(timer); return res({ via: 'hidden', gloss: (words, exact, aram) => ask('gloss', { words, exact, aram }), card: (w, raw) => ask('card', { w, raw }), suggest: q => ask('suggest', { q }) }); }
+        if (m.t === 'ready'){ ok = true; clearTimeout(timer); return res({ via: 'hidden', gloss: (words, exact, aram) => ask('gloss', { words, exact, aram }), card: (w, raw) => ask('card', { w, raw }), choices: (w, raw, aram) => ask('choices', { w, raw, aram }), suggest: q => ask('suggest', { q }) }); }
         const p = pend.get(m.id); if (p){ pend.delete(m.id); m.err ? p.j(new Error(m.err)) : p.r(m.res); }
       });
       fr.src = 'shell/_kli-engine.html'; document.body.appendChild(fr);
@@ -82,7 +82,7 @@
   // ״בתנ״ך 3 פעמים; ראשון…״ או ״ל׳ + בין״ הם ספירה וניתוח ולא פירוש — לא מציגים אותם כפירוש קצר
   const isInfo = d => /בתנ["״]ך \d+ פעמים/.test(String(d || ''));
   const plain = d => String(d || '').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b) => b || a);
-  const clean = a => Array.isArray(a) ? a.map(g => !g || isInfo(g.d) ? null : Object.assign({}, g, { d: plain(g.d) })) : a;
+  const clean = a => Array.isArray(a) ? a.map(g => !g || isInfo(g.d) ? null : Object.assign({}, g, { d: plain(g.d) }, g.more ? { more: g.more.filter(x => !isInfo(x)).map(plain) } : {})) : a;
 
   // ---------- תצוגה ----------
   const strip = s => String(s || '').replace(HEB_POINT_RE, '');
@@ -128,24 +128,25 @@
     + '<div class="kli-acts"><button type="button" class="panel-btn" data-kli-retry>ניסיון נוסף</button><button type="button" class="panel-btn secondary" data-kli-rep="" data-err="' + h(e && e.message || e) + '">✉️ שליחת התקלה</button></div>';
 
   // הצגת מילה בתוך תיבה, עם חזרה למילה הקודמת. hist נשמר על התיבה עצמה
-  async function into(box, word, raw, keep){
+  // best — הפירוש שהקורא בחר למקום הזה (7.26.0): מוצג בראש הכרטיס במקום ברירת המחדל
+  async function into(box, word, raw, keep, best){
     const w = String(word || '').trim(); if (!w) return;
     const hist = box.__kliHist = keep ? (box.__kliHist || []) : [];
-    if (keep !== 'back' && (!hist.length || hist[hist.length - 1].w !== w)) hist.push({ w, raw: raw || '' });
+    if (keep !== 'back' && (!hist.length || hist[hist.length - 1].w !== w)) hist.push({ w, raw: raw || '', best });
     const seq = box.__kliSeq = (box.__kliSeq || 0) + 1;
     box.classList.add('kli-card'); box.__kliNow = { w, raw };
     if (!engine) box.innerHTML = '<h2>' + h(strip(w)) + '</h2><p class="panel-hint">טוען את לשון הקודש…</p>';
     let html;
-    try { const en = await ensure(); html = cardHTML(await en.card(w, raw || '')); } catch(e){ html = errHTML(e); }
+    try { const en = await ensure(); const c = await en.card(w, raw || ''); if (c && best){ c.best = best; (c.senses || []).forEach(s => { s.best = false; }); } html = cardHTML(c); } catch(e){ html = errHTML(e); }
     if (seq !== box.__kliSeq) return;
     box.innerHTML = (hist.length > 1 ? '<p class="sr-parent"><a href="#" data-kli-back>→ חזרה ל״' + h(strip(hist[hist.length - 2].w)) + '״</a></p>' : '') + html;
     const sc = box.closest('#entryModal') || (box === out && document.getElementById('kliPage')); if (sc) sc.scrollTop = 0;
   }
   // כרטיס המילה — באותה חלונית של כרטיסי הערכים (בצד במצב הקריאה ובתוצאות, חלון בעמוד הבית)
-  function openCard(word, raw){
+  function openCard(word, raw, best){
     const inner = document.getElementById('entryModalInner'), ov = document.getElementById('entryOverlay'); if (!inner || !ov) return;
     if (window.MHSidePanel) MHSidePanel.prepare();
-    ov.classList.add('open'); into(inner, word, raw);
+    ov.classList.add('open'); return into(inner, word, raw, false, best);
   }
   function openRef(ref){
     const m = String(ref).match(/^(.+?) ([א-ת]{1,3}) ([א-ת]{1,3})$/);
@@ -158,7 +159,7 @@
     if ('kliCard' in d) return openCard(d.kliCard, d.raw || '');
     if ('kliW' in d) return box ? into(box, d.kliW, '', true) : openCard(d.kliW);
     if ('kliFull' in d) return openPage(d.kliFull, '', '', true);
-    if ('kliBack' in d){ const hs = box.__kliHist || []; hs.pop(); const p = hs[hs.length - 1]; if (p) into(box, p.w, p.raw, 'back'); return; }
+    if ('kliBack' in d){ const hs = box.__kliHist || []; hs.pop(); const p = hs[hs.length - 1]; if (p) into(box, p.w, p.raw, 'back', p.best); return; }
     if ('kliRetry' in d){ const n = box.__kliNow; if (n) into(box, n.w, n.raw); return; }
     if ('kliRef' in d) return openRef(d.kliRef);
     if ('kliFind' in d){ if (window.Otzaria && Otzaria.call) Otzaria.call('reader.openSearchTab', { query: d.kliFind, autoSearch: true }).catch(() => {}); return; }
@@ -306,7 +307,8 @@
   if (typeof showResults === 'function'){ const o = showResults; window.showResults = showResults = function(m, text){ const r = o.apply(this, arguments); try { glossStrip(text); } catch(e){} return r; }; }
 
   window.MHKli = { ensure, openCard, openPage, closePage, glossStrip, into, state: () => page.classList.contains('open') ? { t: 'kli', m: tab, w: tab === 'word' ? word : '' } : null, restore: s => openPage(s.w || '', '', s.m || 'board'), get ready(){ return !!engine; }, get via(){ return engine && engine.via; },
-    gloss: (words, exact, aram) => ensure().then(e => e.gloss(words, exact, aram)).then(clean) };
+    gloss: (words, exact, aram) => ensure().then(e => e.gloss(words, exact, aram)).then(clean),
+    choices: (w, raw, aram) => ensure().then(e => e.choices(w, raw, aram)).then(a => (clean(a) || []).filter(Boolean)) };
   window.MHKliPage = openPage; window.openLeshonHakodesh = () => openPage('');
   const kc = document.getElementById('kliCard'); if (kc) kc.addEventListener('click', () => openPage(''));
 })();

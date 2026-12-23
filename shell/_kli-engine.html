@@ -35,6 +35,7 @@
     try {
       if (m.t === 'gloss') o.res = m.words.map(function(x){ return KLI_API.gloss(x.w, x.r, m.exact, m.aram); });
       else if (m.t === 'card') o.res = KLI_API.card(m.w, m.raw);
+      else if (m.t === 'choices') o.res = KLI_API.choices ? KLI_API.choices(m.w, m.raw, m.aram) : [];
       else if (m.t === 'suggest') o.res = KLI_API.suggest(m.q, 12);
     } catch (e) { o.err = String(e && e.message || e); }
     parent.postMessage(o, '*');
