@@ -295,7 +295,7 @@ async function wireEntryOtzariaActions(container, entry, catId){
     bar.appendChild(b);
   }
   // 5.9.0 — ״לשון הקודש״ (Hadabadra/KLI-MULON): פירוש ודקדוק לשם הערך. התוסף שם מקבל {word} ב-plugin.openOther
-  {
+  if (!window.MHKliPaused){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'panel-btn secondary';
     b.textContent = '📖 פירוש ודקדוק ב״לשון הקודש״';

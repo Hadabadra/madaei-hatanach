@@ -4,6 +4,8 @@
 # שימוש: tools/fetch-kli.sh [package.otzplugin]   (בלי ארגומנט — הגרסה האחרונה ב-Releases)
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# 7.26.1: כשלשון הקודש מושהה (shell/core.js) — הנתונים שלו אינם נארזים כלל
+if grep -q "^window.MHKliPaused = true" shell/core.js; then rm -rf kli; echo "לשון הקודש מושהה — kli/ לא נארז"; exit 0; fi
 tmp="$(mktemp -d)"
 if [[ $# -ge 1 ]]; then cp "$1" "$tmp/kli.zip"
 elif command -v gh >/dev/null && gh release download -R Hadabadra/KLI-MULON -p 'milon-klei-kodesh-*.otzplugin' -D "$tmp" --clobber 2>/dev/null; then mv "$tmp"/*.otzplugin "$tmp/kli.zip"

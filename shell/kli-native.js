@@ -71,7 +71,10 @@
       fr.src = 'shell/_kli-engine.html'; document.body.appendChild(fr);
     });
   }
+  const PAUSED_TXT = 'מושהה לבדיקה';
+  const pausedHTML = '<h2>לשון הקודש</h2><p><b>' + PAUSED_TXT + '</b></p><p class="mini-note">המילון ייפתח שוב כשתסתיים הבדיקה. שאר עינים למקרא עובד כרגיל.</p>';
   function ensure(){
+    if (window.MHKliPaused) return Promise.reject(new Error(PAUSED_TXT));
     if (engine) return Promise.resolve(engine);
     if (!loading) loading = loadHere().catch(e => { lastError = String(e.message || e); console.warn('madaei-hatanach: לשון הקודש', e); return loadHidden(); })
       .then(e => { engine = e; document.dispatchEvent(new CustomEvent('mh-kli-ready')); return e; })
@@ -146,7 +149,9 @@
   function openCard(word, raw, best){
     const inner = document.getElementById('entryModalInner'), ov = document.getElementById('entryOverlay'); if (!inner || !ov) return;
     if (window.MHSidePanel) MHSidePanel.prepare();
-    ov.classList.add('open'); return into(inner, word, raw, false, best);
+    ov.classList.add('open');
+    if (window.MHKliPaused){ inner.classList.remove('kli-card'); inner.innerHTML = pausedHTML; return Promise.resolve(); }
+    return into(inner, word, raw, false, best);
   }
   function openRef(ref){
     const m = String(ref).match(/^(.+?) ([א-ת]{1,3}) ([א-ת]{1,3})$/);
@@ -223,6 +228,7 @@
   }
   // t — לשונית; w — מילה. בלי שניהם: מבט כולל
   async function openPage(w, raw, t, forceFull){
+    if (window.MHKliPaused) return openCard('');
     if (window.StudyReader && StudyReader.isOpen()) StudyReader.hide();
     const ov = document.getElementById('entryOverlay'); if (ov) ov.classList.remove('open');
     page.classList.add('open'); drop.classList.remove('open');
@@ -282,7 +288,7 @@
       : '<div class="settings-row toggle-row"><div class="settings-row-title">' + h(p.t) + (p.s ? '<small class="set-sub">' + h(p.s) + '</small>' : '') + '</div><button type="button" role="switch" class="switch" aria-checked="' + p.v + '" aria-label="' + h(p.t) + '" data-kp="' + p.k + '"></button></div>').join('');
   }
   const det = document.getElementById('setKliDetails');
-  if (det){
+  if (det && !window.MHKliPaused){
     const box = document.getElementById('setKliPrefs');
     det.addEventListener('toggle', async () => { if (!det.open) return; if (!engine) box.innerHTML = '<p class="mini-note">טוען את לשון הקודש…</p>';
       try { await ensure(); box.innerHTML = engine.via === 'here' ? prefsHTML() : '<p class="mini-note">ההגדרות אינן זמינות בטעינה החלופית.</p>'; } catch(e){ box.innerHTML = '<p class="mini-note">לשון הקודש לא נטען: ' + h(e.message || e) + '</p>'; } });
@@ -293,6 +299,7 @@
   // ---------- פירוש קצר בעמוד הבית ובתוצאות הזיהוי ----------
   // עד ארבע מילים — פירוש לכל אחת, בראש תוצאות הזיהוי; פסוק שלם — רק הזיהויים (המילים נפתחות במצב הקריאה)
   async function glossStrip(selected){
+    if (window.MHKliPaused) return;
     const host = document.getElementById('resultsList'); if (!host || !host.parentNode) return;
     let el = document.getElementById('kliStrip');
     if (!el){ el = document.createElement('div'); el.id = 'kliStrip'; host.parentNode.insertBefore(el, host); }
@@ -310,5 +317,9 @@
     gloss: (words, exact, aram) => ensure().then(e => e.gloss(words, exact, aram)).then(clean),
     choices: (w, raw, aram) => ensure().then(e => e.choices(w, raw, aram)).then(a => (clean(a) || []).filter(Boolean)) };
   window.MHKliPage = openPage; window.openLeshonHakodesh = () => openPage('');
-  const kc = document.getElementById('kliCard'); if (kc) kc.addEventListener('click', () => openPage(''));
+  const kc = document.getElementById('kliCard'); if (kc){
+    kc.addEventListener('click', () => openPage(''));
+    if (window.MHKliPaused){ kc.setAttribute('aria-disabled', 'true'); kc.style.opacity = '0.55'; kc.querySelector('.label').textContent = 'לשון הקודש — ' + PAUSED_TXT; }
+  }
+  const sg = document.getElementById('setKliGroup'); if (sg && window.MHKliPaused) sg.querySelector('.set-card').innerHTML = '<p class="set-note">' + PAUSED_TXT + '</p>';
 })();
