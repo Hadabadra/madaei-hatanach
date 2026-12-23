@@ -1,8 +1,8 @@
-// 7.16.0 (#1123) — לשון הקודש כחלק מעינים למקרא עצמו: בלי מסגרת ובלי ניווט לעמוד אחר (שניהם נכשלו באוצריא).
+// 7.16.0 (#1123) — קונקורדנציה כחלק מעינים למקרא עצמו: בלי מסגרת ובלי ניווט לעמוד אחר (שניהם נכשלו באוצריא).
 // הנתונים והמנוע של KLI-MULON (kli/, מחולצים בזמן האריזה — tools/fetch-kli.sh) נטענים כסקריפטים רגילים לתוך
 // המסמך הזה, רק כשצריך אותם; המנוע (KLI_ENGINE) רץ על מסמך מנותק ולא נוגע בעמוד. התצוגה כולה כאן, בעיצוב של עינים:
-//   כרטיס מילה (בחלונית הכרטיס הרגילה) · פירוש קצר במצב הקריאה · פירוש בעמוד הבית ובתוצאות הזיהוי · עמוד ״לשון הקודש״.
-// 7.21.0 (#1135): עמוד ״לשון הקודש״ הוא הממשק המלא של התוסף — אותו קוד (js/app.js ואחיו), ב-Shadow DOM בתוך #kliPage
+//   כרטיס מילה (בחלונית הכרטיס הרגילה) · פירוש קצר במצב הקריאה · פירוש בעמוד הבית ובתוצאות הזיהוי · עמוד ״קונקורדנציה״.
+// 7.21.0 (#1135): עמוד ״קונקורדנציה״ הוא הממשק המלא של התוסף — אותו קוד (js/app.js ואחיו), ב-Shadow DOM בתוך #kliPage
 //   (js/host.js של KLI-MULON), עם הצבעים והגופנים של עינים (kli/eyes.css — tools/kli-css.js, ומעליו shell/kli-eyes.css).
 // גיבוי: אם הדפדפן מסרב לסקריפט שנוסף בזמן ריצה — אותו מנוע נטען במטען נסתר (shell/_kli-engine.html), בדיוק
 // בדרך שבה נטענים נתוני המדריכים (loadGuideData), והתשובות חוזרות בהודעה. התצוגה זהה בשני המקרים.
@@ -23,7 +23,7 @@
       document.head.appendChild(s);
     });
   }
-  // הקריאות של לשון הקודש לאוצריא יוצאות בשם עינים. פתיחת ״עינים למקרא״ — כאן במקום, בלי לפתוח תוסף
+  // הקריאות של קונקורדנציה לאוצריא יוצאות בשם עינים. פתיחת ״עינים למקרא״ — כאן במקום, בלי לפתוח תוסף
   async function hostCall(m, p){
     if (m === 'plugin.openOther' && p && /madaeihatanach/.test(p.pluginId || '')){
       const a = p.param || {}; closePage(); return { success: typeof openSection === 'function' && !!openSection(a.section, a.term, a.entry) };
@@ -58,7 +58,7 @@
   }
   function loadHidden(){
     return new Promise((res, rej) => {
-      const fr = document.createElement('iframe'); fr.style.display = 'none'; fr.title = 'מנוע לשון הקודש';
+      const fr = document.createElement('iframe'); fr.style.display = 'none'; fr.title = 'מנוע קונקורדנציה';
       const pend = new Map(); let seq = 0, ok = false;
       const ask = (t, o) => new Promise((r, j) => { const id = ++seq; pend.set(id, { r, j }); fr.contentWindow.postMessage(Object.assign({ __mhKli: 1, id, t }, o), '*');
         setTimeout(() => { if (pend.delete(id)) j(new Error('המנוע לא ענה')); }, 25000); });
@@ -72,11 +72,11 @@
     });
   }
   const PAUSED_TXT = 'מושהה לבדיקה';
-  const pausedHTML = '<h2>לשון הקודש</h2><p><b>' + PAUSED_TXT + '</b></p><p class="mini-note">המילון ייפתח שוב כשתסתיים הבדיקה. שאר עינים למקרא עובד כרגיל.</p>';
+  const pausedHTML = '<h2>קונקורדנציה</h2><p><b>' + PAUSED_TXT + '</b></p><p class="mini-note">המילון ייפתח שוב כשתסתיים הבדיקה. שאר עינים למקרא עובד כרגיל.</p>';
   function ensure(){
     if (window.MHKliPaused) return Promise.reject(new Error(PAUSED_TXT));
     if (engine) return Promise.resolve(engine);
-    if (!loading) loading = loadHere().catch(e => { lastError = String(e.message || e); console.warn('madaei-hatanach: לשון הקודש', e); return loadHidden(); })
+    if (!loading) loading = loadHere().catch(e => { lastError = String(e.message || e); console.warn('madaei-hatanach: קונקורדנציה', e); return loadHidden(); })
       .then(e => { engine = e; document.dispatchEvent(new CustomEvent('mh-kli-ready')); return e; })
       .catch(e => { lastError += ' · ' + String(e.message || e); loading = null; throw new Error(lastError); });
     return loading;
@@ -102,8 +102,8 @@
     if (!c) return '<p class="panel-hint">לא התקבלה מילה.</p>';
     const b = c.best && !isInfo(c.best.d) ? c.best : null, ns = s => String(s || '').trim();
     const sub = [c.lang ? (c.lang === 'ארמית' ? 'ארמית' : 'מילה לועזית (' + c.lang + ')') : '', c.root ? 'שורש ' + c.root.root + (c.root.sure ? '' : ' (משוער)') : '', c.root && c.root.binyan ? c.root.binyan : ''].filter(Boolean).join(' · ');
-    let out = '<h2>' + h(c.title) + '</h2><div class="entry-sub">לשון הקודש' + (sub ? ' · ' + h(sub) : '') + '</div>'
-      + '<p class="kli-full"><button type="button" class="panel-btn secondary" data-kli-full="' + h(c.title) + '">לערך המלא בלשון הקודש</button></p>';
+    let out = '<h2>' + h(c.title) + '</h2><div class="entry-sub">קונקורדנציה' + (sub ? ' · ' + h(sub) : '') + '</div>'
+      + '<p class="kli-full"><button type="button" class="panel-btn secondary" data-kli-full="' + h(c.title) + '">לערך המלא בקונקורדנציה</button></p>';
     if (b) out += '<div class="kli-best"><b>הפירוש הקצר:</b> ' + (b.pre ? '<small>(' + h(b.pre) + '׳ + ' + h(b.title) + ')</small> ' : '') + def(b.d) + '</div>';
     const rest = c.senses.filter(s => !isInfo(s.d)).filter(s => !b || ns(s.d) !== ns(b.d));
     if (!b && !rest.length && !c.min) out += '<p><b>אין פירוש למילה הזאת.</b> <button type="button" class="panel-btn" data-kli-rep="' + h(c.title) + '">➕ להוספת פירוש</button></p>';   // 7.24.1
@@ -124,10 +124,10 @@
     out += '<div class="kli-acts"><button type="button" class="panel-btn secondary" data-kli-find="' + h(c.title) + '">🔎 חיפוש בספרייה</button>'
       + '<button type="button" class="panel-btn secondary" data-kli-eyes="' + h(c.title) + '">👁 זיהוי בעינים למקרא</button>'
       + '<button type="button" class="panel-btn secondary" data-kli-rep="' + h(c.title) + '">🚩 טעות בפירוש / הוספת פירוש</button></div>'
-      + '<p class="mini-note">הפירושים מתוך ״לשון הקודש״. זיהוי השורש והבניין אוטומטי ועלול לטעות.</p>';
+      + '<p class="mini-note">הפירושים מתוך ״קונקורדנציה״. זיהוי השורש והבניין אוטומטי ועלול לטעות.</p>';
     return out;
   }
-  const errHTML = e => '<h2>לשון הקודש</h2><p>המילון לא נטען. אפשר לנסות שוב, או לשלוח לנו את פרטי התקלה.</p><p class="mini-note">' + h(e && e.message || e) + '</p>'
+  const errHTML = e => '<h2>קונקורדנציה</h2><p>המילון לא נטען. אפשר לנסות שוב, או לשלוח לנו את פרטי התקלה.</p><p class="mini-note">' + h(e && e.message || e) + '</p>'
     + '<div class="kli-acts"><button type="button" class="panel-btn" data-kli-retry>ניסיון נוסף</button><button type="button" class="panel-btn secondary" data-kli-rep="" data-err="' + h(e && e.message || e) + '">✉️ שליחת התקלה</button></div>';
 
   // הצגת מילה בתוך תיבה, עם חזרה למילה הקודמת. hist נשמר על התיבה עצמה
@@ -138,7 +138,7 @@
     if (keep !== 'back' && (!hist.length || hist[hist.length - 1].w !== w)) hist.push({ w, raw: raw || '', best });
     const seq = box.__kliSeq = (box.__kliSeq || 0) + 1;
     box.classList.add('kli-card'); box.__kliNow = { w, raw };
-    if (!engine) box.innerHTML = '<h2>' + h(strip(w)) + '</h2><p class="panel-hint">טוען את לשון הקודש…</p>';
+    if (!engine) box.innerHTML = '<h2>' + h(strip(w)) + '</h2><p class="panel-hint">טוען את קונקורדנציה…</p>';
     let html;
     try { const en = await ensure(); const c = await en.card(w, raw || ''); if (c && best){ c.best = best; (c.senses || []).forEach(s => { s.best = false; }); } html = cardHTML(c); } catch(e){ html = errHTML(e); }
     if (seq !== box.__kliSeq) return;
@@ -169,28 +169,28 @@
     if ('kliRef' in d) return openRef(d.kliRef);
     if ('kliFind' in d){ if (window.Otzaria && Otzaria.call) Otzaria.call('reader.openSearchTab', { query: d.kliFind, autoSearch: true }).catch(() => {}); return; }
     if ('kliEyes' in d){ identifyWithLiveContext(d.kliEyes, { includePossible: true }).then(m => { if (box && box.id === 'entryModalInner') document.getElementById('entryOverlay').classList.remove('open'); if (window.StudyReader && StudyReader.isOpen()) StudyReader.hide(); closePage(); showResults(m, d.kliEyes); }); return; }
-    if ('kliRep' in d) openReportPanel({ kind: d.err ? 'באג בקוד' : 'טעות בתוכן', title: d.err ? 'לשון הקודש לא נטען' : 'לשון הקודש: ״' + d.kliRep + '״', details: d.err ? 'פרטי התקלה: ' + d.err + '\n' : 'מה הטעות, או הפירוש שכדאי להוסיף (ואם אפשר — המקור):\n' });
+    if ('kliRep' in d) openReportPanel({ kind: d.err ? 'באג בקוד' : 'טעות בתוכן', title: d.err ? 'קונקורדנציה לא נטען' : 'קונקורדנציה: ״' + d.kliRep + '״', details: d.err ? 'פרטי התקלה: ' + d.err + '\n' : 'מה הטעות, או הפירוש שכדאי להוסיף (ואם אפשר — המקור):\n' });
   });
   document.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('[data-kli-w],[data-kli-ref]')){ ev.preventDefault(); ev.target.click(); } });
 
-  // ---------- עמוד ״לשון הקודש״ (7.23.0, #1149) ----------
-  // הסרגל, הלשוניות, החיפוש, ההגדרות והאודות — של עינים; מלשון הקודש נשאב רק התוכן.
+  // ---------- עמוד ״קונקורדנציה״ (7.23.0, #1149) ----------
+  // הסרגל, הלשוניות, החיפוש, ההגדרות והאודות — של עינים; מקונקורדנציה נשאב רק התוכן.
   // ״מבט כולל״ (board) — עמודות מקבילות: מילים, לועזיות, נרדפות וכללי הדקדוק, מצוירות כאן מנתונים (KLI_API.board).
-  const TABS = [['board', 'מבט כולל'], ['word', 'מילים'], ['root', 'שורשים'], ['syn', 'נרדפות'], ['loaz', 'לועזיות'], ['rules', 'כללי הדקדוק'], ['books', 'ספרי דקדוק'], ['nth', 'כלים'], ['fav', 'מועדפים והיסטוריה']];
+  const TABS = [['board', 'מבט כולל'], ['word', 'מילים'], ['root', 'שורשים'], ['syn', 'נרדפות'], ['rules', 'כללי הדקדוק'], ['nth', 'כלים'], ['fav', 'מועדפים והיסטוריה']];
   const TAB_OF = { all: 'word', hist: 'fav', audio: 'rules', terms: 'rules', taam: 'rules', pr: 'nth' /* 7.24.0 (#1171): התרגול — תת־לשונית בתוך ״כלים״ */ };
   const PH = { board: 'חיפוש בכל העמודות: מילה, שורש או נושא בדקדוק…', root: 'שורש…', syn: 'מילה — והנרדפות שלה…', loaz: 'מילה לועזית…', nth: 'משפט או פסוק לניתוח…' };
   const LETTERS = [...'אבגדהוזחטיכלמנסעפצקרשת'];
   const page = document.createElement('div'); page.id = 'kliView';
-  page.innerHTML = '<div id="kliBar"><span id="kliTitle">לשון הקודש</span>'
-    + '<div id="kliSearch"><input type="search" id="kliQ" autocomplete="off" spellcheck="false" aria-label="חיפוש בלשון הקודש"><button type="button" id="kliIn" aria-pressed="false" title="חיפוש גם בתוך הפירושים">גם בפירושים</button><div id="kliDrop" class="hs-drop"></div></div>'
-    + '<nav id="kliTabs" aria-label="לשון הקודש">' + TABS.map(t => '<button type="button" data-kt="' + t[0] + '">' + t[1] + '</button>').join('') + '</nav>'
-    + '<button type="button" class="tool-btn" id="kliSet" title="הגדרות לשון הקודש" aria-label="הגדרות לשון הקודש">⚙️</button>'
+  page.innerHTML = '<div id="kliBar"><span id="kliTitle">קונקורדנציה</span>'
+    + '<div id="kliSearch"><input type="search" id="kliQ" autocomplete="off" spellcheck="false" aria-label="חיפוש בקונקורדנציה"><button type="button" id="kliIn" aria-pressed="false" title="חיפוש גם בתוך הפירושים">גם בפירושים</button><div id="kliDrop" class="hs-drop"></div></div>'
+    + '<nav id="kliTabs" aria-label="קונקורדנציה">' + TABS.map(t => '<button type="button" data-kt="' + t[0] + '">' + t[1] + '</button>').join('') + '</nav>'
+    + '<button type="button" class="tool-btn" id="kliSet" title="הגדרות קונקורדנציה" aria-label="הגדרות קונקורדנציה">⚙️</button>'
     + '<button type="button" class="tool-btn" id="kliMsg" title="פנייה למפתח" aria-label="פנייה למפתח">✉️</button></div>'
     + '<div id="kliPage"><div id="kliFull" hidden></div><div id="kliBoard" hidden></div><div id="kliOut" class="result-row-detail"></div></div>';
   document.body.appendChild(page);
   const $k = s => page.querySelector(s), full = $k('#kliFull'), q = $k('#kliQ'), drop = $k('#kliDrop'), out = $k('#kliOut'), brd = $k('#kliBoard'), tabsEl = $k('#kliTabs'), inBtn = $k('#kliIn');
   const intro = () => { out.classList.remove('kli-card'); out.__kliHist = []; out.innerHTML = '<div class="kli-intro"><h2>פירוש המילים</h2><p>כתבו מילה למעלה — כפי שהיא בספר, גם עם אותיות השימוש — ויוצגו כאן הפירוש, השורש, הניתוח והמילים הקרובות.</p><p class="co-list">' + ['אולם', 'אפוד', 'ויזד', 'טרקלין', 'רש״י'].map(w => '<span class="co-link" role="button" tabindex="0" data-kli-try="' + h(w) + '">' + h(w) + '</span>').join(' ') + '</p></div>'; };
-  // הגדרות ← ״עמוד לשון הקודש״: eyes / orig — שני העיצובים; cards — עמוד כרטיסי המילים שהיה עד 7.20
+  // הגדרות ← ״עמוד קונקורדנציה״: eyes / orig — שני העיצובים; cards — עמוד כרטיסי המילים שהיה עד 7.20
   const view = () => (typeof uiPrefs !== 'undefined' && uiPrefs.kliView) || 'eyes';
   function applyLook(){
     const el = KLI_ENGINE.doc.documentElement, orig = view() === 'orig';
@@ -221,7 +221,6 @@
     const item = (w, sub, d) => '<button type="button" class="kb-row" data-kli-w="' + h(w) + '"><b>' + h(w) + '</b>' + (sub ? ' <i>' + h(sub) + '</i>' : '') + (d ? '<span>' + h(d) + '</span>' : '') + '</button>';
     brd.innerHTML = '<div class="kb-letters" role="group" aria-label="אות">' + LETTERS.map(l => '<button type="button" data-kb-l="' + l + '" class="' + (!v && l === letter ? 'on' : '') + '">' + l + '</button>').join('') + '</div><div class="kb-cols">'
       + col('word', 'מילים', b.words, x => item(x.w, '', x.d), 'אין מילה כזאת. נסו צורה אחרת.')
-      + col('loaz', 'לועזיות', b.loaz, x => item(x.w, x.lang, x.d), 'אין מילה לועזית שמתחילה כך.')
       + col('syn', 'נרדפות', b.syn, x => '<div class="kb-row kb-syn"><b data-kli-w="' + h(x.w) + '" role="button" tabindex="0">' + h(x.w) + '</b><span>' + x.a.map(w => link(w)).join(' ') + '</span></div>', 'אין נרדפות למילה כזאת.')
       + col('rules', 'כללי הדקדוק', b.rules, x => '<button type="button" class="kb-row" data-kb-rule="' + h(x.full) + '"><b>' + h(x.t) + '</b>' + (x.d ? '<span>' + h(x.d) + '</span>' : '') + '</button>', 'אין כלל שמזכיר את המילה.') + '</div>';
     P.scrollTop = 0;
@@ -233,7 +232,7 @@
     const ov = document.getElementById('entryOverlay'); if (ov) ov.classList.remove('open');
     page.classList.add('open'); drop.classList.remove('open');
     const seq = ++seqP; word = w || ''; mark(w ? 'word' : t || 'board');
-    if (!engine){ show('cards'); out.classList.remove('kli-card'); out.innerHTML = '<div class="kli-intro"><p class="mini-note">טוען את לשון הקודש…</p></div>'; }
+    if (!engine){ show('cards'); out.classList.remove('kli-card'); out.innerHTML = '<div class="kli-intro"><p class="mini-note">טוען את קונקורדנציה…</p></div>'; }
     try { const en = await ensure(); if (en.via === 'here' && (forceFull || mode() === 'full')) await ensurePage(); } catch(e){ show('cards'); out.innerHTML = errHTML(e); return; }
     if (seq !== seqP) return;
     if (engine.via === 'here' && (forceFull || mode() === 'full')){
@@ -257,10 +256,10 @@
     else if ('kbRule' in d){ word = ''; document.getElementById('entryOverlay').classList.remove('open'); show('full'); mark('rules'); KLI_API.rule(d.kbRule); }
     else go(d.kliTry);
   });
-  $k('#kliMsg').addEventListener('click', () => openReportPanel({ autoTitle: 'לשון הקודש — ' }));
+  $k('#kliMsg').addEventListener('click', () => openReportPanel({ autoTitle: 'קונקורדנציה — ' }));
   $k('#kliSet').addEventListener('click', () => { closePage(); openSettings(); const g = document.getElementById('setKliGroup'), dt = document.getElementById('setKliDetails'); if (dt) dt.open = true; if (g) setTimeout(() => g.scrollIntoView({ block: 'start' }), 80); });
   inBtn.addEventListener('click', () => { const b = KLI_ENGINE.doc.querySelector('#indefs'); innerQ().value = q.value; b.click(); inBtn.setAttribute('aria-pressed', b.getAttribute('aria-pressed')); });
-  // החיפוש: במבט הכולל — מסנן את ארבע העמודות; בשאר הלשוניות — מועבר לחיפוש של לשון הקודש, עם אותן הצעות
+  // החיפוש: במבט הכולל — מסנן את ארבע העמודות; בשאר הלשוניות — מועבר לחיפוש של קונקורדנציה, עם אותן הצעות
   let tm = null, qs = 0;
   q.addEventListener('input', () => {
     clearTimeout(tm);
@@ -281,7 +280,7 @@
   q.addEventListener('blur', () => setTimeout(() => { if (engine && engine.via === 'here' && !full.hidden){ const s = KLI_ENGINE.doc.querySelector('#sug'); if (s) s.classList.add('hid'); } }, 250));
   drop.addEventListener('click', ev => { const r = ev.target.closest('.hs-row'); if (r) go(r.dataset.w); });
 
-  // ---------- הגדרות לשון הקודש — בתוך ההגדרות של עינים ----------
+  // ---------- הגדרות קונקורדנציה — בתוך ההגדרות של עינים ----------
   function prefsHTML(){
     return KLI_API.prefs().map(p => p.o
       ? '<div class="settings-row"><div class="field-label">' + h(p.t) + '</div><div class="set-opts">' + p.o.map(o => '<button type="button" class="set-opt' + (String(o[0]) === String(p.v) ? ' active' : '') + '" data-kp="' + p.k + '" data-val="' + o[0] + '">' + h(o[1]) + '</button>').join('') + '</div></div>'
@@ -290,8 +289,8 @@
   const det = document.getElementById('setKliDetails');
   if (det && !window.MHKliPaused){
     const box = document.getElementById('setKliPrefs');
-    det.addEventListener('toggle', async () => { if (!det.open) return; if (!engine) box.innerHTML = '<p class="mini-note">טוען את לשון הקודש…</p>';
-      try { await ensure(); box.innerHTML = engine.via === 'here' ? prefsHTML() : '<p class="mini-note">ההגדרות אינן זמינות בטעינה החלופית.</p>'; } catch(e){ box.innerHTML = '<p class="mini-note">לשון הקודש לא נטען: ' + h(e.message || e) + '</p>'; } });
+    det.addEventListener('toggle', async () => { if (!det.open) return; if (!engine) box.innerHTML = '<p class="mini-note">טוען את קונקורדנציה…</p>';
+      try { await ensure(); box.innerHTML = engine.via === 'here' ? prefsHTML() : '<p class="mini-note">ההגדרות אינן זמינות בטעינה החלופית.</p>'; } catch(e){ box.innerHTML = '<p class="mini-note">קונקורדנציה לא נטען: ' + h(e.message || e) + '</p>'; } });
     box.addEventListener('click', ev => { const b = ev.target.closest('[data-kp]'); if (!b) return; const k = b.dataset.kp;
       KLI_API.setPref(k, 'val' in b.dataset ? b.dataset.val : b.getAttribute('aria-checked') !== 'true'); const st = box.scrollTop; box.innerHTML = prefsHTML(); box.scrollTop = st; });
   }
@@ -305,11 +304,11 @@
     if (!el){ el = document.createElement('div'); el.id = 'kliStrip'; host.parentNode.insertBefore(el, host); }
     const raw = (String(selected || '').match(new RegExp('[א-ת]' + HEB_POINT_SRC + '*(?:["״׳\']?[א-ת]' + HEB_POINT_SRC + '*)*', 'g')) || []);
     const seq = el.__s = (el.__s || 0) + 1; el.innerHTML = ''; el.hidden = !raw.length || raw.length > 4; if (el.hidden) return;
-    el.innerHTML = '<span class="mini-note">לשון הקודש — מחפש פירוש…</span>';
-    let r; try { r = await MHKli.gloss(raw.map(w => ({ w: strip(w), r: w })), false, false); } catch(e){ if (seq === el.__s) el.innerHTML = '<span class="mini-note">לשון הקודש לא נטען: ' + h(e.message || e) + '</span>'; return; }
+    el.innerHTML = '<span class="mini-note">קונקורדנציה — מחפש פירוש…</span>';
+    let r; try { r = await MHKli.gloss(raw.map(w => ({ w: strip(w), r: w })), false, false); } catch(e){ if (seq === el.__s) el.innerHTML = '<span class="mini-note">קונקורדנציה לא נטען: ' + h(e.message || e) + '</span>'; return; }
     if (seq !== el.__s) return;
     const rows = raw.map((w, i) => r[i] ? '<div class="kli-row"><b>' + h(w) + '</b><span>' + def(r[i].d) + '</span><button type="button" class="panel-btn secondary" data-kli-card="' + h(strip(w)) + '" data-raw="' + h(selected) + '">לפירוש המלא</button></div>' : '').join('');
-    el.innerHTML = rows ? '<div class="field-label">פירוש המילה — לשון הקודש</div>' + rows : ''; el.hidden = !rows;
+    el.innerHTML = rows ? '<div class="field-label">פירוש המילה — קונקורדנציה</div>' + rows : ''; el.hidden = !rows;
   }
   if (typeof showResults === 'function'){ const o = showResults; window.showResults = showResults = function(m, text){ const r = o.apply(this, arguments); try { glossStrip(text); } catch(e){} return r; }; }
 
@@ -319,7 +318,7 @@
   window.MHKliPage = openPage; window.openLeshonHakodesh = () => openPage('');
   const kc = document.getElementById('kliCard'); if (kc){
     kc.addEventListener('click', () => openPage(''));
-    if (window.MHKliPaused){ kc.setAttribute('aria-disabled', 'true'); kc.style.opacity = '0.55'; kc.querySelector('.label').textContent = 'לשון הקודש — ' + PAUSED_TXT; }
+    if (window.MHKliPaused){ kc.setAttribute('aria-disabled', 'true'); kc.style.opacity = '0.55'; kc.querySelector('.label').textContent = 'קונקורדנציה — ' + PAUSED_TXT; }
   }
   const sg = document.getElementById('setKliGroup'); if (sg && window.MHKliPaused) sg.querySelector('.set-card').innerHTML = '<p class="set-note">' + PAUSED_TXT + '</p>';
 })();

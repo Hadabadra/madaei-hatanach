@@ -294,14 +294,14 @@ async function wireEntryOtzariaActions(container, entry, catId){
     b.addEventListener('click', () => openSourcesInWorkspace(entry, refs));
     bar.appendChild(b);
   }
-  // 5.9.0 — ״לשון הקודש״ (Hadabadra/KLI-MULON): פירוש ודקדוק לשם הערך. התוסף שם מקבל {word} ב-plugin.openOther
+  // 5.9.0 — ״קונקורדנציה״ (Hadabadra/KLI-MULON): פירוש ודקדוק לשם הערך. התוסף שם מקבל {word} ב-plugin.openOther
   if (!window.MHKliPaused){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'panel-btn secondary';
-    b.textContent = '📖 פירוש ודקדוק ב״לשון הקודש״';
-    b.title = 'לשון הקודש ארוז בתוך עינים למקרא — נפתח כאן, גם בלי התוסף (שורש, פירוש, דקדוק)';
+    b.textContent = '📖 פירוש ודקדוק ב״קונקורדנציה״';
+    b.title = 'קונקורדנציה ארוז בתוך עינים למקרא — נפתח כאן, גם בלי התוסף (שורש, פירוש, דקדוק)';
     const word = String(entry.name).replace(/\s*\(.*\)\s*$/, '').trim();
-    b.addEventListener('click', () => {   // 7.15.0 (#1118): בלי תלות בתוסף לשון הקודש
+    b.addEventListener('click', () => {   // 7.15.0 (#1118): בלי תלות בתוסף קונקורדנציה
       if (window.MHKliPage) return MHKliPage(word);
       Otzaria.call('plugin.openOther', { pluginId: 'milon-klei-kodesh', param: { word: word, source: PLUGIN_DISPLAY_NAME } })
         .then(r => { if (r && r.success === false) throw r; })
@@ -486,7 +486,7 @@ const STORE_PLUGINS = {
   marot:   { id: 'io.github.yehudaplus.marot-torah', name: 'מראות תורה', store: '6b05ad174b9f41b9c7e71a9c' },
   gevulot: { id: 'com.natanel26.gvulot-haaretz', name: 'גבולות הארץ', store: '6a73df35f839853ad1436c4e' },
   temple:  { id: 'com.beit-hamikdash.rishon-3d-model', name: 'בית המקדש', store: '6ae7d6d59f8b919ec601bb14' },
-  leshon:  { id: 'milon-klei-kodesh', name: 'לשון הקודש', store: '6ade7923afc55cf35f057cf1' },
+  leshon:  { id: 'milon-klei-kodesh', name: 'קונקורדנציה', store: '6ade7923afc55cf35f057cf1' },
   kidush:  { id: 'com.otzaria.kidush-hachodesh', name: 'קידוש החודש', store: '6a313ffbb3f53b688248fa40' },
   mikvaot: { id: 'com.hadabadra.mikvaot', name: 'מקוואות', store: '6ad9c9c92917198d739939b7' },   // #821
   mevoot:  { id: 'com.dantheman.mevoot-shas', name: 'מבואות הש״ס', store: '6ad523b80cdf81fe86357607' },

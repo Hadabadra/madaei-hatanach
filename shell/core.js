@@ -5,9 +5,9 @@
 // שכבת ניתוב + זיהוי אחיד לעינים למקרא.
 // כל מדריך נשאר קובץ עצמאי לגמרי (guides/<cat>/...) — הקובץ הזה רק קורא להם.
 
-// 7.26.1: לשון הקודש מושהה לבדיקת תוכן. true — כל הכניסות חסומות, והנתונים (kli/) אינם נארזים (tools/fetch-kli.sh).
-// להחזרה: false.
-window.MHKliPaused = true;
+// 7.27.0 (#1233): במקום לשון הקודש (מושהה לבדיקת תוכן) — ״קונקורדנציה״, רק מילים מן התנ״ך (tools/fetch-kli.sh).
+// true — כל הכניסות חסומות והנתונים (kli/) אינם נארזים.
+window.MHKliPaused = false;
 
 const MENU_ITEM_ID = 'madaei-hatanach-identify';
 const TOOLBAR_ITEM_ID = 'madaei-hatanach-open';   // manifest: contributes.startup.toolbarItems
