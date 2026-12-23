@@ -8,10 +8,8 @@ cd "$(dirname "$0")/.."
 if grep -q "^window.MHKliPaused = true" shell/core.js; then rm -rf kli; echo "לשון הקודש מושהה — kli/ לא נארז"; exit 0; fi
 tmp="$(mktemp -d)"
 if [[ $# -ge 1 ]]; then cp "$1" "$tmp/kli.zip"
-elif command -v gh >/dev/null && gh release download -R Hadabadra/KLI-MULON -p 'milon-klei-kodesh-*.otzplugin' -D "$tmp" --clobber 2>/dev/null; then mv "$tmp"/*.otzplugin "$tmp/kli.zip"
-else
-  url="$(curl -fsSL https://api.github.com/repos/Hadabadra/KLI-MULON/releases/latest | grep -o '"browser_download_url": *"[^"]*milon-klei-kodesh-[^"]*\.otzplugin"' | head -1 | sed 's/.*"\(http[^"]*\)"/\1/')"
-  curl -fsSL "$url" -o "$tmp/kli.zip"
+else   # 7.27.0 (#1233): ״קונקורדנציה״ (רק מילים מן התנ״ך) במקום לשון הקודש — שחרור קבוע, KLI-MULON tools/build-variant.js
+  curl -fsSL --retry 3 https://github.com/Hadabadra/KLI-MULON/releases/download/concordance/konkordantzia.otzplugin -o "$tmp/kli.zip"
 fi
 rm -rf kli && mkdir -p kli
 unzip -q "$tmp/kli.zip" -d kli

@@ -1,14 +1,14 @@
 // 7.11.0 (#1080, #1081) — מצב קריאה ולימוד: ספר מספריית אוצריא נפתח בתוך התוסף,
-// כל מילה שיש לה ערך (עינים למקרא) או פירוש (לשון הקודש) — לחיצה, וריחוף מציג את תחילת ההסבר.
+// כל מילה שיש לה ערך (עינים למקרא) או פירוש (קונקורדנציה) — לחיצה, וריחוף מציג את תחילת ההסבר.
 // בצד — חלונית (גרירה לשינוי רוחב, החלפת צד) עם כל הערכים בפרק/במסך, מחולקים לפי קטגוריה בפס דקיק;
 // לחיצה פותחת את הכרטיס הקיים (עם כל אפשרויות הדיווח והעריכה) באותה חלונית, וסגירתו חוזרת לרשימה.
-// לשון הקודש — shell/kli-native.js (מנוע KLI בתוך המסמך הזה, בלי iframe). הרעיון בהשראת התוסף ״אנצ׳ תורנית״, באישור מפתחו.
+// קונקורדנציה — shell/kli-native.js (מנוע KLI בתוך המסמך הזה, בלי iframe). הרעיון בהשראת התוסף ״אנצ׳ תורנית״, באישור מפתחו.
 (function(){
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const call = (m, p) => (window.Otzaria && Otzaria.call) ? Otzaria.call(m, p || {}).then(r => (r && typeof r === 'object' && 'success' in r) ? (r.success ? r.data : Promise.reject(new Error(r.error || 'שגיאה'))) : r) : Promise.reject(new Error('אוצריא אינה זמינה'));
-  const pref = (k, d) => k === 'readerSrc' && window.MHKliPaused ? 'eyes' : /* 7.26.1: לשון הקודש מושהה */ (typeof uiPrefs !== 'undefined' && uiPrefs[k] != null) ? uiPrefs[k] : d;
+  const pref = (k, d) => k === 'readerSrc' && window.MHKliPaused ? 'eyes' : /* 7.26.1: קונקורדנציה מושהה */ (typeof uiPrefs !== 'undefined' && uiPrefs[k] != null) ? uiPrefs[k] : d;
   const setP = (k, v) => { if (typeof setPref === 'function') setPref(k, v); else if (typeof uiPrefs !== 'undefined') uiPrefs[k] = v; };
   const ls = { get(k, d){ try { const v = localStorage.getItem('mh.sr.' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
                set(k, v){ try { localStorage.setItem('mh.sr.' + k, JSON.stringify(v)); } catch(e){} } };
@@ -29,7 +29,7 @@
       <button type="button" class="sr-b" id="srMoreBtn" title="עוד כלים" aria-label="עוד כלים" aria-expanded="false">⋯</button>
       <span id="srMore">
       <span class="sr-seg" id="srSrc" title="מאיפה מסמנים מילים">
-        <button type="button" data-v="eyes">עינים למקרא</button><button type="button" data-v="kli">לשון הקודש</button><button type="button" data-v="both">שניהם</button>
+        <button type="button" data-v="eyes">עינים למקרא</button><button type="button" data-v="kli">קונקורדנציה</button><button type="button" data-v="both">שניהם</button>
       </span>
       <button type="button" class="sr-b" id="srFsM" title="הקטנת גופן">א−</button>
       <button type="button" class="sr-b" id="srFsP" title="הגדלת גופן">א+</button>
@@ -76,7 +76,7 @@
         <label>המילה<input type="text" id="srAddW"></label>
         <label>הפירוש<textarea id="srAddD" rows="4" placeholder="פירוש קצר וברור. אפשר לציין מקור (מפרש, מילון)."></textarea></label>
         <label>לאיזה תוסף
-          <select id="srAddT"><option value="both">לשניהם (יוחלט בבדיקה)</option><option value="kli">לשון הקודש — פירוש מילה</option><option value="eyes">עינים למקרא — ערך (אישיות, מקום, צמח…)</option></select></label>
+          <select id="srAddT"><option value="both">לשניהם (יוחלט בבדיקה)</option><option value="kli">קונקורדנציה — פירוש מילה</option><option value="eyes">עינים למקרא — ערך (אישיות, מקום, צמח…)</option></select></label>
         <label>אימייל לתשובה (לא חובה)<input type="email" id="srAddE"></label>
         <p class="sr-addloc" id="srAddLoc"></p>
         <button type="button" class="sr-addbtn" id="srAddSend">שליחה</button>
@@ -90,7 +90,7 @@
   let picks = null, mkSeq = 0;   // picks: { ספר: [{ l שורה, t מילה בשורה, n מספר המילים, w המילה, c ההקשר, p הפירוש שנבחר }] }
   let marks = [];            // { key, kind:'E'|'K', name, cat, catLabel, icon, entry, gloss, word, line }
 
-  // ---------- לשון הקודש ----------
+  // ---------- קונקורדנציה ----------
   // 7.16.0 (#1123): המנוע נטען לתוך המסמך הזה (shell/kli-native.js) — בלי מסגרת; הכרטיס נפתח בחלונית הכרטיס הרגילה.
   let kliState = '';   // '' | 'load' | 'ready' | סיבת הכישלון
   function ensureKli(){
@@ -242,7 +242,7 @@
   const ARAM_RE = /תלמוד|בבלי|ירושלמי|תרגום|אונקלוס|זוהר|גמרא/;
   // 7.24.0 (#1170): באוצריא שם הספר הוא לפעמים שם המסכת בלבד (״עירובין״) — גם זה התלמוד הבבלי
   const isAram = t => ARAM_RE.test(t) || (typeof BAVLI_DAPIM !== 'undefined' && BAVLI_DAPIM.some(m => m.name === String(t).replace(/^מסכת\s+/, '').trim()));
-  // 7.12.0 (#1084): פירושי לשון הקודש לכל המילים בפרק — בקשה אחת; במצב ״מדויק״ ערך משוער של עינים למקרא
+  // 7.12.0 (#1084): פירושי קונקורדנציה לכל המילים בפרק — בקשה אחת; במצב ״מדויק״ ערך משוער של עינים למקרא
   // במילה בודדת שהיא מילה רגילה במילון (למשל ״הדר״ בארמית) — יורד, ובמקומו פירוש המילה.
   async function kliGlossAll(seq){
     if (kliState !== 'ready') return;
@@ -278,7 +278,7 @@
         if (g){ m.gloss = g.d; m.name = g.title; m.kg = g; if (g.guess){ m.conf = 'לא ודאי'; els.forEach(e => e.classList.add('sr-guess')); } } else { m.none = true; els.forEach(e => e.classList.add('sr-none')); }
       } else if (g && !g.guess){
         m.kg = g;
-        if (ex && m.conf !== 'ודאי' && g.sure){ m.alt = { name: m.name, entry: m.entry, catLabel: m.catLabel }; /* 7.25.0 (#1192): הכרטיס בעינים למקרא נשאר זמין בפס שמתחת */ m.kind = 'K'; m.cat = 'kli'; m.catLabel = 'לשון הקודש'; m.gloss = g.d; m.name = g.title; els.forEach(e => { e.classList.remove('sr-E', 'sr-maybe'); e.classList.add('sr-K'); }); }
+        if (ex && m.conf !== 'ודאי' && g.sure){ m.alt = { name: m.name, entry: m.entry, catLabel: m.catLabel }; /* 7.25.0 (#1192): הכרטיס בעינים למקרא נשאר זמין בפס שמתחת */ m.kind = 'K'; m.cat = 'kli'; m.catLabel = 'קונקורדנציה'; m.gloss = g.d; m.name = g.title; els.forEach(e => { e.classList.remove('sr-E', 'sr-maybe'); e.classList.add('sr-K'); }); }
       }
     });
   }
@@ -306,10 +306,10 @@
       });
     }
     if (useK){
-      // 7.12.0 (#1084): כל מילה — לחיצה, בלי סימון. הפירוש נשאל מלשון הקודש בבת אחת אחרי הרינדור (kliGlossAll)
+      // 7.12.0 (#1084): כל מילה — לחיצה, בלי סימון. הפירוש נשאל מקונקורדנציה בבת אחת אחרי הרינדור (kliGlossAll)
       toks.forEach((t, k) => {
         if (cover[k] || t.w.length < 2 && t.w !== 'ר') return;   // 7.24.1: גם מילות הקישור (את, על, לו…) — עד אז דילגנו עליהן
-        const mk = { key: 'K' + (++mkSeq), kind: 'K', tok: k, n: 1, tw: t.w, name: t.w, cat: 'kli', catLabel: 'לשון הקודש', gloss: null, word: t.w, raw: t.r, line, hy: hy[k] };
+        const mk = { key: 'K' + (++mkSeq), kind: 'K', tok: k, n: 1, tw: t.w, name: t.w, cat: 'kli', catLabel: 'קונקורדנציה', gloss: null, word: t.w, raw: t.r, line, hy: hy[k] };
         marks.push(mk); cover[k] = { mk, first: true, last: true };
       });
     }
@@ -333,7 +333,7 @@
     }
   }
   // ---------- זיהוי שמות דרך הגשר של ״אחת שאלתי״ (7.17.0, #1124) ----------
-  // רק מה שלא זוהה במדריכים: תואר ושם (״רבי יוסי בן זמרא״), ומילה שאין לה גם פירוש בלשון הקודש. עד 40 בדיקות לפרק.
+  // רק מה שלא זוהה במדריכים: תואר ושם (״רבי יוסי בן זמרא״), ומילה שאין לה גם פירוש בקונקורדנציה. עד 40 בדיקות לפרק.
   const NAME_RE = /^(?:[ובלמכשה]{0,2})(רבי|רב|רבן|רבנו|הרב|אבא|מר|ר)$/, SON_RE = /^(בן|בר|ב״ר|ב"ר)$/;
   const bridgeOn = () => pref('readerBridge', 'off') === 'on' && window.AchatBridge && AchatBridge.running && AchatBridge.paired;
   async function bridgeNames(seq){
@@ -341,7 +341,7 @@
     const jobs = [];
     text.querySelectorAll('.sr-p').forEach(p => {
       const plain = p.textContent, toks = []; for (const m of plain.matchAll(TOK_RE())) toks.push({ s: m.index, e: m.index + m[0].length, w: m[0].replace(HEB_POINT_RE, '') });
-      // מה מכוסה: ערך של עינים — לא נוגעים; מילה של לשון הקודש — אפשר להחליף רק כחלק משם
+      // מה מכוסה: ערך של עינים — לא נוגעים; מילה של קונקורדנציה — אפשר להחליף רק כחלק משם
       const state = new Array(toks.length).fill(''); let off = 0; const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n;
       while ((n = tw.nextNode())){ const a = n.parentElement.closest('a.sr-w'), e = off + n.data.length;
         toks.forEach((t, i) => { if (t.s >= off && t.s < e) state[i] = !a ? '' : a.classList.contains('sr-E') ? 'E' : a.classList.contains('sr-none') ? 'none' : 'K'; }); off = e; }
@@ -440,7 +440,7 @@
   const markOf = k => marks.find(m => m.key === k);
 
   // ---------- בחירה בין כמה פירושים (7.26.0, #1186, #1187) ----------
-  // לכל מילה: כל הפירושים של לשון הקודש וכל הערכים של עינים למקרא, בלי הכרעה. הבחירה נשמרת לספר, לשורה ולמילה,
+  // לכל מילה: כל הפירושים של קונקורדנציה וכל הערכים של עינים למקרא, בלי הכרעה. הבחירה נשמרת לספר, לשורה ולמילה,
   // עם שלוש מילים מכל צד — כך היא נמצאת גם אם הספרייה התעדכנה והשורה זזה מעט.
   const plainLine = i => cleanHTML(String(cur.lines[i] || '').replace(/<\/?h\d[^>]*>/gi, '')).textContent;
   const toksOf = s => Array.from(s.matchAll(TOK_RE()), m => ({ w: m[0].replace(HEB_POINT_RE, '') }));
@@ -472,7 +472,7 @@
         const cat = CATEGORIES.find(c => c.id === p.cat), data = cat ? await Promise.resolve(loadGuideData(cat)).catch(() => null) : null;
         const entry = data && (data.find(e => e.name === p.name) || data.find(e => (e.aliases || []).includes(p.name))); if (!entry) continue;
         Object.assign(base, { name: entry.name, cat: cat.id, catLabel: cat.label, entry });
-      } else Object.assign(base, { name: p.w, cat: 'kli', catLabel: 'לשון הקודש', gloss: p.d });
+      } else Object.assign(base, { name: p.w, cat: 'kli', catLabel: 'קונקורדנציה', gloss: p.d });
       marks.push(base);
       for (let k = t; k < t + x.n; k++) cover[k] = { mk: base, first: k === t, last: k === t + x.n - 1 };
     }
@@ -483,7 +483,7 @@
     const p = text.querySelector('[data-i="' + m.line + '"]'), out = [];
     if (m.n === 1 && window.MHKli && !window.MHKliPaused){
       const a = await MHKli.choices(m.tw, m.raw || m.tw, isAram((cur && cur.title) || '')).catch(() => []);
-      a.forEach(x => out.push({ k: 'K', w: x.w, nk: x.nk, d: x.d, pre: x.pre, from: 'לשון הקודש' }));
+      a.forEach(x => out.push({ k: 'K', w: x.w, nk: x.nk, d: x.d, pre: x.pre, from: 'קונקורדנציה' }));
     }
     if (p && typeof identify === 'function'){
       const res = await identify(p.textContent, { withSpans: true, includePossible: true, source: { book: cur.title } }).catch(() => []);
@@ -592,7 +592,7 @@
     });
     const cats = Array.from(groups.keys()).sort((a, b) => (CAT_ORDER.indexOf(a) + 99) % 99 - (CAT_ORDER.indexOf(b) + 99) % 99);
     $('#srCount').textContent = seen.size ? seen.size + ' ערכים' : '';
-    const kn = (pref('readerSrc', 'both') === 'eyes' || kliState === 'ready' || !kliState ? '' : '<p class="sr-note sr-klin">🔤 ' + (kliState === 'load' ? 'טוען את פירושי לשון הקודש…' : 'לשון הקודש לא נטען: ' + esc(kliState)) + '</p>') + (bridgeNote ? '<p class="sr-note sr-klin">🌉 ' + esc(bridgeNote) + '</p>' : '');
+    const kn = (pref('readerSrc', 'both') === 'eyes' || kliState === 'ready' || !kliState ? '' : '<p class="sr-note sr-klin">🔤 ' + (kliState === 'load' ? 'טוען את פירושי קונקורדנציה…' : 'קונקורדנציה לא נטען: ' + esc(kliState)) + '</p>') + (bridgeNote ? '<p class="sr-note sr-klin">🌉 ' + esc(bridgeNote) + '</p>' : '');
     if (!cats.length){ list.innerHTML = kn + '<p class="sr-note">' + (cur ? 'לא נמצאו ערכים ' + (scope === 'view' ? 'במסך' : 'בפרק') + '.' : '') + '</p>'; return; }
     list.innerHTML = kn + cats.map(c => { const g = groups.get(c);
       return '<section class="sr-grp"><h4>' + (typeof catIconHtml === 'function' && c !== 'kli' && c !== 'bridge' ? catIconHtml(c, 16) + ' ' : (c === 'kli' ? '🔤 ' : c === 'bridge' ? '🌉 ' : '')) + esc(g.label) + ' <small>' + g.items.length + '</small></h4><ul>'
@@ -627,16 +627,16 @@
       inner.prepend(pl); }
     bothStrip(m); chooseBox(m);
   }
-  // מילה שיש לה גם ערך בעינים למקרא וגם פירוש בלשון הקודש — שני ההסברים: הכרטיס, ומתחתיו פס עם פירוש המילה
+  // מילה שיש לה גם ערך בעינים למקרא וגם פירוש בקונקורדנציה — שני ההסברים: הכרטיס, ומתחתיו פס עם פירוש המילה
   const both = document.createElement('div'); both.id = 'srBoth'; both.hidden = true; document.body.appendChild(both);
   function bothStrip(m){
     if (!m || m.kind !== 'E' || !m.kg){ both.hidden = true; return; }
-    both.innerHTML = '<b>🔤 לשון הקודש — ' + esc(m.kg.title) + ':</b> <span>' + esc(m.kg.d) + '</span> <button type="button" class="sr-b" id="srBothGo">לפירוש המלא</button><button type="button" class="sr-b" id="srBothX" title="סגירה">✕</button>';
+    both.innerHTML = '<b>🔤 קונקורדנציה — ' + esc(m.kg.title) + ':</b> <span>' + esc(m.kg.d) + '</span> <button type="button" class="sr-b" id="srBothGo">לפירוש המלא</button><button type="button" class="sr-b" id="srBothX" title="סגירה">✕</button>';
     both.hidden = false;
     $('#srBothGo').onclick = () => { both.hidden = true; const p = text.querySelector('[data-i="' + m.line + '"]'); MHKli.openCard(m.raw || m.kg.title || m.word, p ? p.textContent.slice(0, 400) : ''); };
     $('#srBothX').onclick = () => { both.hidden = true; };
   }
-  // 7.25.0 (#1192): ובכיוון ההפוך — המילה נפתחה בלשון הקודש, ויש לה גם כרטיס בעינים למקרא (״כח״: עוצמה, וגם שרץ)
+  // 7.25.0 (#1192): ובכיוון ההפוך — המילה נפתחה בקונקורדנציה, ויש לה גם כרטיס בעינים למקרא (״כח״: עוצמה, וגם שרץ)
   function altStrip(m){
     if (!m || !m.alt || !m.alt.entry) return;
     both.innerHTML = '<b>📖 עינים למקרא — ' + esc(m.alt.name) + '</b> <span>(' + esc(m.alt.catLabel) + ')</span> <button type="button" class="sr-b" id="srBothGo">לכרטיס</button><button type="button" class="sr-b" id="srBothX" title="סגירה">✕</button>';
@@ -653,7 +653,7 @@
   text.addEventListener('mouseover', ev => {
     const a = ev.target.closest && ev.target.closest('a.sr-w'); if (!a) return;
     const m = markOf(a.dataset.k); if (!m || (m.kind === 'K' && !m.gloss && !m.none)) return;
-    tip.innerHTML = '<b>' + esc(m.name) + '</b><small>' + esc(m.catLabel) + (m.conf && m.conf !== 'ודאי' ? ' · ' + esc(m.conf) : '') + '</small><span>' + esc(shortOf(m)) + '</span>' + (m.kind === 'E' && m.kg ? '<small>🔤 לשון הקודש: ' + esc(String(m.kg.d).slice(0, 110)) + '</small>' : '')
+    tip.innerHTML = '<b>' + esc(m.name) + '</b><small>' + esc(m.catLabel) + (m.conf && m.conf !== 'ודאי' ? ' · ' + esc(m.conf) : '') + '</small><span>' + esc(shortOf(m)) + '</span>' + (m.kind === 'E' && m.kg ? '<small>🔤 קונקורדנציה: ' + esc(String(m.kg.d).slice(0, 110)) + '</small>' : '')
       + (m.kind === 'K' && !m.pick && m.kg && (m.kg.more || []).length ? '<small>או: ' + m.kg.more.map(x => esc(x.length > 60 ? x.slice(0, 58) + '…' : x)).join(' · ') + '</small><small>לבחירת הפירוש הנכון — לחצו על המילה</small>' : '');
     tip.hidden = false;
     const r = a.getBoundingClientRect(), tr = tip.getBoundingClientRect();
@@ -684,7 +684,7 @@
   $('#srAddSend').addEventListener('click', async () => {
     const w = $('#srAddW').value.trim(), d = $('#srAddD').value.trim();
     if (!w || !d){ if (typeof showToast === 'function') showToast('נא למלא מילה ופירוש'); return; }
-    const t = $('#srAddT').value, tgt = t === 'kli' ? 'לשון הקודש' : t === 'eyes' ? 'עינים למקרא' : 'עינים למקרא / לשון הקודש';
+    const t = $('#srAddT').value, tgt = t === 'kli' ? 'קונקורדנציה' : t === 'eyes' ? 'עינים למקרא' : 'עינים למקרא / קונקורדנציה';
     const body = 'הצעת פירוש מתוך מצב הקריאה\nתוסף: ' + tgt + '\nמילה: ' + w + '\nפירוש: ' + d
       + (cur ? '\nמקום בספר: ' + curRefText() + '\nמקור בספרייה (bookId): ' + cur.bookId + '\nשורה בספר: ' + ((cur.index || 0) + 1) : '')
       + '\n\n---\nאימייל לתשובה: ' + ($('#srAddE').value.trim() || '(לא הוזן)');
@@ -790,7 +790,7 @@
   };
 })();
 
-// 7.11.0 (#1081) — כרטיסי סרגל הצד וכפתור האזור האישי (עמוד לשון הקודש — shell/kli-native.js)
+// 7.11.0 (#1081) — כרטיסי סרגל הצד וכפתור האזור האישי (עמוד קונקורדנציה — shell/kli-native.js)
 (function(){
   const on = (id, fn) => { const e = document.getElementById(id); if (e) e.addEventListener('click', fn); };
   on('readerCard', () => window.StudyReader && StudyReader.resume());
@@ -810,7 +810,7 @@
     };
     const frag = document.createDocumentFragment();
     frag.appendChild(mk('כפתור ״עינים למקרא״ בסרגל הקורא', 'toolbarMode', [['reader', 'פותח את הספר במצב קריאה עם הערכים'], ['identify', 'עמוד זיהוי (כמו פעם)']]));
-    if (!window.MHKliPaused) frag.appendChild(mk('מצב הקריאה — זיהוי מילים מ…', 'readerSrc', [['both', 'עינים למקרא + לשון הקודש'], ['eyes', 'עינים למקרא'], ['kli', 'לשון הקודש']]));
+    if (!window.MHKliPaused) frag.appendChild(mk('מצב הקריאה — זיהוי מילים מ…', 'readerSrc', [['both', 'עינים למקרא + קונקורדנציה'], ['eyes', 'עינים למקרא'], ['kli', 'קונקורדנציה']]));
     frag.appendChild(mk('מצב הקריאה — זיהוי', 'readerExact', [['exact', 'מדויק (פירוש משוער מסומן ״לא ודאי״)'], ['full', 'מלא (ייתכנו טעויות)']]));
     frag.appendChild(mk('מצב הקריאה — שליחת הפירושים שבחרתם למפתחים', 'picksSend', [['daily', 'פעם ביום'], ['each', 'אחרי כל בחירה'], ['off', 'לא לשלוח']]));
     frag.appendChild(mk('מצב הקריאה — חלונית הערכים', 'readerSide', [['left', 'משמאל'], ['right', 'מימין']]));
