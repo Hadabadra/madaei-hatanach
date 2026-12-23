@@ -238,24 +238,33 @@
   }
   const exactMode = () => pref('readerExact', 'exact') === 'exact';
   const ARAM_RE = /תלמוד|בבלי|ירושלמי|תרגום|אונקלוס|זוהר|גמרא/;
+  // 7.24.0 (#1170): באוצריא שם הספר הוא לפעמים שם המסכת בלבד (״עירובין״) — גם זה התלמוד הבבלי
+  const isAram = t => ARAM_RE.test(t) || (typeof BAVLI_DAPIM !== 'undefined' && BAVLI_DAPIM.some(m => m.name === String(t).replace(/^מסכת\s+/, '').trim()));
   // 7.12.0 (#1084): פירושי לשון הקודש לכל המילים בפרק — בקשה אחת; במצב ״מדויק״ ערך משוער של עינים למקרא
   // במילה בודדת שהיא מילה רגילה במילון (למשל ״הדר״ בארמית) — יורד, ובמקומו פירוש המילה.
   async function kliGlossAll(seq){
     if (kliState !== 'ready') return;
     const want = new Map();
     marks.forEach(m => { if ((m.kind === 'K' || (m.kind === 'E' && m.raw)) && !want.has(m.raw || m.word)) want.set(m.raw || m.word, m.word); });
-    const keys = Array.from(want.keys()), got = new Map(), ex = exactMode(), aram = ARAM_RE.test((cur && cur.title) || '');
+    const keys = Array.from(want.keys()), got = new Map(), ex = exactMode(), aram = isAram((cur && cur.title) || '');
     for (let i = 0; i < keys.length; i += 400){
       const part = keys.slice(i, i + 400), r = await MHKli.gloss(part.map(k => ({ w: want.get(k), r: k })), ex, aram).catch(() => null);
       if (seq !== renderSeq) return;
       if (Array.isArray(r)) part.forEach((k, j) => got.set(k, r[j]));
+      // 7.24.0 (#1170): בזיהוי מדויק — מילה בלי פירוש ודאי מקבלת את הפירוש המשוער, מסומן ״לא ודאי״, ולא נשארת בלי לחיצה
+      const left = ex ? part.filter(k => !got.get(k)) : [];
+      if (left.length){
+        const r2 = await MHKli.gloss(left.map(k => ({ w: want.get(k), r: k })), false, aram).catch(() => null);
+        if (seq !== renderSeq) return;
+        if (Array.isArray(r2)) left.forEach((k, j) => { if (r2[j]) got.set(k, Object.assign({}, r2[j], { guess: true })); });
+      }
     }
     marks.forEach(m => {
       const g = got.get(m.raw || m.word);
       const els = text.querySelectorAll('.sr-w[data-k="' + m.key + '"]');
       if (m.kind === 'K'){
-        if (g){ m.gloss = g.d; m.name = g.title; m.kg = g; } else els.forEach(e => e.classList.add('sr-none'));
-      } else if (g){
+        if (g){ m.gloss = g.d; m.name = g.title; m.kg = g; if (g.guess){ m.conf = 'לא ודאי'; els.forEach(e => e.classList.add('sr-guess')); } } else els.forEach(e => e.classList.add('sr-none'));
+      } else if (g && !g.guess){
         m.kg = g;
         if (ex && m.conf !== 'ודאי' && g.sure){ m.kind = 'K'; m.cat = 'kli'; m.catLabel = 'לשון הקודש'; m.gloss = g.d; m.name = g.title; els.forEach(e => { e.classList.remove('sr-E', 'sr-maybe'); e.classList.add('sr-K'); }); }
       }
@@ -641,7 +650,7 @@
     const frag = document.createDocumentFragment();
     frag.appendChild(mk('כפתור ״עינים למקרא״ בסרגל הקורא', 'toolbarMode', [['reader', 'פותח את הספר במצב קריאה עם הערכים'], ['identify', 'עמוד זיהוי (כמו פעם)']]));
     frag.appendChild(mk('מצב הקריאה — זיהוי מילים מ…', 'readerSrc', [['both', 'עינים למקרא + לשון הקודש'], ['eyes', 'עינים למקרא'], ['kli', 'לשון הקודש']]));
-    frag.appendChild(mk('מצב הקריאה — זיהוי', 'readerExact', [['exact', 'מדויק (ייתכנו השמטות)'], ['full', 'מלא (ייתכנו טעויות)']]));
+    frag.appendChild(mk('מצב הקריאה — זיהוי', 'readerExact', [['exact', 'מדויק (פירוש משוער מסומן ״לא ודאי״)'], ['full', 'מלא (ייתכנו טעויות)']]));
     frag.appendChild(mk('מצב הקריאה — חלונית הערכים', 'readerSide', [['left', 'משמאל'], ['right', 'מימין']]));
     row.after(frag);
   }

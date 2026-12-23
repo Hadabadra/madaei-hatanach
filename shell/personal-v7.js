@@ -34,7 +34,7 @@ function renderPersonalAbout(){
   <p><button type="button" class="panel-btn" data-store-plugin-url="${esc(st)}" id="pAboutStore">🛒 התוסף בחנות התוספים</button>
      <button type="button" class="panel-btn secondary" id="pAboutGh">GitHub — קוד המקור</button></p>
   <p class="p-copy">${esc(EXPORT_CREDIT.line1)}<br>להורדת התוסף: <a href="${esc(st)}" target="_blank" rel="noopener">חנות התוספים של אוצריא</a> · <a href="${esc(gh)}" target="_blank" rel="noopener">GitHub</a><br>
-  פיתוח: Hadabadra (חד בדרא), חיים אליעזר שלמה, ושותפים נוספים בגיטהאב. הטקסטים נכתבו ונערכו בסיוע בינה מלאכותית.</p>
+  <b>מפתח ראשי:</b> חד בדרא (Hadabadra). <b>מפתחים משניים:</b> חיים אליעזר שלמה, ושותפים נוספים בגיטהאב. הטקסטים נכתבו ונערכו בסיוע בינה מלאכותית.</p>
   <h3>קרדיטים</h3>
   <ul class="p-credits">
     <li>ספר ״סדר הדורות״ (ר׳ יחיאל היילפרין), ״סדר עולם רבה״, ״אגרת רב שרירא גאון״ וכל ספרי העזר — מתוך <a href="https://github.com/Sivan22/otzaria-library" target="_blank" rel="noopener">ספריית אוצריא</a>.</li>

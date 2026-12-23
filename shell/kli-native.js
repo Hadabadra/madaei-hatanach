@@ -8,7 +8,7 @@
 // בדרך שבה נטענים נתוני המדריכים (loadGuideData), והתשובות חוזרות בהודעה. התצוגה זהה בשני המקרים.
 (function(){
   'use strict';
-  const FILES = ['data/dict', 'data/wikt', 'data/forms', 'data/hspell', 'data/hspell-1', 'data/hspell-2', 'data/hspell-3', 'data/hspell-4', 'data/hspell-5', 'data/hspell-6',
+  const FILES = ['data/dict', 'data/common', 'data/wikt', 'data/forms', 'data/hspell', 'data/hspell-1', 'data/hspell-2', 'data/hspell-3', 'data/hspell-4', 'data/hspell-5', 'data/hspell-6',
     'data/milog', 'data/academy', 'data/loaz', 'data/loazdef', 'data/wikdef', 'data/mindef', 'data/laaz', 'js/icons', 'js/core', 'js/nakdan', 'js/mine', 'js/app', 'js/host', 'js/version', 'data/mh-index', 'data/grammar', 'data/hamichlol-titles', 'js/sd-links'];
   // רק לעמוד המלא — נטענים בפתיחה הראשונה שלו
   const PAGE_FILES = ['data/seder-hadorot', 'data/nirdafim',
@@ -170,8 +170,8 @@
   // ---------- עמוד ״לשון הקודש״ (7.23.0, #1149) ----------
   // הסרגל, הלשוניות, החיפוש, ההגדרות והאודות — של עינים; מלשון הקודש נשאב רק התוכן.
   // ״מבט כולל״ (board) — עמודות מקבילות: מילים, לועזיות, נרדפות וכללי הדקדוק, מצוירות כאן מנתונים (KLI_API.board).
-  const TABS = [['board', 'מבט כולל'], ['word', 'מילים'], ['root', 'שורשים'], ['syn', 'נרדפות'], ['loaz', 'לועזיות'], ['rules', 'כללי הדקדוק'], ['books', 'ספרי דקדוק'], ['nth', 'ניתוח וכלים'], ['pr', 'תרגול'], ['fav', 'מועדפים והיסטוריה']];
-  const TAB_OF = { all: 'word', hist: 'fav', audio: 'rules', terms: 'rules', taam: 'rules' };
+  const TABS = [['board', 'מבט כולל'], ['word', 'מילים'], ['root', 'שורשים'], ['syn', 'נרדפות'], ['loaz', 'לועזיות'], ['rules', 'כללי הדקדוק'], ['books', 'ספרי דקדוק'], ['nth', 'כלים'], ['fav', 'מועדפים והיסטוריה']];
+  const TAB_OF = { all: 'word', hist: 'fav', audio: 'rules', terms: 'rules', taam: 'rules', pr: 'nth' /* 7.24.0 (#1171): התרגול — תת־לשונית בתוך ״כלים״ */ };
   const PH = { board: 'חיפוש בכל העמודות: מילה, שורש או נושא בדקדוק…', root: 'שורש…', syn: 'מילה — והנרדפות שלה…', loaz: 'מילה לועזית…', nth: 'משפט או פסוק לניתוח…' };
   const LETTERS = [...'אבגדהוזחטיכלמנסעפצקרשת'];
   const page = document.createElement('div'); page.id = 'kliView';
@@ -201,7 +201,6 @@
   function mark(t){
     tab = t; tabsEl.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.kt === t); if (b.dataset.kt === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     q.placeholder = PH[t] || 'מילה, ראשי תיבות או שורש…'; inBtn.hidden = full.hidden || t !== 'word';
-    const pr = tabsEl.querySelector('[data-kt="pr"]'); if (pr) pr.hidden = !(engine && engine.via === 'here' && KLI_API.prefs && KLI_API.prefs().some(x => x.k === 'practice' && x.v));
   }
   // המנוע מודיע על כל מעבר פנימי (מילה שנפתחה, לשונית) — הסרגל וההיסטוריה של עינים מתעדכנים
   function onNav(s){
