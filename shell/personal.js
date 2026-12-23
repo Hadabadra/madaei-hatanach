@@ -191,6 +191,8 @@ async function reportEnv(){
   return reportEnvCache + readingCtx();
 }
 
+// 7.26.0: showToast נקראה מכמה קבצים ולא הוגדרה מעולם, ולכן ההודעות לא הוצגו
+function showToast(message){ reportNotify(message, 'info'); }
 function reportNotify(message, type){
   if (hasOtzaria()){
     Otzaria.call('notifications.showInApp', { message: message, type: type || 'success' })

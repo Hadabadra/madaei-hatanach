@@ -421,7 +421,9 @@ function renderEntryDetailHTML(entry, catIdOverride){
   const gallery = catId ? lookupEntryGallery(entry, catId) : [];
   const wikiTitle = !leadImg && entry.methods && entry.methods[0] && entry.methods[0].wiki;
   let html = '';
-  if (leadImg) html += `<img src="${leadImg}" alt="${esc(entry.name)}" style="max-width:100%;border-radius:10px;margin-bottom:12px;display:block;">`;
+  const dl = (nm, cr) => ` data-dl="${esc(nm)}" data-credit="${esc(cr || '')}"`;   // 7.26.0 (#1178): shell/image-download.js
+  const imgCredit = entry.credit || (leadImg && entry.link && dataCache[entry.link.cat] && (dataCache[entry.link.cat].find(e => e.name === entry.link.entry) || {}).credit) || '';
+  if (leadImg) html += `<img src="${leadImg}"${dl(entry.name, imgCredit)} alt="${esc(entry.name)}" style="max-width:100%;border-radius:10px;margin-bottom:12px;display:block;">`;
   else if (entry.customImage) html += `<img src="${esc(entry.customImage)}" alt="${esc(entry.name)}" style="max-width:100%;border-radius:10px;margin-bottom:12px;display:block;">`;
   else if (wikiTitle) html += `<div data-wiki-lazy="${esc(wikiTitle)}" style="margin-bottom:12px;"></div>`;
   else if (catId === 'places') html += satelliteThumbHTML(entry);
@@ -521,7 +523,7 @@ function renderEntryDetailHTML(entry, catIdOverride){
         if (b.en){ const cu = 'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(b.en); html += `<a href="${cu}" data-external-link="${cu}" data-requires-net>📷 תמונות המקום והמצבה ↗</a>`; }
         html += `</p>`;
       }
-      if (bImg) html += `<figure class="burial-img"><img src="${bImg}" alt="${esc(bHit.name)}" loading="lazy"><figcaption class="muted">${esc(imgHit.name)} — תמונה ממדריך המקומות${imgHit.credit ? ' · ' + esc(imgHit.credit) : ''}</figcaption></figure>`;
+      if (bImg) html += `<figure class="burial-img"><img src="${bImg}"${dl(imgHit.name, imgHit.credit)} alt="${esc(bHit.name)}" loading="lazy"><figcaption class="muted">${esc(imgHit.name)} — תמונה ממדריך המקומות${imgHit.credit ? ' · ' + esc(imgHit.credit) : ''}</figcaption></figure>`;
       else if (bHit && !guideImagesReady('places')) html += `<span class="burial-img-pending" hidden></span>`;
       html += `</div>`;
     });
@@ -682,7 +684,7 @@ function renderEntryDetailHTML(entry, catIdOverride){
   }
   if (gallery.length){
     html += `<div class="field-label">תמונות</div><div style="display:flex;flex-wrap:wrap;gap:8px;">`;
-    gallery.forEach(src => { html += `<img src="${src}" style="width:110px;height:110px;object-fit:cover;border-radius:8px;">`; });
+    gallery.forEach(src => { html += `<img src="${src}"${dl(entry.name, imgCredit)} style="width:110px;height:110px;object-fit:cover;border-radius:8px;">`; });
     html += `</div>`;
   }
   if (!disambig){
@@ -891,6 +893,7 @@ function wireEntryDetail(container, entry, onEdit){
   });
   // 3.8.0 — ביוגרפיה מאוצריא, "היכן עוד מוזכר", סימון מקורות לא נפתרים
   if (typeof enrichEntryDetail === 'function') enrichEntryDetail(container, entry);
+  if (typeof addImageDownloads === 'function') addImageDownloads(container, entry);
   keepSourcesLast(container);
 }
 
