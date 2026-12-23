@@ -4,9 +4,14 @@
 
 ## 7.24.0 — י״ג בטבת תשפ״ז (23/12/2026)
 
-**המדריכים כטבלה**
+**המדריכים כטבלה, ופירוש נכון למילים השכיחות**
 
 * **המדריכים מוצגים כטבלה כברירת מחדל:** שם, תמונה, הסבר וזיהוי מודרני בשורה אחת, ולחיצה על השם פותחת את הכרטיס. לחזרה לכרטיסיות: הכפתור ״כרטיסיות״ בסרגל המדריך, או הגדרות ← ״תצוגת המדריכים״. מי שכבר בחר כרטיסיות — הבחירה שלו נשמרה. ([#1180](https://github.com/Hadabadra/madaei-hatanach/issues/1180)) ([#1176](https://github.com/Hadabadra/madaei-hatanach/issues/1176))
+* **קריאה ולימוד — פירוש להרבה יותר מילים:** כ־1,200 צורות שכיחות מן המקרא, המשנה והתלמוד מקבלות את הפירוש הפשוט. במשנה הראשונה בעירובין כל המילים מזוהות. ([#1170](https://github.com/Hadabadra/madaei-hatanach/issues/1170))
+* **תוקנו זיהויים שגויים:** גבוה, הפתח, במשכן וקבעת, ונוסף פירוש ל״אמלתרא״. ([#1167](https://github.com/Hadabadra/madaei-hatanach/issues/1167)) ([#1168](https://github.com/Hadabadra/madaei-hatanach/issues/1168)) ([#1169](https://github.com/Hadabadra/madaei-hatanach/issues/1169)) ([#1173](https://github.com/Hadabadra/madaei-hatanach/issues/1173)) ([#1174](https://github.com/Hadabadra/madaei-hatanach/issues/1174))
+* **זיהוי מדויק:** מילה שאין לה פירוש ודאי מציגה את הפירוש המשוער, בסימון ״לא ודאי״, במקום להישאר בלי לחיצה. ([#1170](https://github.com/Hadabadra/madaei-hatanach/issues/1170))
+* **לשון הקודש:** התרגול עבר לתוך לשונית ״כלים״. ([#1171](https://github.com/Hadabadra/madaei-hatanach/issues/1171))
+* **אודות:** חד בדרא כמפתח ראשי, והשאר כמפתחים משניים. ([#1166](https://github.com/Hadabadra/madaei-hatanach/issues/1166))
 
 _נארז ע״י: C_
 

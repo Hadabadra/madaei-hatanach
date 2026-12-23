@@ -43,6 +43,7 @@ body.sr-right #srText { margin-left: 0; margin-right: var(--side-w, 30em); }
 #srText a.sr-w { color: inherit; text-decoration: none; cursor: pointer; border-radius: .2em; }
 #srText a.sr-E { border-bottom: .12em solid var(--color-primary); }
 #srText a.sr-E.sr-maybe { border-bottom-style: dashed; }
+#srText a.sr-w.sr-guess { border-bottom: 1px dotted var(--color-outline-faint); }
 #srText a.sr-K { border-bottom: .08em dotted var(--color-on-surface-variant); }
 #srText a.sr-w:hover { background: var(--color-primary-subtle, var(--color-surface-container)); color: var(--color-primary); }
 #srText a.sr-w.on { background: var(--color-primary-container, var(--color-primary-subtle)); color: var(--color-on-primary-container, var(--color-primary)); }
