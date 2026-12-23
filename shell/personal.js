@@ -1749,6 +1749,9 @@ document.querySelectorAll('#personalTabs .ptab').forEach(btn => {
 // ============================================================
 const LAST_RUN_KEY = 'mh.lastRunVersion';
 const NEW_GUIDE_HIGHLIGHTS = [
+  // 7.24.0 (#1180) — הדגשה בלי cat: הודעה כללית, בלי כפתור פתיחת מדריך
+  { since: '7.24.0', title: '☰ המדריכים מוצגים עכשיו כטבלה',
+    text: 'שם, תמונה, הסבר וזיהוי מודרני בשורה אחת; לחיצה על השם פותחת את הכרטיס. לחזרה לכרטיסיות: הכפתור ״כרטיסיות״ בסרגל המדריך, או הגדרות ← ״תצוגת המדריכים״. מי שכבר בחר כרטיסיות — הבחירה שלו נשמרה.' },
   { since: '6.0.0', cat: 'arachin', title: '📜 חדש: מדריך מסכת ערכין',
     text: 'לקראת מסכת ערכין בדף היומי: ערכי אדם ושוויים היום, כלי השיר במקדש, שדה אחוזה ומידות, בתי ערי חומה — וכל המקומות, בעלי החיים, הכלים והאישים שבמסכת, עם קישור לכרטיס המלא. סינון לפי דף.' },
 ];
@@ -1768,13 +1771,13 @@ function maybeShowWhatsNewPopup(){
     const fresh = (blocks || []).filter(b => { const v = verOfHeader(b.header); return v && cmpVersion(v, prev) > 0 && cmpVersion(v, cur) <= 0; });
     if (!fresh.length) return;
     const hl = NEW_GUIDE_HIGHLIGHTS.filter(h => cmpVersion(h.since, prev) > 0 && cmpVersion(h.since, cur) <= 0
-      && CATEGORIES.some(c => c.id === h.cat));
+      && (!h.cat || CATEGORIES.some(c => c.id === h.cat)));
     const ov = document.createElement('div');
     ov.className = 'panel-overlay open'; ov.id = 'whatsNewOverlay';
     ov.innerHTML = '<div class="panel-box"><h2>🆕 מה חדש בעינים למקרא ' + esc(cur) + '</h2>'
       + '<p class="mini-note" style="margin-top:0">מאז הגרסה שעבדתם איתה' + (prev === '5.99.99' ? '' : ' (' + esc(prev) + ')') + ':</p>'
       + hl.map(h => '<div class="wn-highlight"><strong>' + esc(h.title) + '</strong><p>' + esc(h.text) + '</p>'
-        + '<button type="button" class="panel-btn" data-wn-guide="' + esc(h.cat) + '">לפתיחת המדריך ›</button></div>').join('')
+        + (h.cat ? '<button type="button" class="panel-btn" data-wn-guide="' + esc(h.cat) + '">לפתיחת המדריך ›</button>' : '') + '</div>').join('')
       + '<div class="wn-list"></div>'
       + '<div class="p-bulk"><button type="button" class="panel-btn" data-wn-settings>מעבר על ההגדרות ›</button><button type="button" class="panel-btn secondary" data-wn-close>סגירה</button></div></div>';
     renderChangelogInto(ov.querySelector('.wn-list'), fresh, null, 3);
