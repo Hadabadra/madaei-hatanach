@@ -142,6 +142,16 @@ e('הערבה לעניין שביעית', [
   [q('Mishnah Sheviit 6:1', 'משנה, שביעית ו, א', 'שלש ארצות לשביעית'), q(S+'26', 'רמב״ם, הלכות שמיטה ויובל ד, כו', 'וכל שלא החזיקו בו אלא עולי מצרים בלבד')],
   ['massei'], ['גבול הערבה לשביעית', 'הערבה הדרומית', 'הערבה הצפונית']),
 ]
+# כרטיס: (מפתח התמונה ב-places-images.js, הקרדיט). הקבצים: tools/borders/embed-images.py
+IMG = {
+ 'הגבול הצפוני לפי האחרונים': ('borders:ג׳בל אקרע', 'ג׳בל אקרע שבגבול סוריה וטורקיה (Jebel Aqra (Kel Dağı, Mount Casius), 2008.jpg) · Anthiok · CC BY 3.0 · ויקישיתוף'),
+ 'הר ההר שבצפון': ('borders:הרי האמנוס', 'הרי האמנוס שבדרום טורקיה (View of Nur Mountains.jpg) · Radyokid · Public domain · ויקישיתוף'),
+ 'נחל מצרים': ('borders:ואדי אל־עריש', 'צפון סיני וערוצי ואדי אל־עריש, צילום מן החלל (ISS030-E-174692) · NASA, Earth Science and Remote Sensing Unit · Public domain · ויקישיתוף'),
+ 'מי הירקון': ('borders:הירקון', 'נחל הירקון (146336 the yarkon PikiWiki Israel.jpg) · דרור פייטלסון, פיקיוויקי · CC BY 2.5 · ויקישיתוף'),
+ 'נהר ירמוך': ('borders:הירמוך', 'עמק הירמוך, צילום אוויר (LOC matpc.17036) · Matson Collection, ספריית הקונגרס · Public domain · ויקישיתוף'),
+}
+for x in E:
+    if x['name'] in IMG: x['img'], x['credit'] = IMG[x['name']]
 s = open(P, encoding='utf8').read()
 lines = [l for l in s.split('\n') if not l.startswith('{"name":') or '"cat":"borders"' not in l]
 s = '\n'.join(lines)
@@ -152,5 +162,10 @@ if "{id:'borders'" not in s:
     s = s.replace(a, a + "  'borders': `<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"var(--ink-soft)\" stroke-width=\"2\"><path d=\"M38 14l24 6-4 26 6 20-18 22-14-24 4-24z\" stroke-linejoin=\"round\" stroke-dasharray=\"6 4\"/><circle cx=\"50\" cy=\"48\" r=\"3\"/></svg>`,\n")
 s = re.sub(r'(?<!"xcats":\["borders"\],)"border":true', '"xcats":["borders"],"border":true', s)
 i = s.index('{"name":'); s = s[:i] + ''.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) + ',\n' for x in E) + s[i:]
+for nm, (k, cr) in IMG.items():      # נקודות ציון קיימות שאין להן תמונה
+    head = '{"name":"%s",' % nm; i = s.find('\n' + head)
+    if i < 0 or any(x['name'] == nm for x in E): continue
+    line = s[i+1:s.index('\n', i+1)]
+    if '"img":' not in line: s = s.replace(line, head + '"img":%s,"credit":%s,' % (json.dumps(k, ensure_ascii=False), json.dumps(cr, ensure_ascii=False)) + line[len(head):], 1)
 open(P, 'w', encoding='utf8').write(s)
 print(len(E), 'כרטיסים;', s.count('"xcats":["borders"]'), 'נקודות גבול')
