@@ -274,7 +274,7 @@
         if (g){ m.gloss = g.d; m.name = g.title; m.kg = g; if (g.guess){ m.conf = 'לא ודאי'; els.forEach(e => e.classList.add('sr-guess')); } } else { m.none = true; els.forEach(e => e.classList.add('sr-none')); }
       } else if (g && !g.guess){
         m.kg = g;
-        if (ex && m.conf !== 'ודאי' && g.sure){ m.kind = 'K'; m.cat = 'kli'; m.catLabel = 'לשון הקודש'; m.gloss = g.d; m.name = g.title; els.forEach(e => { e.classList.remove('sr-E', 'sr-maybe'); e.classList.add('sr-K'); }); }
+        if (ex && m.conf !== 'ודאי' && g.sure){ m.alt = { name: m.name, entry: m.entry, catLabel: m.catLabel }; /* 7.25.0 (#1192): הכרטיס בעינים למקרא נשאר זמין בפס שמתחת */ m.kind = 'K'; m.cat = 'kli'; m.catLabel = 'לשון הקודש'; m.gloss = g.d; m.name = g.title; els.forEach(e => { e.classList.remove('sr-E', 'sr-maybe'); e.classList.add('sr-K'); }); }
       }
     });
   }
@@ -479,7 +479,7 @@
     hideTip();
     both.hidden = true; lastMark = m;
     if (m.kind === 'H') return wikiCard(m);
-    if (m.kind === 'K'){ const p = text.querySelector('[data-i="' + m.line + '"]'); MHKli.openCard(m.raw || m.word, p ? p.textContent.slice(0, 400) : ''); return; }
+    if (m.kind === 'K'){ const p = text.querySelector('[data-i="' + m.line + '"]'); MHKli.openCard(m.raw || m.word, p ? p.textContent.slice(0, 400) : ''); altStrip(m); return; }
     if (typeof openEntryDetail === 'function') openEntryDetail(m.entry);
     // 7.12.0 (#1084): בלימוד ליד ספר — בראש כל כרטיס המדריך שהוא שייך אליו, לחיץ
     const inner = document.querySelector('#entryOverlay .entry-modal-inner') || (typeof entryModalInner !== 'undefined' ? entryModalInner : null);
@@ -496,6 +496,14 @@
     both.innerHTML = '<b>🔤 לשון הקודש — ' + esc(m.kg.title) + ':</b> <span>' + esc(m.kg.d) + '</span> <button type="button" class="sr-b" id="srBothGo">לפירוש המלא</button><button type="button" class="sr-b" id="srBothX" title="סגירה">✕</button>';
     both.hidden = false;
     $('#srBothGo').onclick = () => { both.hidden = true; const p = text.querySelector('[data-i="' + m.line + '"]'); MHKli.openCard(m.raw || m.kg.title || m.word, p ? p.textContent.slice(0, 400) : ''); };
+    $('#srBothX').onclick = () => { both.hidden = true; };
+  }
+  // 7.25.0 (#1192): ובכיוון ההפוך — המילה נפתחה בלשון הקודש, ויש לה גם כרטיס בעינים למקרא (״כח״: עוצמה, וגם שרץ)
+  function altStrip(m){
+    if (!m || !m.alt || !m.alt.entry) return;
+    both.innerHTML = '<b>📖 עינים למקרא — ' + esc(m.alt.name) + '</b> <span>(' + esc(m.alt.catLabel) + ')</span> <button type="button" class="sr-b" id="srBothGo">לכרטיס</button><button type="button" class="sr-b" id="srBothX" title="סגירה">✕</button>';
+    both.hidden = false;
+    $('#srBothGo').onclick = () => { both.hidden = true; if (typeof openEntryDetail === 'function') openEntryDetail(m.alt.entry); };
     $('#srBothX').onclick = () => { both.hidden = true; };
   }
   function onPick(ev){
