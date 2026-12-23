@@ -331,7 +331,7 @@ async function wireEntryOtzariaActions(container, entry, catId){
   }
   // 6.11.0 (#498, #533) — תוסף ״גבולות הארץ״ (כל השיטות על גבולות הארץ ועשרת העממים שהובטחו לאברהם).
   // מזהה התוסף בחנות אינו ידוע, ולכן הוא נמצא לפי השם ברשימת התוספים המותקנים, כמו ״מראות תורה״.
-  if (catId === 'places' && GEVULOT_ENTRY_RE.test(String(entry.name || '').replace(/\s*\(.*\)$/, ''))){
+  if (catId === 'places' && (entry.cat === 'borders' || entry.border || GEVULOT_ENTRY_RE.test(String(entry.name || '').replace(/\s*\(.*\)$/, '')))){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'panel-btn secondary';
     b.textContent = '🗺 בתוסף ״גבולות הארץ״ ↗';
@@ -484,7 +484,7 @@ const STORE_PLUGINS = {
   moadim:  { id: 'com.otzaria.moadei-yisrael', name: 'מועדי ישראל', store: '6abb760983e20a456bbcdf76' },
   kivun:   { id: 'com.shiachrina.kivuntefila', name: 'כיוון תפילה', store: '6ac80057bd083fcc18562fa0' },
   marot:   { id: 'io.github.yehudaplus.marot-torah', name: 'מראות תורה', store: '6b05ad174b9f41b9c7e71a9c' },
-  gevulot: { id: 'com.natanel26.gvulot-haaretz', name: 'גבולות הארץ', store: '6a73df35f839853ad1437266' },
+  gevulot: { id: 'com.natanel26.gvulot-haaretz', name: 'גבולות הארץ', store: '6a73df35f839853ad1436c4e' },
   temple:  { id: 'com.beit-hamikdash.rishon-3d-model', name: 'בית המקדש', store: '6ae7d6d59f8b919ec601bb14' },
   leshon:  { id: 'milon-klei-kodesh', name: 'לשון הקודש', store: '6ade7923afc55cf35f057cf1' },
   kidush:  { id: 'com.otzaria.kidush-hachodesh', name: 'קידוש החודש', store: '6a313ffbb3f53b688248fa40' },

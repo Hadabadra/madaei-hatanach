@@ -12,7 +12,7 @@
   const setP = (k, v) => { if (typeof setPref === 'function') setPref(k, v); else if (typeof uiPrefs !== 'undefined') uiPrefs[k] = v; };
   const ls = { get(k, d){ try { const v = localStorage.getItem('mh.sr.' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
                set(k, v){ try { localStorage.setItem('mh.sr.' + k, JSON.stringify(v)); } catch(e){} } };
-  const TOK_RE = () => new RegExp('[א-ת]' + HEB_POINT_SRC + '*(?:[א-ת]' + HEB_POINT_SRC + '*)*', 'g');
+  const TOK_RE = () => readerTokRe();   // 7.25.0: ראשי תיבות = מילה אחת (shell/identify.js)
 
   // ---------- מבנה ----------
   const view = document.createElement('div');
@@ -258,8 +258,17 @@
         if (Array.isArray(r2)) left.forEach((k, j) => { if (r2[j]) got.set(k, Object.assign({}, r2[j], { guess: true })); });
       }
     }
+    // צירופים במקף: רק פירוש ודאי של הצירוף עצמו (ולא של אחת המילים) גובר על פירוש המילה הבודדת
+    const hys = Array.from(new Set(marks.filter(m => m.kind === 'K' && m.hy).map(m => m.hy))), hyG = new Map();
+    for (let i = 0; i < hys.length; i += 400){
+      const part = hys.slice(i, i + 400), r = await MHKli.gloss(part.map(w => ({ w, r: w })), true, aram).catch(() => null);
+      if (seq !== renderSeq) return;
+      if (Array.isArray(r)) part.forEach((w, j) => { if (r[j] && r[j].sure && / /.test(r[j].title)) hyG.set(w, r[j]); });
+    }
     marks.forEach(m => {
-      const g = got.get(m.raw || m.word);
+      const hg = m.kind === 'K' && m.hy && hyG.get(m.hy);
+      if (hg){ m.word = m.hy; m.raw = m.hy; }
+      const g = hg || got.get(m.raw || m.word);
       const els = text.querySelectorAll('.sr-w[data-k="' + m.key + '"]');
       if (m.kind === 'K'){
         if (g){ m.gloss = g.d; m.name = g.title; m.kg = g; if (g.guess){ m.conf = 'לא ודאי'; els.forEach(e => e.classList.add('sr-guess')); } } else { m.none = true; els.forEach(e => e.classList.add('sr-none')); }
@@ -274,6 +283,10 @@
     const work = typeof BOOK_TITLE_RE !== 'undefined' ? plain.replace(BOOK_TITLE_RE, m => m.replace(/[א-ת]/g, '־')) : plain;
     const toks = []; for (const m of work.matchAll(TOK_RE())) toks.push({ s: m.index, e: m.index + m[0].length, w: m[0].replace(HEB_POINT_RE, ''), r: plain.slice(m.index, m.index + m[0].length) });
     const cover = new Array(toks.length).fill(null);
+    // 7.25.0: מילים המחוברות במקף (״אף־על־פי״) — נשאל גם הפירוש של הצירוף כולו
+    const hy = new Array(toks.length).fill('');
+    for (let a = 0; a < toks.length; a++){ let b = a; while (toks[b + 1] && /^[־\-‐‑]$/.test(plain.slice(toks[b].e, toks[b + 1].s))) b++;
+      if (b > a && b - a < 5){ const p = toks.slice(a, b + 1).map(t => t.w).join(' '); for (let k = a; k <= b; k++) hy[k] = p; } a = b; }
     const line = Number(el.dataset.i);
     if (useE && typeof identify === 'function'){
       let res = [];
@@ -291,7 +304,7 @@
       // 7.12.0 (#1084): כל מילה — לחיצה, בלי סימון. הפירוש נשאל מלשון הקודש בבת אחת אחרי הרינדור (kliGlossAll)
       toks.forEach((t, k) => {
         if (cover[k] || t.w.length < 2 && t.w !== 'ר') return;   // 7.24.1: גם מילות הקישור (את, על, לו…) — עד אז דילגנו עליהן
-        const mk = { key: 'K' + marks.length, kind: 'K', name: t.w, cat: 'kli', catLabel: 'לשון הקודש', gloss: null, word: t.w, raw: t.r, line };
+        const mk = { key: 'K' + marks.length, kind: 'K', name: t.w, cat: 'kli', catLabel: 'לשון הקודש', gloss: null, word: t.w, raw: t.r, line, hy: hy[k] };
         marks.push(mk); cover[k] = { mk, first: true, last: true };
       });
     }
