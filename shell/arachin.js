@@ -206,7 +206,10 @@ document.addEventListener('click', ev => {
   const b = ev.target && ev.target.closest && ev.target.closest('[data-store-plugin]');
   if (!b) return;
   ev.preventDefault(); ev.stopPropagation();
-  if (typeof openStorePlugin === 'function') openStorePlugin(b.dataset.storePlugin);
+  if (typeof openStorePlugin === 'function') {
+    const key = b.dataset.storePlugin;
+    openStorePlugin(key, key === 'dorot' ? { v: 1, sug: 'person', name: b.dataset.storeName || '' } : undefined);
+  }
 }, true);
 
 // לחיצה על ״לערך המלא״ — פותחת את המדריך היעד ואת כרטיס הערך (כמו #173 openSection)
@@ -247,7 +250,7 @@ function pluginButtonsHTML(entry, cid){
         html += '<div class="arachin-link" style="margin-top:0.5em;"><button type="button" class="panel-btn secondary" data-store-plugin="temple3d">🧊 מקדש יחזקאל בתלת־ממד — בתוסף ״מקדש בתלת ממד״ ›</button></div>'; }
     // 11/12/2026 — נביאים: קישור לתוסף ״דורות הנבואה״ (נפתח כשהוא מותקן)
     if (typeof STORE_PLUGINS !== 'undefined' && STORE_PLUGINS.dorot && Array.isArray(entry.roles) && entry.roles.some(r => /^נביא(ה)?$|^הנביא(ה)?$/.test(String(r).trim())))
-      html += '<div class="arachin-link" style="margin-top:0.5em;"><button type="button" class="panel-btn secondary" data-store-plugin="dorot">📜 ״דורות הנבואה״ — סדר הנביאים ודורותיהם ›</button></div>';
+      html += '<div class="arachin-link" style="margin-top:0.5em;"><button type="button" class="panel-btn secondary" data-store-plugin="dorot" data-store-name="' + esc(entry.name) + '">📜 ״דורות הנבואה״ — סדר הנביאים ודורותיהם ›</button></div>';
   return html;
 }
 
