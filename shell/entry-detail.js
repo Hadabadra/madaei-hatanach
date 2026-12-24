@@ -374,6 +374,17 @@ function disambigVariants(entry){
   if (!m) return [];
   return m[1].replace(/[.\s]+$/, '').split('·').map(s => s.trim()).filter(Boolean);
 }
+// #1243: ערך הבחנה שיש לו איש אחד ידוע (רשומת disambig אחת, או וריאנט אחד שיש לו כרטיס) —
+// פותחים ישר את הכרטיס של אותו איש; כרטיס שם-משותף ריק לא נפתח.
+function disambigSinglePerson(entry){
+  if (!isDisambigEntry(entry)) return null;
+  let list = Array.isArray(entry.disambig) ? entry.disambig.map(findPersonById).filter(Boolean) : [];
+  if (!list.length)
+    list = disambigVariants(entry).map(n => { const t = findPersonEntry(n); return (t && t !== entry) ? t : null; }).filter(Boolean);
+  const seen = [];
+  list.forEach(t => { if (t && t !== entry && seen.indexOf(t) === -1) seen.push(t); });
+  return seen.length === 1 ? seen[0] : null;
+}
 // אותה הערה בלי רשימת הווריאנטים (הרשימה מוצגת בנפרד, כקישורים)
 function disambigIntro(entry){
   return String((entry && entry.note) || '')
@@ -1023,6 +1034,8 @@ async function focusMainMap(lat, lng, zoom, name){
 }
 
 function openEntryDetail(entry){
+  const single = disambigSinglePerson(entry);
+  if (single) entry = single;   // #1243
   if (typeof setUnsaved === 'function') setUnsaved(false);
   printCtxEntry = entry;   // כדי ש-Ctrl+P ידני יידע איזה כרטיס להדפיס (print.js)
   entryModalInner.innerHTML = renderEntryDetailHTML(entry);
