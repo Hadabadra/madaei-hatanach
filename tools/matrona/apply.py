@@ -17,7 +17,13 @@ for g in out:
         groups.setdefault(w, []).append(r)
 p = os.path.join(ROOT, 'guides', 'amoraim', 'data', 'amoraim-data.js')
 L = open(p, encoding='utf8').read().split('\n')
-L = [l for l in L if '"src":"matrona-scan"' not in l]
+def is_scan_line(l):
+    try:
+        o = json.loads(l.rstrip().rstrip(','))
+    except Exception:
+        return False
+    return isinstance(o, dict) and o.get('src') == 'matrona-scan'
+L = [l for l in L if not is_scan_line(l)]
 i = next(k for k, l in enumerate(L) if re.match(r'\{"name": ?"המטרוניתא \(ששאלה את רבי יוסי\)"', l))
 mid = lambda rs: [{'ref': r['he'], 'text': r['snip']} for r in rs]
 # כרטיס ר׳ יוסי הקיים — מוסיפים את מקורותיו
