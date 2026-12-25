@@ -35,19 +35,19 @@ new = {}
 if 'p2152' not in idx:
     verses = [verse('I Kings 16:%d' % n, 'מלכים א', 'טז', n) for n in range(6, 15)]
     new['p2152'] = {'id': 'p2152', 'era': 'תקופת המלכים ובית ראשון', 'name': 'אלה בן בעשא', 'cat': 'melachim',
-        'aliases': [], 'gender': 'ז', 'father': 'בעשא', 'mother': '', 'spouses': [], 'children': ['הושע בן אלה'], 'siblings': [],
+        'aliases': [], 'gender': 'ז', 'father': 'בעשא', 'mother': '', 'spouses': [], 'children': [], 'siblings': [],
         'roles': ['מלך ישראל'], 'tribe': '', 'birthPlace': '', 'dwelling': '', 'deathPlace': '', 'burialPlace': '',
         'age': '', 'note': 'מלך ישראל אחרי בעשא אביו; נהרג על ידי זמרי שר מחצית הרכב (מלכים א טז).',
-        'verses': verses, 'midrash': [], 'academic': [], 'expanded': False, 'relIds': {'father': 'p0370', 'children': ['p2153']}}
+        'verses': verses, 'midrash': [], 'academic': [], 'expanded': False, 'relIds': {'father': 'p0370'}}
 if 'p2153' not in idx:
     verses = [verse('II Kings 15:30', 'מלכים ב', 'טו', 30)]
     verses += [verse('II Kings 17:%d' % n, 'מלכים ב', 'יז', n) for n in range(1, 7)]
     verses += [verse('II Kings 18:%d' % n, 'מלכים ב', 'יח', n) for n in (9, 10)]
     new['p2153'] = {'id': 'p2153', 'era': 'תקופת המלכים ובית ראשון', 'name': 'הושע בן אלה', 'cat': 'melachim',
-        'aliases': [], 'gender': 'ז', 'father': 'אלה בן בעשא', 'mother': '', 'spouses': [], 'children': [], 'siblings': [],
+        'aliases': [], 'gender': 'ז', 'father': 'אלה', 'mother': '', 'spouses': [], 'children': [], 'siblings': [],
         'roles': ['מלך ישראל'], 'tribe': '', 'birthPlace': '', 'dwelling': '', 'deathPlace': '', 'burialPlace': '',
-        'age': '', 'note': 'מלך ישראל האחרון; קשר נגד פקח בן רמליהו והרגו, ובימיו נכבשה שומרון והוגלו ישראל (מלכים ב יז-יח).',
-        'verses': verses, 'midrash': [], 'academic': [], 'expanded': False, 'relIds': {'father': 'p2152'}}
+        'age': '', 'note': 'מלך ישראל האחרון; קשר נגד פקח בן רמליהו והרגו, ובימיו נכבשה שומרון והוגלו ישראל (מלכים ב יז-יח). אלה אביו אינו אלה בן בעשא: זמרי השמיד את כל בית בעשא (מלכים א טז, יא-יב).',
+        'verses': verses, 'midrash': [], 'academic': [], 'expanded': False, 'relIds': {'father': None}}
 if new:
     end = next(i for i, l in enumerate(L) if l.startswith('];'))
     if not L[end - 1].rstrip().endswith(','):
@@ -76,14 +76,6 @@ def ensure_child(parent_id, child_id, child_name):
     if changed:
         L[i] = dump(p, L[i].rstrip().endswith(','))
 ensure_child('p0370', 'p2152', 'אלה בן בעשא')
-ensure_child('p2152', 'p2153', 'הושע בן אלה')
-if 'p2153' in idx:
-    i = idx['p2153']
-    t = json.loads(L[i].rstrip().rstrip(','))
-    if t.get('father') != 'אלה בן בעשא':
-        t['father'] = 'אלה בן בעשא'
-        t.setdefault('relIds', {})['father'] = 'p2152'
-        L[i] = dump(t, L[i].rstrip().endswith(','))
 # ---- זמרי ----
 if 'p0410' in idx and 'p0410s2' in idx:
     a = json.loads(L[idx['p0410']].rstrip().rstrip(','))
