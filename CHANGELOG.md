@@ -2,6 +2,23 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 7.27.1 — ט״ו בטבת תשפ״ז (25/12/2026)
+
+**תיקונים לפי דיווחים: כרטיסים כפולים, מלכי ישראל והקונקורדנציה**
+
+* **מפה:** תוקנה קריסה בסגירה מהירה של מפת מקום או מפת פרק. ([#1240](https://github.com/Hadabadra/madaei-hatanach/issues/1240))
+* **דבורה הנביאה** מופיעה בכרטיס אחד מלא, במקום שלושה. ([#1242](https://github.com/Hadabadra/madaei-hatanach/issues/1242))
+* **כרטיסי שם משותף:** כשיש רק איש אחד מאחורי השם, נפתח ישר הכרטיס שלו. לכרטיס ״פסח״ נוסף הסבר. ([#1243](https://github.com/Hadabadra/madaei-hatanach/issues/1243))
+* **מטרוניתא:** כרטיס אחד, עם כל המקורות לפי שם החכם, במקום כרטיס לכל חכם. ([#1244](https://github.com/Hadabadra/madaei-hatanach/issues/1244))
+* **דבש:** תוקן ההסבר לבכורות ו ע״ב, ונוסף המקור מבכורות ז ע״ב על דבש דבורים. ([#1241](https://github.com/Hadabadra/madaei-hatanach/issues/1241))
+* **אבטיח:** הזיהוי המדעי סומן ״סביר״ ו״לא אומת״. ([#1236](https://github.com/Hadabadra/madaei-hatanach/issues/1236))
+* **דורות הנבואה:** הכפתור בכרטיס של נביא מעביר לתוסף את שם הנביא. ([#1239](https://github.com/Hadabadra/madaei-hatanach/issues/1239))
+* **קונקורדנציה:** שלוש עמודות בלי עמודה ריקה, ובמסך צר עמודה אחת. ([#1233](https://github.com/Hadabadra/madaei-hatanach/issues/1233))
+* **מלכי ישראל:** נוספו כרטיסים לאלה בן בעשא ולהושע בן אלה, ולזמרי מלך ישראל כרטיס מלא. ([#1208](https://github.com/Hadabadra/madaei-hatanach/issues/1208))
+* **נשות השבטים:** נוסף המקור, ספר הישר, וישב. ([#1207](https://github.com/Hadabadra/madaei-hatanach/issues/1207))
+
+_נארז ע״י: C_
+
 ## 7.27.0 — י״ג בטבת תשפ״ז (23/12/2026)
 
 **קונקורדנציה לתנ״ך במקום לשון הקודש**
