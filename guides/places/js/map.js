@@ -594,3 +594,5 @@ function guardLeafletPanes() {
     L.Canvas.prototype._redraw = function () { if (!this._ctx || !this._map) return; return rd.apply(this, arguments); };
   }
 }
+// #1240: install the guard once at load, so maps created outside the places guide (chapter map, journey map, mini maps) are protected too. A second call does nothing.
+guardLeafletPanes();

@@ -155,7 +155,7 @@ body.sr-open.sr-right.entry-side #entryModal { border-width: 0 0 0 1px; }
 .kb-letters button { border: 0; background: none; font: inherit; color: var(--color-on-surface); cursor: pointer; min-width: 2em; padding: .25em .4em; border-radius: var(--radius-md); }
 .kb-letters button:hover { background: var(--color-primary-subtle); }
 .kb-letters button.on { background: var(--color-primary); color: var(--color-on-primary); }
-.kb-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--color-outline-faint); }
+.kb-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--color-outline-faint); }
 .kb-col { display: flex; flex-direction: column; min-height: 0; border-inline-start: 1px solid var(--color-outline-faint); }
 .kb-col:first-child { border-inline-start: 0; }
 .kb-col header { display: flex; align-items: baseline; justify-content: space-between; gap: .5em; padding: .7em 1em .5em; border-bottom: 1px solid var(--color-outline-faint); }
@@ -172,7 +172,7 @@ body.sr-open.sr-right.entry-side #entryModal { border-width: 0 0 0 1px; }
 .kb-syn b { cursor: pointer; }
 .kb-more { display: block; margin: .6em auto; border: 0; background: var(--color-primary-subtle); color: var(--color-primary); font: inherit; padding: .4em 1.2em; border-radius: var(--radius-pill); cursor: pointer; }
 .kb-none { padding: .6em 1em; color: var(--color-on-surface-dim); }
-@media (max-width: 56em) { #kliBoard { height: auto; } .kb-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kb-list { max-height: 60vh; } }
+@media (max-width: 56em) { #kliBoard { height: auto; } .kb-cols { grid-template-columns: 1fr; } .kb-col { border-inline-start: 0; border-top: 1px solid var(--color-outline-faint); } .kb-col:first-child { border-top: 0; } .kb-list { max-height: 60vh; } }
 .kli-full { margin: .2em 0 .8em; }
 .set-sub { display: block; font-size: .85em; opacity: .75; font-weight: 400; }
 #setKliDetails > summary { cursor: pointer; padding: .5em 0; color: var(--color-primary); }
