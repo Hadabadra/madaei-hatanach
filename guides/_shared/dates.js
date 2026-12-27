@@ -585,7 +585,21 @@ async function publishUpcomingEvents(){
   finally { _publishInFlight = false; }
 }
 
-async function publishUpcomingEventsInner(){
+// מפתחות המאורעות שרשומים בפועל אצל אוצריא, או null כשהיא לא ענתה
+async function publishedEventKeys(){
+  const r = await Otzaria.call('publishedData.listOwn', {}).catch(() => null);
+  const l = Array.isArray(r) ? r : r && Array.isArray(r.data) ? r.data : null;
+  return l ? new Set(l.filter(x => x && x.type === 'calendar.event').map(x => String(x.key))) : null;
+}
+// 7.29.0 — ״בדיקה אם פורסם״: משווה את מה שהיה אמור להיות בלוח למה שרשום באוצריא
+async function checkPublishedEvents(){
+  const st = await storageGetJson(PUBLISHED_KEYS_KEY).catch(() => null), want = st && Array.isArray(st.keys) ? st.keys : Array.isArray(st) ? st : [];
+  const have = await publishedEventKeys(); if (!have) return { ok: false, unknown: true, want: want.length, have: 0, missing: [] };
+  const missing = want.filter(k => !have.has(k));
+  return { ok: want.length > 0 && !missing.length && !(st && st.complete === false), want: want.length, have: want.length - missing.length, missing, complete: !(st && st.complete === false) };
+}
+
+async function publishUpcomingEventsInner(manual){
   if (!(window.Otzaria && Otzaria.call)) return;
   if (typeof eventsForToday !== 'function' || typeof todayHebrew !== 'function') return;
 
@@ -600,7 +614,12 @@ async function publishUpcomingEventsInner(){
   const prevStateEarly = await storageGetJson(PUBLISHED_KEYS_KEY);
   const prevComplete = Array.isArray(prevStateEarly) ? true
     : !!(prevStateEarly && prevStateEarly.complete);
-  if (lastRun === todayIso && prevComplete) return;
+  // 7.29.0: הרשימה השמורה אינה הוכחה. אחרי הסרה, שחזור או איפוס באוצריא הרשומות נמחקו, והתוסף המשיך לחשוב
+  // שהכול פורסם ולא פרסם שוב. לכן שואלים את אוצריא מה באמת רשום אצלה (publishedData.listOwn).
+  const actual = await publishedEventKeys();
+  const savedKeys = Array.isArray(prevStateEarly) ? prevStateEarly : (prevStateEarly && Array.isArray(prevStateEarly.keys)) ? prevStateEarly.keys : [];
+  const lost = !!actual && savedKeys.some(k => !actual.has(k));
+  if (lastRun === todayIso && prevComplete && !lost) return;
   // 3.3.2: ה-throttle נכתב *מיד*, לא בסוף. עד 3.3.1 הוא נכתב רק בסיום ריצה
   // מלאה — וריצה שנקטעה (סגירת האפליקציה באמצע) גרמה לכל עלייה להתחיל את
   // כל הסנכרון מחדש, שוב ושוב. הכתיבה-מראש גם סוגרת את המרוץ בין מופע הרקע
@@ -615,7 +634,9 @@ async function publishUpcomingEventsInner(){
   // הרקע החזיר את הכל ב-app.startup הבא (דווח בפורום על 3.3.1). קוראים ישירות
   // מאחסון אוצריא — אותו מקום ש-savePrefs (shell/settings.js) מגבה אליו.
   let pubPrefs = (typeof uiPrefs === 'object' && uiPrefs) ? uiPrefs : null;
-  if (!pubPrefs) pubPrefs = await storageGetJson(PUBLISH_PREFS_KEY);
+  // 7.29.0: אחרי עדכון גרסה אחסון הדפדפן עלול להתחיל ריק, ואז uiPrefs הוא ברירת המחדל (הפרסום כבוי) — והריצה האוטומטית
+  // מחקה מהלוח את הכול. בריצה שאינה מההגדרות העותק שבאחסון של אוצריא קובע.
+  if (!pubPrefs || !manual) { const kept = await storageGetJson(PUBLISH_PREFS_KEY).catch(() => null); if (kept && typeof kept === 'object') pubPrefs = kept; }
   if (!pubPrefs || typeof pubPrefs !== 'object') pubPrefs = {};
   const wantEvents  = pubPrefs.pubEvents  === true;
   const wantChurban = pubPrefs.pubChurban === true;
@@ -687,12 +708,12 @@ async function publishUpcomingEventsInner(){
   const prevSig = (prevState && !Array.isArray(prevState)) ? prevState.sig : null;
 
   const newKeySet = new Set(items.map(it => it.key));
-  const publishedSet = new Set(prevSig === dataSig ? prevKeys : []); // חתימה השתנתה => הכל טעון פרסום מחדש
+  const publishedSet = new Set(prevSig === dataSig ? (actual ? prevKeys.filter(k => actual.has(k)) : prevKeys) : []); // חתימה השתנתה => הכל טעון פרסום מחדש
 
   const kept = prevKeys.filter(k => newKeySet.has(k) && publishedSet.has(k));
   const saveState = (complete) => storageSetJson(PUBLISHED_KEYS_KEY, { sig: dataSig, keys: kept, complete: complete === true });
 
-  for (const key of prevKeys){
+  for (const key of new Set(prevKeys.concat(actual ? [...actual].filter(k => k.startsWith('madaei:')) : []))){
     if (!newKeySet.has(key)){
       await Otzaria.call('publishedData.remove', { type: 'calendar.event', scope: 'global', key }).catch(()=>{});
     }
@@ -723,7 +744,7 @@ async function publishUpcomingEventsInner(){
 async function publishUpcomingEventsNow(){
   for (let i = 0; _publishInFlight && i < 120; i++) await new Promise(r => setTimeout(r, 500));
   _publishInFlight = true;
-  try { return await publishUpcomingEventsInner(); }
+  try { return await publishUpcomingEventsInner(true); }
   finally { _publishInFlight = false; }
 }
 

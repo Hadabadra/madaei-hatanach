@@ -15,6 +15,44 @@
     'data/changelog', 'data/roadmap', 'js/reader', 'js/ideas-a', 'js/ideas-b', 'js/audio'];
   const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let loading = null, engine = null, lastError = '';
+  // 7.29.0 — איזה מילון נטען: אוצר הלשון (kli/), קונקורדנציה (kli-conc/), או קובץ אישי של התוסף לשון
+  const MINE_KEY = 'madaei_hatanach_kli_file', IDS = /^(?:hadabadra-(?:leshon-nekia|leshon-ivrit|otzar-halashon|concordance)|milon-klei-kodesh)$/;
+  let book = 'otzar', urls = null;
+  const src = f => (urls && urls[f]) || (book === 'conc' ? 'kli-conc/' : 'kli/') + f + '.js';
+  async function unzip(buf){   // קורא רק js/ ו-data/ ו-manifest.json מתוך קובץ otzplugin (zip)
+    const d = new DataView(buf), u = new Uint8Array(buf), out = {}; let e = buf.byteLength - 22;
+    while (e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('הקובץ אינו קובץ של תוסף');
+    let p = d.getUint32(e + 16, true);
+    for (let i = d.getUint16(e + 10, true); i > 0; i--){
+      const m = d.getUint16(p + 10, true), size = d.getUint32(p + 20, true), nl = d.getUint16(p + 28, true), at = d.getUint32(p + 42, true), name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + d.getUint16(p + 30, true) + d.getUint16(p + 32, true);
+      if (!/^(?:manifest\.json|(?:js|data)\/[a-z0-9-]+\.js)$/.test(name)) continue;
+      const s = at + 30 + d.getUint16(at + 26, true) + d.getUint16(at + 28, true), raw = new Blob([u.subarray(s, s + size)]);
+      out[name] = m === 0 ? raw : await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+    }
+    return out;
+  }
+  async function readMine(url){
+    const z = await unzip(await (await fetch(url)).arrayBuffer()); if (!z['manifest.json']) throw new Error('הקובץ אינו קובץ של תוסף');
+    const m = JSON.parse(await z['manifest.json'].text()); if (!IDS.test(m.id || '')) throw new Error('זה אינו קובץ של התוסף לשון');
+    if (!z['js/app.js'] || !z['js/host.js'] || !z['data/dict.js']) throw new Error('בקובץ חסרים נתונים. כדאי להוריד גרסה עדכנית שלו');
+    return { m, z };
+  }
+  async function chooseBook(){
+    book = 'otzar'; urls = null; const want = (typeof uiPrefs !== 'undefined' && uiPrefs.kliBook) || 'otzar';
+    if (want === 'conc') book = 'conc';
+    if (want !== 'mine') return;
+    const f = await storageGetJson(MINE_KEY).catch(() => null), r = f && f.token ? await Otzaria.call('fs.resolveFileUrl', { token: f.token }).catch(() => null) : null, u = r && (r.data || r).url;
+    if (!u) throw new Error('הקובץ האישי לא נמצא. בוחרים אותו שוב בהגדרות');
+    const { m, z } = await readMine(u); urls = {};
+    Object.keys(z).forEach(n => { if (n !== 'manifest.json') urls[n.slice(0, -3)] = URL.createObjectURL(new Blob([z[n]], { type: 'text/javascript' })); });
+    urls['js/version'] = URL.createObjectURL(new Blob(['window.KK_VERSION=' + JSON.stringify(String(m.version || '')) + ';'], { type: 'text/javascript' })); book = 'mine';
+  }
+  async function pickMine(){
+    const r = await Otzaria.call('fs.pickUserFile', { title: 'בחירת קובץ אישי של התוסף לשון', extensions: ['otzplugin'] }), d = r && (r.data || r); if (!r || r.success === false) throw new Error('אוצריא לא אפשרה לבחור קובץ'); if (d.cancelled) return null;
+    const { m } = await readMine(d.url); await storageSetJson(MINE_KEY, { token: d.token, name: m.name + ' ' + m.version }); return m.name + ' ' + m.version;
+  }
 
   function loadScript(src){
     return new Promise((res, rej) => {
@@ -36,18 +74,18 @@
   let pageLoad = null;
   function ensurePage(){
     if (!pageLoad) pageLoad = (async () => {
-      await Promise.all(PAGE_FILES.map(f => loadScript('kli/' + f + '.js')));
+      await Promise.all(PAGE_FILES.map(f => loadScript(src(f))));
       KLI_API.start();
     })().catch(e => { pageLoad = null; throw e; });
     return pageLoad;
   }
   const until = (test, ms, what) => new Promise((res, rej) => { const t0 = Date.now(); (function f(){ if (test()) return res(); if (Date.now() - t0 > ms) return rej(new Error(what)); setTimeout(f, 60); })(); });
   async function loadHere(){
-    await loadScript('kli/js/host.js');
-    if (!window.KLI_ENGINE) window.KLI_ENGINE = KLIHost.create(document.getElementById('kliFull'), { css: ['kli/eyes.css', 'shell/kli-eyes.css'], call: hostCall, scroller: document.getElementById('kliPage') });
+    await chooseBook(); await loadScript(src('js/host'));
+    if (!window.KLI_ENGINE) window.KLI_ENGINE = KLIHost.create(document.getElementById('kliFull'), { css: ['kli/eyes.css', 'shell/kli-eyes.css'].concat(book === 'conc' ? ['shell/kli-conc.css'] : []), call: hostCall, scroller: document.getElementById('kliPage') });
     const first = ['js/version', 'data/mh-index', 'data/grammar', 'data/hamichlol-titles', 'js/sd-links'], order = FILES.filter(f => f !== 'js/host' && !first.includes(f));
     const mine = window.HAMICHLOL_TITLES;   // לעינים יש אינדקס כותרות משלו באותו שם — כל תוסף ממשיך עם שלו
-    await Promise.all(first.concat(order).map(f => loadScript('kli/' + f + '.js')));
+    await Promise.all(first.concat(order).map(f => loadScript(src(f))));
     if (window.HAMICHLOL_TITLES !== mine){ KLI_ENGINE.titles = window.HAMICHLOL_TITLES; window.HAMICHLOL_TITLES = mine; }
     await until(() => window.KLI_API && KLI_API.card && KLI_API.ready(), 20000, 'המנוע נטען אבל לא עלה');
     return {
@@ -76,7 +114,7 @@
   function ensure(){
     if (window.MHKliPaused) return Promise.reject(new Error(PAUSED_TXT));
     if (engine) return Promise.resolve(engine);
-    if (!loading) loading = loadHere().catch(e => { lastError = String(e.message || e); console.warn('madaei-hatanach: אוצר הלשון', e); return loadHidden(); })
+    if (!loading) loading = loadHere().catch(e => { lastError = String(e.message || e); console.warn('madaei-hatanach: אוצר הלשון', e); if (((typeof uiPrefs !== 'undefined' && uiPrefs.kliBook) || 'otzar') !== 'otzar') throw e; return loadHidden(); })
       .then(e => { engine = e; document.dispatchEvent(new CustomEvent('mh-kli-ready')); return e; })
       .catch(e => { lastError += ' · ' + String(e.message || e); loading = null; throw new Error(lastError); });
     return loading;
@@ -313,7 +351,7 @@
   }
   if (typeof showResults === 'function'){ const o = showResults; window.showResults = showResults = function(m, text){ const r = o.apply(this, arguments); try { glossStrip(text); } catch(e){} return r; }; }
 
-  window.MHKli = { ensure, openCard, openPage, closePage, glossStrip, into, state: () => page.classList.contains('open') ? { t: 'kli', m: tab, w: tab === 'word' ? word : '' } : null, restore: s => openPage(s.w || '', '', s.m || 'board'), get ready(){ return !!engine; }, get via(){ return engine && engine.via; },
+  window.MHKli = { pickFile: pickMine, loaded: () => !!loading || !!engine, get book(){ return book; }, ensure, openCard, openPage, closePage, glossStrip, into, state: () => page.classList.contains('open') ? { t: 'kli', m: tab, w: tab === 'word' ? word : '' } : null, restore: s => openPage(s.w || '', '', s.m || 'board'), get ready(){ return !!engine; }, get via(){ return engine && engine.via; },
     gloss: (words, exact, aram) => ensure().then(e => e.gloss(words, exact, aram)).then(clean),
     choices: (w, raw, aram) => ensure().then(e => e.choices(w, raw, aram)).then(a => (clean(a) || []).filter(Boolean)) };
   window.MHKliPage = openPage; window.openLeshonHakodesh = () => openPage('');

@@ -1,0 +1,2 @@
+/* 7.29.0: בקונקורדנציה אין לועזיות ואין ספרים, ולכן הלשוניות שלהם מוסתרות */
+button[data-m="loaz"], button[data-m="books"], button[data-m="read"] { display: none; }

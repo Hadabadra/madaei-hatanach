@@ -22,5 +22,13 @@ node tools/kli-css.js kli/css/style.css "$tmp/keep/eyes.css" "$tmp/keep/orig.css
 for f in $keep; do cp "kli/$f.js" "$tmp/keep/$f.js"; done   # קובץ חסר = כישלון (set -e), ולא חבילה שבורה
 grep -q 'board, prefs: PREFS' "$tmp/keep/js/app.js" || { echo "::error::חבילת לשון הקודש ישנה מ-4.34.0 — אין בה הנתונים לעמודות המקבילות ולהגדרות"; exit 1; }
 rm -rf kli && mv "$tmp/keep" kli
+# 7.29.0: גם ״קונקורדנציה״, לבחירה בהגדרות. רק נתונים וקוד; הסגנון משותף
+if [[ $# -lt 1 ]]; then
+  curl -fsSL --retry 3 https://github.com/Hadabadra/KLI-MULON/releases/download/concordance/konkordantzia.otzplugin -o "$tmp/conc.zip"
+  rm -rf kli-conc && mkdir -p "$tmp/conc" kli-conc/js kli-conc/data && unzip -q "$tmp/conc.zip" -d "$tmp/conc"
+  printf 'window.KK_VERSION="%s";\n' "$(sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$tmp/conc/manifest.json" | head -1)" > "$tmp/conc/js/version.js"
+  for f in $keep; do cp "$tmp/conc/$f.js" "kli-conc/$f.js"; done
+  echo "קונקורדנציה חולצה ל-kli-conc/ ($(du -sh kli-conc | cut -f1))"
+fi
 echo "לשון הקודש חולץ ל-kli/ ($(du -sh kli | cut -f1))"
 rm -rf "$tmp"

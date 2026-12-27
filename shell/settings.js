@@ -12,7 +12,7 @@ const PREFS_KEY = 'madaei_hatanach_ui_prefs_v1';
 // pubEvents/pubChurban/pubAhead/pubBack — פרסום ליומן של אוצריא. ברירות המחדל
 // 4.16.1: כבויות כברירת מחדל (בקשת בעלת הפרויקט — יש למי שזה מפריע); מפעילים בהגדרות.
 const DEFAULT_PREFS = { look: 'classic', /* 7.2.0 (#1021): ברירת המחדל — המראה הקלאסי */ cardsLong: 'short', /* 7.2.0 (#1024) */ guideView: 'table', /* 7.24.0 (#1180): טבלה כברירת מחדל; מי שבחר בעצמו כרטיסיות נשאר איתן */ theme: 'otzaria', font: 'otzaria', scale: 100, density: 'normal', cardImg: true, entrySide: true, filtersSide: false, filtersClosed: false, resultsPopup: true, divineName: 'he',
-  dayChange: 'midnight', dayChangeAt: '20:00', pubEvents: false, pubChurban: false, pubAhead: 365, pubBack: 7, shemMode: 'hyphen', shemScope: 'all', shemAggr: true, extLinks: 'ask', readerSrc: 'both', readerSide: 'left', readerExact: 'exact', toolbarMode: 'reader' /* 7.11.0 (#1080) */ };
+  dayChange: 'midnight', dayChangeAt: '20:00', pubEvents: false, pubChurban: false, pubAhead: 365, pubBack: 7, shemMode: 'hyphen', shemScope: 'all', shemAggr: true, extLinks: 'ask', readerSrc: 'both', kliBook: 'otzar', readerSide: 'left', readerExact: 'exact', toolbarMode: 'reader' /* 7.11.0 (#1080) */ };
 let uiPrefs = Object.assign({}, DEFAULT_PREFS);
 let otzariaTheme = null; // ה-theme האחרון שהתקבל מאוצריא (boot / theme.changed)
 
@@ -440,7 +440,7 @@ function wireSettings(){
       pubBusy = false;
       if (btn) btn.disabled = false;
       // ההודעה נעלמת מעצמה — היא חיווי רגעי, לא מצב קבוע
-      setTimeout(() => { const e2 = pubStatus(); if (e2 && e2.textContent !== 'מעדכן את היומן…') e2.textContent = ''; }, 9000);
+      { const said = el && el.textContent; setTimeout(() => { const e2 = pubStatus(); if (e2 && e2.textContent === said) e2.textContent = ''; }, 9000); }
     }
   };
   // 6.22.1 (#776): מתי מתחלף ״ערך היום״
@@ -454,6 +454,25 @@ function wireSettings(){
   }
   const applyBtn = document.getElementById('setPubApplyBtn');
   if (applyBtn) applyBtn.addEventListener('click', republishCalendar);
+  // 7.29.0 — בדיקה מול אוצריא. חסר משהו — מפרסמים שוב ובודקים שוב; עדיין חסר — מוצע לשלוח דיווח עם הפרטים
+  const checkBtn = document.getElementById('setPubCheckBtn');
+  if (checkBtn) checkBtn.addEventListener('click', async () => {
+    const el = pubStatus(), say = t => { if (el) el.textContent = t; };
+    if (pubBusy) return;
+    if (!hasOtzaria()) return say('הבדיקה אפשרית רק בתוך אוצריא');
+    if (uiPrefs.pubEvents !== true && uiPrefs.pubChurban !== true) return say('הפרסום כבוי. מדליקים למעלה את מה שרוצים לראות ביומן');
+    checkBtn.disabled = true; say('בודק ביומן של אוצריא…');
+    try {
+      let c = await checkPublishedEvents(), r = null;
+      if (!c.ok){ say('חסרים מאורעות. מפרסם שוב…'); await storageSetJson(PUBLISHED_KEYS_KEY, null); r = await publishUpcomingEventsNow().catch(e => ({ failed: 1, error: String(e && e.message || e) })); c = await checkPublishedEvents(); }
+      if (c.ok) return say('פורסם ✓ — ' + c.have + ' מאורעות רשומים ביומן של אוצריא' + (r ? ' (תוקן עכשיו)' : ''));
+      say(c.unknown ? 'אוצריא לא ענתה לבדיקה' : 'לא פורסם: ' + c.have + ' מתוך ' + c.want + ' מאורעות רשומים');
+      const info = await Otzaria.call('app.getInfo').catch(() => null), v = info && (info.data || info);
+      const rep = await Otzaria.call('feedback.report', { reportType: 'bug', details: 'הפרסום ליומן של אוצריא לא הצליח\nעינים למקרא ' + (typeof EMBEDDED_PLUGIN_VERSION !== 'undefined' ? EMBEDDED_PLUGIN_VERSION : '') + ' · אוצריא ' + ((v && (v.version || v.appVersion)) || '—') + '\nרשומים: ' + c.have + ' מתוך ' + c.want + (c.unknown ? '\nlistOwn לא ענתה' : '') + (r && r.error ? '\nשגיאה: ' + r.error : '') + (c.missing[0] ? '\nלדוגמה חסר: ' + c.missing.slice(0, 3).join(', ') : '') + '\nהגדרות: מאורעות ' + (uiPrefs.pubEvents === true) + ', חורבן ' + (uiPrefs.pubChurban === true) + ', קדימה ' + uiPrefs.pubAhead + ', אחורה ' + uiPrefs.pubBack }).catch(() => null);
+      const s = rep && (rep.data || rep); say(s === 'sent' ? 'לא פורסם. הפרטים נשלחו למפתח, תודה' : s === 'queued' ? 'לא פורסם. הדיווח יישלח כשיהיה חיבור' : 'לא פורסם, והדיווח לא נשלח');
+    } catch(e){ say('הבדיקה נכשלה: ' + (e && e.message || e)); }
+    finally { checkBtn.disabled = false; }
+  });
   const peW = document.getElementById('setPubEvents');
   if (peW) peW.addEventListener('click', () => {
     const next = !isOn(peW);

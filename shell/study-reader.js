@@ -811,6 +811,15 @@
     const frag = document.createDocumentFragment();
     frag.appendChild(mk('כפתור ״עינים למקרא״ בסרגל הקורא', 'toolbarMode', [['reader', 'פותח את הספר במצב קריאה עם הערכים'], ['identify', 'עמוד זיהוי (כמו פעם)']]));
     if (!window.MHKliPaused) frag.appendChild(mk('מצב הקריאה — זיהוי מילים מ…', 'readerSrc', [['both', 'עינים למקרא + אוצר הלשון'], ['eyes', 'עינים למקרא'], ['kli', 'אוצר הלשון']]));
+    if (!window.MHKliPaused){   // 7.29.0
+      const kb = mk('המילון שבתוך עינים למקרא', 'kliBook', [['otzar', 'אוצר הלשון'], ['conc', 'קונקורדנציה'], ['mine', 'קובץ אישי']]), own = document.createElement('button'), note = document.createElement('div');
+      own.type = 'button'; own.className = 'set-action'; own.id = 'setKliFile'; own.textContent = 'בחירת קובץ אישי של התוסף לשון'; note.className = 'settings-row-subtitle';
+      const mine = kb.querySelector('[data-val="mine"]'), later = () => { note.textContent = window.MHKli && MHKli.loaded && MHKli.loaded() ? 'יחול בפתיחה הבאה של עינים למקרא' : ''; };
+      const show = async () => { const f = await storageGetJson('madaei_hatanach_kli_file').catch(() => null); mine.hidden = !(f && f.token); if (f && f.name) mine.textContent = f.name; };
+      kb.addEventListener('click', ev => { if (ev.target.closest('.set-opt')) later(); });
+      own.addEventListener('click', async () => { if (!hasOtzaria()) return; try { const n = await MHKli.pickFile(); if (!n) return; await show(); mine.click(); } catch(e){ note.textContent = String(e && e.message || e); } });
+      kb.append(own, note); show(); frag.appendChild(kb);
+    }
     frag.appendChild(mk('מצב הקריאה — זיהוי', 'readerExact', [['exact', 'מדויק (פירוש משוער מסומן ״לא ודאי״)'], ['full', 'מלא (ייתכנו טעויות)']]));
     frag.appendChild(mk('מצב הקריאה — שליחת הפירושים שבחרתם למפתחים', 'picksSend', [['daily', 'פעם ביום'], ['each', 'אחרי כל בחירה'], ['off', 'לא לשלוח']]));
     frag.appendChild(mk('מצב הקריאה — חלונית הערכים', 'readerSide', [['left', 'משמאל'], ['right', 'מימין']]));
