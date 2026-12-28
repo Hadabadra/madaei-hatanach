@@ -213,6 +213,10 @@ async function detectLanguage(bootPayload){
   if (lang) setLanguage(lang);
 }
 
+// סימן הרענון של מעבר השפה (settings.js) מתאפס בכל טעינה חדשה — הוא נועד
+// לחסום רענון כפול בתוך אותה טעינה, לא למנוע בחירה חוקית בהמשך.
+try { sessionStorage.removeItem('madaei_hatanach_lang_reloaded'); } catch(e){}
+
 if (typeof window !== 'undefined' && window.Otzaria && typeof Otzaria.on === 'function'){
   Otzaria.on('plugin.boot', (p) => { detectLanguage(p).catch(() => {}); });
 }

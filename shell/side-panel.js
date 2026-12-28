@@ -202,16 +202,22 @@
     const els = Array.from(landing.querySelectorAll('.cards, .cards-sep')).filter(e => e.getClientRects().length);
     if (!els.length || landing.getClientRects().length === 0) { pv.classList.remove('on'); return; }
     const lr = landing.getBoundingClientRect();
-    const gap = Math.min.apply(null, els.map(e => e.getBoundingClientRect().left)) - lr.left;
+    // בממשק אנגלי (LTR) הפריסה הפוכה, והרווח הפנוי הוא מימין לכרטיסים
+    const ltr = document.documentElement.dir === 'ltr';
+    const gap = ltr
+      ? lr.right - Math.max.apply(null, els.map(e => e.getBoundingClientRect().right))
+      : Math.min.apply(null, els.map(e => e.getBoundingClientRect().left)) - lr.left;
     if (gap < 260) { pv.classList.remove('on'); return; }
-    pv.style.width = Math.min(380, gap - 48) + 'px';
-    pv.style.left = (lr.left + 16) + 'px';
+    const w = Math.min(380, gap - 48);
+    pv.style.width = w + 'px';
+    pv.style.left = (ltr ? lr.right - 16 - w : lr.left + 16) + 'px';
     pv.style.top = Math.max(lr.top + 16, els[0].getBoundingClientRect().top) + 'px';
     pv.classList.add('on');
   };
   window.addEventListener('resize', place);
   landing.addEventListener('scroll', place, { passive: true });
   new MutationObserver(place).observe(landing, { attributes: true, attributeFilter: ['class', 'style'] });
+  new MutationObserver(place).observe(document.documentElement, { attributes: true, attributeFilter: ['dir'] });
   setTimeout(place, 300);
   let pvCat = null;
   const show = card => {

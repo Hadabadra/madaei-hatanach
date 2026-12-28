@@ -272,8 +272,18 @@ function setPref(key, val){
   // #94 — בחירת שפה ידנית: אוצריא עדיין מחזירה he-IL קבוע (Otzaria#758 טרם שוחרר).
   // מעבר לאנגלית חל מיד; חזרה לעברית/אוטומטי דורשת טעינה מחדש (התרגום מחליף טקסט במקום).
   if (key === 'uiLang'){
+    // מעבר לאנגלית חל מיד. חזרה לעברית/אוטומטי דורשת טעינה מחדש, כי התרגום
+    // מחליף טקסט במקום. הטעינה מסומנת ב-sessionStorage ולכן יכולה לקרות פעם
+    // אחת בלבד בכל טעינה — כך אין לולאת רענון גם כשהשפה של אוצריא היא אנגלית.
     if (val === 'en' && typeof setLanguage === 'function') setLanguage('en');
-    else if (typeof I18N !== 'undefined' && I18N.dict) location.reload();
+    else if (typeof I18N !== 'undefined' && I18N.dict){
+      let reloaded = false;
+      try { reloaded = sessionStorage.getItem('madaei_hatanach_lang_reloaded') === '1'; } catch(e){}
+      if (!reloaded){
+        try { sessionStorage.setItem('madaei_hatanach_lang_reloaded', '1'); } catch(e){}
+        location.reload();
+      }
+    }
   }
 }
 
