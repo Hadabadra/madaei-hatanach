@@ -684,6 +684,10 @@ async function identify(rawText, opts){
   const source = detectSource(rawText, opts);
   const vocalized = toks.some(t => HAS_VOWEL_RE.test(t.v));
   toks.forEach(t => { t.verb = vocalized && isVerbToken(t); t.fw = !HAS_VOWEL_RE.test(t.v) && TALMUD_FW.has(t.c); });
+  // 7.32.0 (#1259): מספר פסוק או סעיף בסוגריים — ״(כד)״, ״[כח]״ — אינו מילה; ו״אשימה״ בה׳ היא לשון שימה, לא האליל אשימא
+  { const re = readerTokRe(); let k = 0; for (const m of rawText.matchAll(re)){ const t = toks[k++]; if (!t) break;
+      if (/[(\[{]\s*$/.test(rawText.slice(Math.max(0, m.index - 2), m.index)) && /^\s*[)\]}]/.test(rawText.slice(m.index + m[0].length, m.index + m[0].length + 2)) && /^(ת{0,2}[קרש]?[יכלמנסעפצ]?[א-ט]?|ט[וז])$/.test(t.c)) t.fw = true;
+      if (/^[ו]?אשימה$/.test(t.c)) t.fw = true; } }
   const ctx = { toks, source, vocalized, allowStopwords, book: (opts.source && opts.source.book) || '' };
 
   const catLookups = [];

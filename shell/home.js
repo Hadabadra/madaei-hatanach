@@ -488,8 +488,14 @@ const dailyEventBody = document.getElementById('dailyEventBody');
 // (entry-detail.js): דיווח ממוקד על נתון שגוי, בלי לפתוח עריכה.
 function dateEventRow(ev, monthLabel){
   // 6.0.0 (#305) — מקור בלי ״בבלי,״ (״תענית יח.״) נפתח גם הוא בספרייה
-  const parsed = parseColonVerseRef(ev.source) || parseMidrashRef(ev.source)
-    || (ev.source && !/^(בבלי|משנה|ירושלמי)/.test(ev.source) ? parseMidrashRef('בבלי, ' + ev.source) : null);
+  // 7.32.0 (#1268): מאורע אחד עם כמה מקורות (מופרדים ב-;) — כל מקור הוא קישור בפני עצמו
+  const parse1 = src => parseColonVerseRef(src) || parseMidrashRef(src)
+    || (src && !/^(בבלי|משנה|ירושלמי)/.test(src) ? parseMidrashRef('בבלי, ' + src) : null);
+  const srcs = String(ev.source || '').split(/;\s*/).filter(Boolean);
+  const parsed = srcs.length > 1 ? null : parse1(ev.source);
+  const srcHtml = srcs.length > 1
+    ? srcs.map(x => { const q = parse1(x); return q ? `<button type="button" class="link-chip date-src" data-vbook="${esc(q.bookId)}" data-vref="${esc(q.ref)}">${esc(x)} ↗</button>` : `<span>${esc(x)}</span>`; }).join(' ')
+    : esc(ev.source || '');
   const openAttr = parsed ? ` data-vbook="${esc(parsed.bookId)}" data-vref="${esc(parsed.ref)}"` : '';
   const editAttr = ev.__origKey != null ? ` data-edit-key="${esc(ev.__origKey)}"`
     : (ev.__addedIdx != null ? ` data-edit-idx="${ev.__addedIdx}"` : '');
@@ -501,11 +507,12 @@ function dateEventRow(ev, monthLabel){
       <button type="button" class="date-ev-edit-btn"${editAttr} title="עריכת מאורע">✏️</button>
       <button type="button" class="date-ev-report-btn"${editAttr} title="דיווח על מאורע שגוי (בלי לערוך)">🚩</button>
     </div>
-    ${ev.source ? `<div class="src-note">${esc(ev.source)}${parsed ? ' <span class="open-hint">↗ פתח בספרייה</span>' : ''}</div>` : ''}
+    ${ev.source ? `<div class="src-note">${srcHtml}${parsed ? ' <span class="open-hint">↗ פתח בספרייה</span>' : ''}</div>` : ''}
     ${ev.desc ? `<div class="date-ev-desc"><div class="date-ev-desc-label">הסבר</div>${esc(ev.desc).replace(/\n/g, '<br>')}</div>` : ''}
   </div>`;
 }
 function wireDateEventLinks(container){
+  container.querySelectorAll('.date-src[data-vbook]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openInReader(b.dataset.vbook, b.dataset.vref); }));
   container.querySelectorAll('.src-item.clickable[data-vbook]').forEach(el => {
     el.addEventListener('click', (e) => {
       if (e.target.closest('.date-ev-edit-btn') || e.target.closest('.date-ev-report-btn')) return;

@@ -2456,3 +2456,14 @@ body:has(#talmudView.open) #hbFixedCredit { display: block; }
 .img-dl { font: inherit; font-size: .8em; padding: .25em .6em; margin: .2em 0 .5em; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-primary); cursor: pointer; }
 .img-dl:hover { background: var(--color-surface-container); }
 .img-dl:disabled { opacity: .5; }
+
+/* 7.32.0 (#1263): ״מה חדש״ ו״מה מתוכנן״ בשני טורים נגללים */
+.wn-search { width: 100%; margin-bottom: 1em; }
+.wn-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; align-items: start; }
+.wn-flow { max-height: 65vh; overflow-y: auto; padding-inline-end: .6em; }
+.wn-item { padding: 0 0 .8em; margin: 0 0 .8em; border-bottom: 1px solid var(--color-outline-faint); }
+.wn-item h4 { margin: 0 0 .4em; color: var(--color-primary); }
+.wn-item ul { margin: .3em 0; padding-inline-start: 1.2em; }
+.date-src { margin: .15em 0; padding: 0; border: 0; background: none; font: inherit; color: var(--color-link); cursor: pointer; text-align: start; }
+.date-src + *, span + .date-src { margin-inline-start: .8em; }
+@media (max-width: 48em) { .wn-cols { grid-template-columns: 1fr; } .wn-flow { max-height: 50vh; } }
