@@ -2467,3 +2467,15 @@ body:has(#talmudView.open) #hbFixedCredit { display: block; }
 .date-src { margin: .15em 0; padding: 0; border: 0; background: none; font: inherit; color: var(--color-link); cursor: pointer; text-align: start; }
 .date-src + *, span + .date-src { margin-inline-start: .8em; }
 @media (max-width: 48em) { .wn-cols { grid-template-columns: 1fr; } .wn-flow { max-height: 50vh; } }
+
+/* 7.33.0 (#1266): תשובת החיפוש החופשי, בראש חלון התוצאות */
+#freeAnswer { flex: 0 0 auto; background: var(--color-primary-subtle); border-radius: var(--radius-md); box-shadow: var(--elev-1); padding: .8em 1em; margin: 0 .3em .7em; max-height: 45vh; overflow-y: auto; }
+#freeAnswer[hidden] { display: none; }
+#freeAnswer p { margin: 0 0 .4em; }
+#freeAnswer .fa-title { margin: 0 0 .2em; font-size: 1.15em; color: var(--color-on-surface); }
+#freeAnswer .fa-text { font-size: 1.05em; line-height: 1.6; color: var(--color-on-surface); }
+#freeAnswer .fa-near, #freeAnswer .fa-note, #freeAnswer .fa-src { font-size: .85em; color: var(--color-on-surface-dim); }
+#freeAnswer .fa-acts { margin: .5em 0 .2em; }
+#freeAnswer .fa-more { margin: .6em 0 0; font-weight: 600; color: var(--color-on-surface-dim); }
+/* ליד תשובה: בלי פירוש מילות השאלה עצמן, ובלי ייצוא כשאין רשימה */
+#resultsModal.fa-on #kliStrip, #resultsModal.fa-on #nikudStatus, #resultsModal.fa-only #resultsPrintBtn { display: none; }

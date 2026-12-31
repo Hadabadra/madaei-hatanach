@@ -399,8 +399,10 @@ function attachLiveSearch(opts){
     let label = null;
     if (btn){ btn.disabled = true; label = btn.textContent; btn.textContent = '…'; }
     try {
-      const matches = await identifyWithLiveContext(text, { includePossible: true });
-      showResults(matches, text);
+      const identifyNow = () => identifyWithLiveContext(text, { includePossible: true });
+      // 7.33.0 (#1266): בעמוד הבית — שאלה או פעולה בלשון חופשית (shell/free-search-ui.js). כל השאר כרגיל
+      if (opts.free && window.FreeSearchUI && await FreeSearchUI.run(text, identifyNow)) return;
+      showResults(await identifyNow(), text);
     } finally {
       if (btn){ btn.disabled = false; btn.textContent = label; }
     }
@@ -438,7 +440,7 @@ function attachLiveSearch(opts){
 }
 
 attachLiveSearch({
-  input: homeSearch, drop: homeSearchDrop, btn: homeSearchBtn, wrapSel: '#homeSearchWrap'
+  input: homeSearch, drop: homeSearchDrop, btn: homeSearchBtn, wrapSel: '#homeSearchWrap', free: true
 });
 
 // אותה שורה בדיוק בתוך כל מדריך. הסינון החי של הרשת (guides.js) נשאר כפי שהיה —

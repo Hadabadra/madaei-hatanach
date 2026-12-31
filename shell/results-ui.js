@@ -44,6 +44,9 @@ function renderNikudStatus(){
 }
 
 function showResults(allMatches, selectedText, mapScope){
+  // 7.33.0 (#1266): תשובת החיפוש החופשי שייכת לשאלה אחת; כל תצוגה חדשה מתחילה בלעדיה
+  const fa = document.getElementById('freeAnswer');
+  if (fa){ fa.hidden = true; fa.innerHTML = ''; document.getElementById('resultsTitle').textContent = 'תוצאות זיהוי'; document.getElementById('resultsModal').classList.remove('fa-on', 'fa-only'); }
   let activeResultsCat = 'all';
   // 4.5.0 (מנוע הזיהוי v2) — זיהויים בדרגת ״אפשרי״ מקופלים תחת כפתור, כדי שהרשימה
   // תראה רק את מה שהמנוע בטוח בו, בלי למחוק את הספק. תוצאות בלי confidence
