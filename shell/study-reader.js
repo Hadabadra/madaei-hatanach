@@ -531,6 +531,7 @@
     await loadPq();
     const id = cur.bookId + '|' + m.line + '|' + m.tok, was = pq.items.find(x => x.id === id);
     pq.items = pq.items.filter(x => x.id !== id);
+    if (o && !was && !m.pick && m.gloss && o.d === m.gloss){ savePq(); return; }   // 7.32.0 (#1321): נבחר מה שכבר הוצג — אין מה לתקן, ואין מה לשלוח
     if (o) pq.items.push({ id, w: m.tw, at: curRefAt(m.line), c: ctxAt(toksOf(plainLine(m.line)), m.tok, m.n), o: optLine(o), d: was ? was.d : m.pick ? '' : m.name + (m.gloss ? ' — ' + m.gloss : '') + ' [' + m.catLabel + ']' });
     if (!pq.items.length || !pq.at) pq.at = Date.now();   // היום הראשון נספר מהבחירה הראשונה
     savePq(); sendPicks();

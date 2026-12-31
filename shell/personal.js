@@ -1670,17 +1670,27 @@ function renderPersonalWhatsNew(){
   bulk.appendChild(refreshBtn);
   personalBody.appendChild(bulk);
 
-  personalBody.appendChild(sectionHead('📜 מה התחדש', ''));
-  const changelogWrap = document.createElement('div');
-  changelogWrap.innerHTML = '<p class="mini-note">טוען יומן שינויים...</p>';
-  personalBody.appendChild(changelogWrap);
-
-  // מוטבע מ-ROADMAP.md בזמן האריזה (ר' loadRoadmapBlocks למעלה) - מתעדכן אוטומטית
-  // בכל אריזה, בלי תחזוקה ידנית נפרדת מ-docs/.
-  personalBody.appendChild(sectionHead('🛣️ מה מתוכנן בהמשך', ''));
-  const roadmapWrap = document.createElement('div');
-  roadmapWrap.innerHTML = '<p class="mini-note" style="margin-top:0">טוען תכנון עתידי...</p>';
-  personalBody.appendChild(roadmapWrap);
+  // 7.32.0 (#1263): שני טורים — ״מה התחדש״ ו״מה מתוכנן״ זה לצד זה, הכול פתוח וגלוי ברצף, וחיפוש אחד לשניהם
+  const search = document.createElement('input');
+  search.type = 'search'; search.className = 'f-input wn-search';
+  search.placeholder = 'חיפוש במה שהתחדש ובמה שמתוכנן'; search.setAttribute('aria-label', search.placeholder);
+  personalBody.appendChild(search);
+  const cols = document.createElement('div'); cols.className = 'wn-cols';
+  personalBody.appendChild(cols);
+  const col = (title, wait) => { const c = document.createElement('section'); c.className = 'wn-col'; c.appendChild(sectionHead(title, ''));
+    const w = document.createElement('div'); w.className = 'wn-flow'; w.tabIndex = 0; w.setAttribute('aria-label', title); w.innerHTML = '<p class="mini-note">' + wait + '</p>'; c.appendChild(w); cols.appendChild(c); return w; };
+  const changelogWrap = col('📜 מה התחדש', 'טוען יומן שינויים...');
+  // מוטבע מ-ROADMAP.md בזמן האריזה (ר' loadRoadmapBlocks למעלה)
+  const roadmapWrap = col('🛣️ מה מתוכנן בהמשך', 'טוען תכנון עתידי...');
+  // כותרות משנה (###), ״_נטוי_״ וסימון ״[חנות]״ הם סימנים למפתחים ולא לקורא
+  const clean = t => String(t).replace(/^#{3,}\s*(.+)$/gm, '**$1**').replace(/^[_*]([^_*].*[^_*])[_*]$/gm, '$1').replace(/^\*\*\[חנות\]\s*/gm, '**').replace(/^נארז ע״י:.*$/gm, '');
+  const flow = (wrap, blocks) => { wrap.innerHTML = blocks.map(b => `<article class="wn-item"><h4>${esc(b.header)}</h4>${mdLiteToHtml(clean(b.body))}</article>`).join('') + '<p class="mini-note wn-none" hidden>לא נמצאו תוצאות.</p>'; };
+  const filter = () => { const q = search.value.trim();
+    [changelogWrap, roadmapWrap].forEach(w => { let any = false;
+      w.querySelectorAll('.wn-item').forEach(it => { const head = !q || it.querySelector('h4').textContent.includes(q); let hit = head;
+        it.querySelectorAll('li, p').forEach(x => { const on = head || x.textContent.includes(q); x.hidden = !on; hit = hit || on; }); it.hidden = !hit; any = any || hit; });
+      const none = w.querySelector('.wn-none'); if (none) none.hidden = any; }); };
+  search.addEventListener('input', filter);
 
   async function refreshStatus(){
     statusWrap.innerHTML = '<p class="mini-note" style="margin-top:0">בודק גרסה...</p>';
@@ -1690,11 +1700,16 @@ function renderPersonalWhatsNew(){
   }
   refreshBtn.addEventListener('click', refreshStatus);
   refreshStatus();
-  loadChangelogBlocks().then(blocks => renderChangelogInto(changelogWrap, blocks, null, 5));
+  loadChangelogBlocks().then(blocks => { if (!blocks || !blocks.length) return renderChangelogInto(changelogWrap, blocks);
+    // בתחילה 15 הגרסאות האחרונות; השאר בלחיצה או בחיפוש, כדי שהלשונית תיפתח מהר
+    const all = () => { flow(changelogWrap, blocks); filter(); }; let full = blocks.length <= 15; flow(changelogWrap, blocks.slice(0, 15));
+    if (full) return; const more = document.createElement('button'); more.type = 'button'; more.className = 'panel-btn secondary'; more.textContent = 'הצגת ' + (blocks.length - 15) + ' הגרסאות הקודמות';
+    const open = () => { if (!full){ full = true; all(); } }; more.addEventListener('click', open); changelogWrap.appendChild(more); search.addEventListener('input', open); });
   loadRoadmapBlocks().then(blocks => {
     // 6.10.1 (#504): אחרי הסיום — רק רשימת המשימות הפתוחות, בלי הסבבים הישנים שנשארו במסמך למפתחים
     const open = (blocks || []).filter(b => /רשימת המשימות/.test(b.header));
-    renderChangelogInto(roadmapWrap, open.length ? open : blocks, 'מה מתוכנן (ROADMAP.md)');
+    if (!blocks || !blocks.length) return renderChangelogInto(roadmapWrap, blocks, 'מה מתוכנן (ROADMAP.md)');
+    flow(roadmapWrap, open.length ? open : blocks);
     wireRoadmapIdeas(roadmapWrap);
   });
 }

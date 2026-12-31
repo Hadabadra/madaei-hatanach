@@ -2,6 +2,21 @@
 
 מה שכבר יצא. למה שמתוכנן ועדיין לא בוצע — ר׳ [ROADMAP.md](ROADMAP.md).
 
+## 7.32.0 — כ״א בטבת תשפ״ז (31/12/2026)
+
+**[חנות] סינון הפירושים ב״אוצר הלשון״, ותיקון פסוקים שגויים בכרטיסי האישים**
+
+* **אוצר הלשון:** הוסרו פירושים שאינם ראויים שנכנסו למילים כשרות, ומושגי קודש מוסברים בלשון תורנית. מילים מלשון הקודש, כגון טנא, לולב ואבנט, אינן מסומנות עוד כלועזיות. ([#1270](https://github.com/Hadabadra/madaei-hatanach/issues/1270) [#1275](https://github.com/Hadabadra/madaei-hatanach/issues/1275) [#1284](https://github.com/Hadabadra/madaei-hatanach/issues/1284) [#1311](https://github.com/Hadabadra/madaei-hatanach/issues/1311))
+* **פירושים שדווחו:** תוקנו גטו, אדריכל, פנסיה, סליה, לימפה, סילון ועוד. ([#1299](https://github.com/Hadabadra/madaei-hatanach/issues/1299) [#1310](https://github.com/Hadabadra/madaei-hatanach/issues/1310))
+* **אישים בתנ״ך:** הוסרו כמאתיים פסוקים שנכנסו לכרטיסים רק מפני שהכתיב דומה, כגון ״תִּתְּנִי״ בכרטיס של תתני. ([#1269](https://github.com/Hadabadra/madaei-hatanach/issues/1269) [#1296](https://github.com/Hadabadra/madaei-hatanach/issues/1296) [#1297](https://github.com/Hadabadra/madaei-hatanach/issues/1297))
+* **כרטיסים שהופרדו או הוסרו:** נדב בן ירבעם ונדב בן אהרן, חזקיהו המלך ויחזקיהו בן שלום, עמרם בן קהת; נוספה כזבי בת צור, והוסרו ״עירו״ וכרטיסים שאינם שם אדם. ([#1249](https://github.com/Hadabadra/madaei-hatanach/issues/1249) [#1253](https://github.com/Hadabadra/madaei-hatanach/issues/1253) [#1254](https://github.com/Hadabadra/madaei-hatanach/issues/1254) [#1255](https://github.com/Hadabadra/madaei-hatanach/issues/1255) [#1256](https://github.com/Hadabadra/madaei-hatanach/issues/1256) [#1257](https://github.com/Hadabadra/madaei-hatanach/issues/1257) [#1258](https://github.com/Hadabadra/madaei-hatanach/issues/1258))
+* **ערך היום:** מאורע שהופיע כמה פעמים באותו תאריך, כמו ז׳ באדר, מופיע פעם אחת עם כל המקורות. ([#1268](https://github.com/Hadabadra/madaei-hatanach/issues/1268))
+* **מקומות:** נוסח ההסבר על הר ההר תוקן. ([#1313](https://github.com/Hadabadra/madaei-hatanach/issues/1313))
+* **מצב קריאה:** מספרי פסוקים בסוגריים ו״ואשימה״ אינם מזוהים עוד בטעות, ובחירה בפירוש שכבר הוצג אינה נשלחת. ([#1259](https://github.com/Hadabadra/madaei-hatanach/issues/1259) [#1321](https://github.com/Hadabadra/madaei-hatanach/issues/1321))
+* **״מה חדש״ ו״מה מתוכנן״:** מוצגים בשני טורים פתוחים, עם חיפוש אחד לשניהם. ([#1263](https://github.com/Hadabadra/madaei-hatanach/issues/1263))
+
+_נארז ע״י: C_
+
 ## 7.31.0 — כ״א בטבת תשפ״ז (31/12/2026)
 
 **[חנות] הסברים חדשים במקום המלל שמקורו בוויקיפדיה**
