@@ -1017,3 +1017,44 @@ Object.assign(window.TRANSLATIONS.en, {
   'לפתיחת המדריך ›': 'Open the guide ›',
   'מעבר על ההגדרות ›': 'Review the settings ›'
 });
+// 7.33.0 (#1266) — חיפוש חופשי
+Object.assign(window.TRANSLATIONS.en, {
+  'שאלה, שם של ערך או פסוק שלם. למשל: מה זה שחל': 'A question, an entry name or a whole verse. For example: what is a lion',
+  'תשובה': 'Answer',
+  'לכרטיס המלא': 'Open the full card',
+  'לאוצר הלשון': 'Open in Otzar HaLashon',
+  'לכל הקבוצה במדריך': 'Show the whole group in the guide',
+  'עוד אפשרויות': 'More options',
+  'הכרטיסים שבקבוצה': 'The cards in this group',
+  'ערכים שזוהו במילות השאלה': 'Entries identified in the words of the question',
+  'לא נמצאה תשובה לשאלה הזאת במדריכים ובאוצר הלשון.': 'No answer to this question was found in the guides or in Otzar HaLashon.',
+  'אוצר הלשון לא נטען, ולכן המילה לא נבדקה בו. אפשר לנסות שוב.': 'Otzar HaLashon did not load, so the word was not checked there. You can try again.',
+  'לא נמצאה תשובה בכתיב הזה. אולי הכוונה לאחד מאלה:': 'No answer was found for this spelling. Perhaps you meant one of these:',
+  'לא כתוב מקום לערך הזה.': 'No place is given for this entry.',
+  'לא נמצא מה לפתוח בשם הזה.': 'Nothing by this name was found to open.',
+  'יש כמה אנשים בשם הזה': 'There are several people with this name',
+  'הזיהוי שנוי במחלוקת': 'The identification is disputed',
+  'לשנות את ההגדרה?': 'Change this setting?',
+  'לשנות': 'Change',
+  'צבעי התוסף: כהה': 'Plugin colors: dark',
+  'צבעי התוסף: בהיר נקי': 'Plugin colors: clean light',
+  'צבעי התוסף: כמו באוצריא': 'Plugin colors: as in Otzaria',
+  'הגדלת הכתב ב־10%': 'Text size: 10% larger',
+  'הקטנת הכתב ב־10%': 'Text size: 10% smaller',
+  'המדריכים יוצגו כטבלה': 'Guides will be shown as a table',
+  'המדריכים יוצגו ככרטיסיות': 'Guides will be shown as cards',
+  'צפיפות התצוגה: צפוף': 'Display density: compact',
+  'צפיפות התצוגה: מרווח': 'Display density: spacious',
+  'שפת הממשק: עברית': 'Interface language: Hebrew',
+  'פתיחת ספר אפשרית רק בתוך אוצריא.': 'Books can be opened only inside Otzaria.'
+});
+Object.assign(window.TRANSLATION_PATTERNS.en, {
+  'השאלה: "{0}"': 'Question: "{0}"',
+  'הובן: {0}': 'Understood as: {0}',
+  'מקור: {0}': 'Source: {0}',
+  'בכרטיס ״{0}״ לא נמצא: {t1}': 'The card “{0}” does not give: {t1}'
+});
+Object.assign(window.TRANSLATIONS.en, {
+  'מקום מגורים': 'place of residence', 'מקום הלידה': 'place of birth', 'מקום הפטירה': 'place of death', 'מקום הקבורה': 'place of burial', 'האב': 'father', 'האם': 'mother',
+  'בן או בת הזוג': 'spouse', 'הילדים': 'children', 'האחים': 'siblings', 'שנות חייו': 'age', 'השבט': 'tribe', 'התקופה': 'period', 'התפקיד': 'role', 'רבו': 'his teacher', 'תלמידיו': 'his students'
+});

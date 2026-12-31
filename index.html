@@ -46,7 +46,7 @@
     <div id="homeSearchWrap">
       <span id="homeSearchIcon">🔍</span>
       <input type="search" id="homeSearch" autocomplete="off" spellcheck="false"
-             placeholder="חיפוש ערך בכל המדריכים — או הדביקו פסוק שלם לזיהוי…">
+             placeholder="שאלה, שם של ערך או פסוק שלם. למשל: מה זה שחל">
       <button id="homeSearchBtn" type="button" title="זיהוי">זיהוי</button>
       <div id="homeSearchDrop" class="hs-drop"></div>
     </div>
@@ -239,8 +239,9 @@
 <div id="resultsOverlay">
   <div id="resultsModal">
     <button id="resultsCloseX" type="button" title="סגירה">✕</button>
-    <h2>תוצאות זיהוי</h2>
+    <h2 id="resultsTitle">תוצאות זיהוי</h2>
     <div class="quote" id="resultsQuote"></div>
+    <div id="freeAnswer" role="status" hidden></div>
     <div id="nikudStatus" class="nikud-status"></div>
     <div id="resultsChips"></div>
     <div id="resultsList"></div>
@@ -839,6 +840,8 @@
 <script src="shell/achat-bridge.js"></script>
 <script src="shell/study-reader.js"></script>
 <script src="shell/kli-native.js"></script>
+<script src="shell/free-search.js"></script>
+<script src="shell/free-search-ui.js"></script>
 <script src="shell/personal.js"></script>
 <script src="shell/personal-v7.js"></script>
 <script src="shell/settings.js"></script>

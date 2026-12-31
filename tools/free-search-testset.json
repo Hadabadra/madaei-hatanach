@@ -98,6 +98,22 @@
   {"q":"ויאמר אליו איה שרה אשתך ויאמר הנה באהל","tag":"לא-שאלה","kind":"pass"},
   {"q":"וישב יעקב בארץ מגורי אביו","tag":"לא-שאלה","kind":"pass"},
   {"q":"אריה","tag":"לא-שאלה","kind":"pass"},
-  {"q":"משה ואהרן","tag":"לא-שאלה","kind":"pass"}
+  {"q":"משה ואהרן","tag":"לא-שאלה","kind":"pass"},
+  {"q":"מי אביו של זכריה","tag":"שם-משותף","kind":"choose","field":"father","has":"ברכיה"},
+  {"q":"מי היה הלל","tag":"שם-משותף","kind":"choose"},
+  {"q":"מה זה סנפיר","tag":"אין-תשובה","kind":"none"},
+  {"q":"מה זה אוטובוס","tag":"אין-תשובה","kind":"none"},
+  {"q":"who is Rashi","tag":"אין-תשובה","kind":"none"},
+  {"q":"איפה תל אביב","tag":"אין-תשובה","kind":"none"},
+  {"q":"היכן נולד משה","tag":"שדה-חסר","kind":"none","field":"birthPlace"},
+  {"q":"ma ze tchelet","tag":"תעתיק","kind":"entry","cat":"domem","name":"תכלת"},
+  {"q":"mi ze eliyahu","tag":"תעתיק","kind":"entry","cat":"people"},
+  {"q":"eifo beer sheva","tag":"תעתיק","kind":"entry","cat":"places","name":"באר שבע"},
+  {"q":"איפה בבל","tag":"היכן","kind":"entry","cat":"places"},
+  {"q":"מה זה שבת","tag":"מילה","kind":"word","has":"היום השביעי"},
+  {"q":"מה זה אהבה","tag":"לא-אדם","kind":"word"},
+  {"q":"איפה קבור רבי שמעון בר יוחאי","tag":"כתיב","kind":"field","cat":"amoraim","field":"burialPlace","has":"מירון"},
+  {"q":"פתח שולחן ערוך אורח חיים סימן א","tag":"פעולה","kind":"action","act":"open","has":"אורח חיים א"},
+  {"q":"עבור לאנגלית","tag":"פעולה","kind":"action","act":"pref","has":"uiLang=en"}
  ]
 }

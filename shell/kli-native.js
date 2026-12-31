@@ -353,6 +353,8 @@
 
   window.MHKli = { pickFile: pickMine, loaded: () => !!loading || !!engine, get book(){ return book; }, ensure, openCard, openPage, closePage, glossStrip, into, state: () => page.classList.contains('open') ? { t: 'kli', m: tab, w: tab === 'word' ? word : '' } : null, restore: s => openPage(s.w || '', '', s.m || 'board'), get ready(){ return !!engine; }, get via(){ return engine && engine.via; },
     gloss: (words, exact, aram) => ensure().then(e => e.gloss(words, exact, aram)).then(clean),
+    // 7.33.0 (#1266): לחיפוש החופשי (shell/free-search.js) — הפירוש, ואם אין: מילים בכתיב דומה
+    lookup: async w => { const e = await ensure(), g = clean(await e.gloss([{ w, r: w }]))[0]; if (g) return { title: g.title, d: g.d, src: g.src, pre: g.pre || '', sure: !!g.sure }; const c = await e.card(w, w); return { similar: ((c && c.similar) || []).slice(0, 8) }; },
     choices: (w, raw, aram) => ensure().then(e => e.choices(w, raw, aram)).then(a => (clean(a) || []).filter(Boolean)) };
   window.MHKliPage = openPage; window.openLeshonHakodesh = () => openPage('');
   const kc = document.getElementById('kliCard'); if (kc){
